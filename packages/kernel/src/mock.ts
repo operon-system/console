@@ -4,21 +4,38 @@ import { reactive } from 'vue';
 
 import { KernelApiError } from './errors';
 import { registerGatewayTokenResolver } from './gateway-events';
+import { isLoopbackHost } from './web-gateway-token';
+
+export interface MockKernelOptions {
+  /** Called when the local gateway returns HTTP 401 so web UIs can trigger token pairing. */
+  onUnauthorized?: () => void;
+  /** Custom token provider (e.g. web sessionStorage token store on standalone remote apps). */
+  resolveToken?: () => Promise<string | undefined> | string | undefined;
+  /** Skip the eager workspace refresh on creation (useful for offline-only apps like Quiz). */
+  skipInitialWorkspaceRefresh?: boolean;
+}
 
 /**
- * Creates a mock Kernel Context for standalone micro-app development and testing.
+ * Creates a mock/standalone Kernel Context for micro-app development, tests,
+ * and standalone web deployments (such as `quiz.tuquet.com` or `browser.tuquet.com`).
  */
 export function createMockKernel(
   overrides?: Partial<KernelContext>,
+  options?: MockKernelOptions,
 ): KernelContext {
   const defaultGatewayPort = 8765;
   let devTokenPromise: null | Promise<null | string> = null;
 
   async function resolveDevToken(): Promise<null | string> {
+    if (options?.resolveToken) {
+      const rawToken = await options.resolveToken();
+      const provided = rawToken?.trim();
+      if (provided) return provided;
+    }
     if (overrides?.auth?.accessToken) {
       return overrides.auth.accessToken;
     }
-    if (typeof window === 'undefined') {
+    if (typeof window === 'undefined' || !isLoopbackHost()) {
       return null;
     }
     if (!devTokenPromise) {
@@ -44,13 +61,13 @@ export function createMockKernel(
 
   const localGatewayFetch = async <T = unknown>(
     endpoint: string,
-    options?: RequestInit & { silent?: boolean },
+    fetchOptions?: RequestInit & { silent?: boolean },
   ) => {
-    const method = options?.method || 'GET';
+    const method = fetchOptions?.method || 'GET';
     const url = endpoint.startsWith('http')
       ? endpoint
       : `http://127.0.0.1:${defaultGatewayPort}${endpoint}`;
-    const headers = new Headers(options?.headers);
+    const headers = new Headers(fetchOptions?.headers);
     if (!headers.has('Authorization')) {
       const token = await resolveDevToken();
       if (token) {
@@ -59,7 +76,7 @@ export function createMockKernel(
     }
     let res: Response;
     try {
-      res = await fetch(url, { ...options, headers });
+      res = await fetch(url, { ...fetchOptions, headers });
     } catch (error) {
       throw new KernelApiError(
         error instanceof Error && error.message
@@ -71,11 +88,14 @@ export function createMockKernel(
           endpoint,
           method,
           scope: 'gateway',
-          silent: options?.silent,
+          silent: fetchOptions?.silent,
         },
       );
     }
     if (!res.ok) {
+      if (res.status === 401) {
+        options?.onUnauthorized?.();
+      }
       const err = await res.json().catch(() => ({}));
       const msg =
         err?.message ||
@@ -87,7 +107,7 @@ export function createMockKernel(
         endpoint,
         method,
         scope: 'gateway',
-        silent: options?.silent,
+        silent: fetchOptions?.silent,
       });
     }
     if (res.status === 204) {
@@ -186,7 +206,11 @@ export function createMockKernel(
     ...overrides?.workspace,
   });
 
-  if (typeof window !== 'undefined' && !overrides?.workspace?.activeId) {
+  if (
+    typeof window !== 'undefined' &&
+    !overrides?.workspace?.activeId &&
+    !options?.skipInitialWorkspaceRefresh
+  ) {
     void refreshWorkspaces();
   }
 

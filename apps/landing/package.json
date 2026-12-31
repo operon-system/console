@@ -18,6 +18,7 @@
   "dependencies": {
     "@lucide/vue": "catalog:",
     "@operon-core/shadcn-ui": "workspace:*",
+    "@operon/constants": "workspace:*",
     "@operon/locales": "workspace:*",
     "@operon/preferences": "workspace:*",
     "@operon/styles": "workspace:*",

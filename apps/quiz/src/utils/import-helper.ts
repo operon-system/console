@@ -1,5 +1,6 @@
 import type { UpsertQuizQuestionInput } from '@operon/quiz-core';
 
+import { OPERON_ECOSYSTEM_URLS } from '@operon/constants';
 import {
   normalizeQuestionType,
   parseQuizJsonQuestions,
@@ -11,7 +12,7 @@ import enQuizLocale from '../locales/langs/en-US/quiz.json';
 import viQuizLocale from '../locales/langs/vi-VN/quiz.json';
 
 export const SAMPLE_JSON_PATH = '/templates/quiz-sample.json';
-export const DEFAULT_PUBLIC_ORIGIN = 'https://quiz.tuquet.com';
+export const DEFAULT_PUBLIC_ORIGIN = OPERON_ECOSYSTEM_URLS.quiz;
 
 export type PromptDifficulty = 'easy' | 'hard' | 'medium' | 'mixed';
 export type PromptLanguage = 'en' | 'vi';

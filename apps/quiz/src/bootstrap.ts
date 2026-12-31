@@ -113,29 +113,31 @@ export async function bootstrap(
     ],
   });
 
-  const mockKernel = createMockKernel({
-    events: {
-      navigate: (path) => {
-        void router.push(path);
+  const mockKernel = createMockKernel(
+    {
+      events: {
+        navigate: (path) => {
+          void router.push(path);
+        },
+        notify: (type, message) => {
+          notificationStore.push({
+            channels: ['in-app', 'toast'],
+            severity: type,
+            title: message,
+          });
+        },
       },
-      notify: (type, message) => {
-        notificationStore.push({
-          channels: ['in-app', 'toast'],
-          severity: type,
-          title: message,
-        });
+      notifications: {
+        getPermission: async () => 'default',
+        platform: 'web',
+        push: async (payload) => {
+          notificationStore.push(payload);
+        },
+        requestPermission: async () => 'default',
       },
     },
-    notifications: {
-      getPermission: async () => 'default',
-      platform: 'web',
-      push: async (payload) => {
-        notificationStore.push(payload);
-      },
-      requestPermission: async () => 'default',
-    },
-  });
-  await mockKernel.workspace.refresh?.();
+    { skipInitialWorkspaceRefresh: true },
+  );
   app.provide(KERNEL_INJECTION_KEY, mockKernel);
   app.provide(QUIZ_STANDALONE_KEY, true);
 

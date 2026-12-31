@@ -4,6 +4,7 @@ import type {
   UpsertQuizQuestionInput,
 } from '@operon/quiz-core';
 
+import { OPERON_ECOSYSTEM_URLS } from '@operon/constants';
 import { normalizeDifficulty, parseQuizJsonQuestions } from '@operon/quiz-core';
 
 export const SHARE_HASH_PREFIX = '#import=';
@@ -171,7 +172,7 @@ export function buildHubPackShareUrl(
   const origin =
     originOverride ??
     (globalThis.window === undefined
-      ? 'https://quiz.tuquet.com'
+      ? OPERON_ECOSYSTEM_URLS.quiz
       : window.location.origin);
   return `${origin}/pack/${encodeURIComponent(pack.slug || pack.id)}`;
 }
@@ -218,7 +219,7 @@ export async function buildSharedQuizUrl(
   const originBase =
     baseUrl ??
     (globalThis.window === undefined
-      ? 'https://quiz.tuquet.com/'
+      ? `${OPERON_ECOSYSTEM_URLS.quiz}/`
       : `${window.location.origin}${window.location.pathname}`);
   const url = `${originBase}${SHARE_HASH_PREFIX}${encoded}`;
   return {

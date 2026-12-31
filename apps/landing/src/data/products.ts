@@ -1,3 +1,5 @@
+import { OPERON_ECOSYSTEM_URLS } from '@operon/constants';
+
 export type OperonProductId = 'browser' | 'quiz';
 
 export interface OperonProductManifest {
@@ -30,13 +32,13 @@ export interface OperonProductManifest {
   status: 'ga';
 }
 
-export const SITE_ORIGIN = 'https://operon.tuquet.com';
+export const SITE_ORIGIN = OPERON_ECOSYSTEM_URLS.landing;
 
 export const EXTERNAL_URLS = {
-  docs: 'https://docs.tuquet.com',
-  github: 'https://github.com/operon-system/operon',
-  quizApp: 'https://quiz.tuquet.com',
-  releases: 'https://github.com/operon-system/operon/releases',
+  docs: OPERON_ECOSYSTEM_URLS.docs,
+  github: OPERON_ECOSYSTEM_URLS.github,
+  quizApp: OPERON_ECOSYSTEM_URLS.quiz,
+  releases: OPERON_ECOSYSTEM_URLS.releases,
 } as const;
 
 export const RELEASE_DOWNLOAD_BASE = `${EXTERNAL_URLS.releases}/latest/download`;

@@ -2,8 +2,22 @@ import { createApp, h, nextTick } from 'vue';
 
 import { describe, expect, it } from 'vitest';
 
-import { OPERON_ECOSYSTEM_APPS } from '../ecosystem-apps';
 import OperonEcosystemSwitcher from '../ecosystem-switcher.vue';
+
+const FIXTURE_APPS = [
+  {
+    desc: 'Alpha tool',
+    id: 'alpha',
+    name: 'Alpha',
+    url: 'https://alpha.example.com',
+  },
+  {
+    desc: 'Beta studio',
+    id: 'beta',
+    name: 'Beta',
+    url: 'https://beta.example.com',
+  },
+];
 
 function mountSwitcher(props: Record<string, unknown>) {
   const container = document.createElement('div');
@@ -22,20 +36,13 @@ function mountSwitcher(props: Record<string, unknown>) {
 }
 
 describe('OperonEcosystemSwitcher', () => {
-  it('defines all three unique canonical ecosystem apps', () => {
-    const ids = OPERON_ECOSYSTEM_APPS.map((app) => app.id);
-    expect(ids).toEqual(['browser', 'quiz', 'store']);
-    expect(new Set(OPERON_ECOSYSTEM_APPS.map((app) => app.url)).size).toBe(3);
-    expect(OPERON_ECOSYSTEM_APPS.find((app) => app.id === 'browser')?.url).toBe(
-      'https://operon.tuquet.com/browser',
-    );
-  });
-
   it('renders the trigger button with the configured aria-label', async () => {
     const { container, unmount } = mountSwitcher({
+      apps: FIXTURE_APPS,
       ariaLabel: 'Chuyển ứng dụng',
-      currentApp: 'quiz',
+      currentAppId: 'alpha',
       currentBadgeLabel: 'Đang mở',
+      footerLink: { label: 'Portal', url: 'https://example.com' },
       heading: 'Hệ sinh thái',
     });
 
@@ -48,8 +55,9 @@ describe('OperonEcosystemSwitcher', () => {
     unmount();
   });
 
-  it('renders cleanly when currentApp is omitted', async () => {
+  it('renders cleanly when currentAppId and footerLink are omitted', async () => {
     const { container, unmount } = mountSwitcher({
+      apps: FIXTURE_APPS,
       ariaLabel: 'Switch app',
       heading: 'Ecosystem',
     });

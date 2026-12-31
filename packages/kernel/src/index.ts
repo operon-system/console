@@ -9,3 +9,4 @@ export * from './remote-loader';
 export * from './secondary-sidebar';
 export * from './tokens';
 export * from './types';
+export * from './web-gateway-token';

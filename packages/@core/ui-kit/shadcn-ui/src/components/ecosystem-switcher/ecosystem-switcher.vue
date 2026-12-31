@@ -1,15 +1,7 @@
 <script lang="ts" setup>
 import type { Component } from 'vue';
 
-import type { OperonEcosystemAppId } from './ecosystem-apps';
-
-import {
-  ArrowUpRight,
-  BookOpenCheck,
-  Grip,
-  ShoppingBag,
-  Terminal,
-} from '@lucide/vue';
+import { AppWindow, ArrowUpRight, Grip } from '@lucide/vue';
 
 import { Button } from '../../ui/button';
 import {
@@ -21,40 +13,48 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '../../ui/dropdown-menu';
-import { OPERON_ECOSYSTEM_APPS, OPERON_PORTFOLIO_URL } from './ecosystem-apps';
+
+export interface EcosystemSwitcherItem {
+  desc: string;
+  icon?: Component;
+  id: string;
+  name: string;
+  url: string;
+}
+
+export interface EcosystemSwitcherFooterLink {
+  label: string;
+  url: string;
+}
 
 defineOptions({ name: 'OperonEcosystemSwitcher' });
 
 const props = withDefaults(
   defineProps<{
+    apps?: readonly EcosystemSwitcherItem[];
     ariaLabel?: string;
-    currentApp?: OperonEcosystemAppId;
+    currentAppId?: string;
     currentBadgeLabel?: string;
-    descriptions?: Partial<Record<OperonEcosystemAppId, string>>;
+    descriptions?: Partial<Record<string, string>>;
+    footerLink?: EcosystemSwitcherFooterLink;
     heading?: string;
-    portfolioLabel?: string;
     triggerSize?: 'icon' | 'icon-sm';
     triggerVariant?: 'ghost' | 'outline';
   }>(),
   {
+    apps: () => [],
     ariaLabel: 'Switch app',
-    currentApp: undefined,
+    currentAppId: undefined,
     currentBadgeLabel: 'Current',
     descriptions: undefined,
+    footerLink: undefined,
     heading: 'Ecosystem',
-    portfolioLabel: 'Nguyen Dinh Tu · Portfolio',
     triggerSize: 'icon',
     triggerVariant: 'outline',
   },
 );
 
-const ICON_MAP: Record<OperonEcosystemAppId, Component> = {
-  browser: Terminal,
-  quiz: BookOpenCheck,
-  store: ShoppingBag,
-};
-
-function getDescription(id: OperonEcosystemAppId, fallback: string) {
+function getDescription(id: string, fallback: string) {
   return props.descriptions?.[id] ?? fallback;
 }
 </script>
@@ -89,30 +89,30 @@ function getDescription(id: OperonEcosystemAppId, fallback: string) {
 
       <DropdownMenuGroup class="flex flex-col gap-0.5">
         <DropdownMenuItem
-          v-for="app in OPERON_ECOSYSTEM_APPS"
+          v-for="app in props.apps"
           :key="app.id"
-          :class="app.id === props.currentApp ? 'bg-accent/70' : ''"
+          :class="app.id === props.currentAppId ? 'bg-accent/70' : ''"
           :data-testid="`ecosystem-switcher-item-${app.id}`"
           as-child
           class="cursor-pointer rounded-xl px-2.5 py-2"
         >
           <a
-            :aria-current="app.id === props.currentApp ? 'page' : undefined"
+            :aria-current="app.id === props.currentAppId ? 'page' : undefined"
             :href="app.url"
-            :rel="app.id === props.currentApp ? undefined : 'noopener'"
+            :rel="app.id === props.currentAppId ? undefined : 'noopener'"
             class="group flex w-full items-center justify-between gap-2"
           >
             <div class="flex min-w-0 items-center gap-2.5">
               <div
                 :class="
-                  app.id === props.currentApp
+                  app.id === props.currentAppId
                     ? 'border-foreground/20 bg-background text-foreground'
                     : 'border-border bg-muted/60 text-muted-foreground group-hover:text-foreground'
                 "
                 class="flex size-8 shrink-0 items-center justify-center rounded-lg border"
               >
                 <component
-                  :is="ICON_MAP[app.id]"
+                  :is="app.icon ?? AppWindow"
                   aria-hidden="true"
                   class="size-4"
                 />
@@ -130,7 +130,7 @@ function getDescription(id: OperonEcosystemAppId, fallback: string) {
             </div>
 
             <span
-              v-if="app.id === props.currentApp"
+              v-if="app.id === props.currentAppId"
               class="shrink-0 rounded-md border border-border bg-background px-1.5 py-0.5 text-[10px] text-muted-foreground"
             >
               {{ props.currentBadgeLabel }}
@@ -143,22 +143,24 @@ function getDescription(id: OperonEcosystemAppId, fallback: string) {
         </DropdownMenuItem>
       </DropdownMenuGroup>
 
-      <DropdownMenuSeparator class="my-1.5" />
+      <template v-if="props.footerLink">
+        <DropdownMenuSeparator class="my-1.5" />
 
-      <DropdownMenuItem
-        as-child
-        class="cursor-pointer rounded-xl px-2.5 py-1.5 text-[11px] text-muted-foreground"
-        data-testid="ecosystem-switcher-portfolio"
-      >
-        <a
-          :href="OPERON_PORTFOLIO_URL"
-          class="flex w-full items-center justify-between"
-          rel="noopener"
+        <DropdownMenuItem
+          as-child
+          class="cursor-pointer rounded-xl px-2.5 py-1.5 text-[11px] text-muted-foreground"
+          data-testid="ecosystem-switcher-portfolio"
         >
-          <span>{{ props.portfolioLabel }}</span>
-          <ArrowUpRight class="size-3 shrink-0" />
-        </a>
-      </DropdownMenuItem>
+          <a
+            :href="props.footerLink.url"
+            class="flex w-full items-center justify-between"
+            rel="noopener"
+          >
+            <span>{{ props.footerLink.label }}</span>
+            <ArrowUpRight class="size-3 shrink-0" />
+          </a>
+        </DropdownMenuItem>
+      </template>
     </DropdownMenuContent>
   </DropdownMenu>
 </template>

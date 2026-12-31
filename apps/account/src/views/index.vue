@@ -1,9 +1,14 @@
 <script setup lang="ts">
+import type { Component } from 'vue';
+
+import type { OperonEcosystemAppId } from '@operon/constants';
+
 import type { AccountExtensionTab } from '../types';
 
 import { computed, inject, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
+import { OPERON_ECOSYSTEM_APPS, OPERON_PORTFOLIO_URL } from '@operon/constants';
 import { useKernel } from '@operon/kernel';
 import { $t } from '@operon/locales';
 
@@ -27,11 +32,14 @@ import {
 
 import {
   ArrowLeft,
+  BookOpenCheck,
   Check,
   Copy,
   ExternalLink,
   Mail,
   RefreshCw,
+  ShoppingBag,
+  Terminal,
 } from '@lucide/vue';
 
 import { resolveSafeReturnTo } from '../adapters/return-to';
@@ -52,6 +60,17 @@ const props = withDefaults(
     extraTabs: () => [],
   },
 );
+
+const ECOSYSTEM_ICON_MAP: Record<OperonEcosystemAppId, Component> = {
+  browser: Terminal,
+  quiz: BookOpenCheck,
+  store: ShoppingBag,
+};
+
+const ecosystemApps = OPERON_ECOSYSTEM_APPS.map((app) => ({
+  ...app,
+  icon: ECOSYSTEM_ICON_MAP[app.id],
+}));
 
 const kernel = useKernel();
 const route = useRoute();
@@ -330,10 +349,14 @@ onMounted(async () => {
         </Button>
         <OperonEcosystemSwitcher
           v-if="account?.capabilities.authForms"
+          :apps="ecosystemApps"
           :aria-label="$t('account.ecosystemAria')"
           :current-badge-label="$t('account.ecosystemCurrent')"
+          :footer-link="{
+            label: $t('account.ecosystemPortfolio'),
+            url: OPERON_PORTFOLIO_URL,
+          }"
           :heading="$t('account.ecosystemHeading')"
-          :portfolio-label="$t('account.ecosystemPortfolio')"
           trigger-size="icon-sm"
           trigger-variant="outline"
         />

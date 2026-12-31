@@ -593,6 +593,9 @@ importers:
       '@operon-core/shadcn-ui':
         specifier: workspace:*
         version: link:../../packages/@core/ui-kit/shadcn-ui
+      '@operon/constants':
+        specifier: workspace:*
+        version: link:../../packages/constants
       '@operon/kernel':
         specifier: workspace:*
         version: link:../../packages/kernel
@@ -691,6 +694,9 @@ importers:
       '@operon/common-ui':
         specifier: workspace:*
         version: link:../../packages/effects/common-ui
+      '@operon/constants':
+        specifier: workspace:*
+        version: link:../../packages/constants
       '@operon/grid-view':
         specifier: workspace:*
         version: link:../../packages/effects/grid-view
@@ -804,6 +810,9 @@ importers:
       '@operon-core/shadcn-ui':
         specifier: workspace:*
         version: link:../../packages/@core/ui-kit/shadcn-ui
+      '@operon/constants':
+        specifier: workspace:*
+        version: link:../../packages/constants
       '@operon/locales':
         specifier: workspace:*
         version: link:../../packages/locales
@@ -856,6 +865,9 @@ importers:
       '@operon/common-ui':
         specifier: workspace:*
         version: link:../../packages/effects/common-ui
+      '@operon/constants':
+        specifier: workspace:*
+        version: link:../../packages/constants
       '@operon/kernel':
         specifier: workspace:*
         version: link:../../packages/kernel
@@ -8590,6 +8602,7 @@ packages:
 
   openapi-typescript@7.13.0:
     resolution: {integrity: sha512-EFP392gcqXS7ntPvbhBzbF8TyBA+baIYEm791Hy5YkjDYKTnk/Tn5OQeKm5BIZvJihpp8Zzr4hzx0Irde1LNGQ==}
+    deprecated: openapi-typescript is in maintenance mode, and will not be getting any new updates or security fixes. please move to an alternative package.
     hasBin: true
     peerDependencies:
       typescript: ^5.x

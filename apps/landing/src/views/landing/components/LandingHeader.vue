@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import type { SupportedLanguagesType } from '@operon/locales';
+import type { Component } from 'vue';
 
-import type { OperonEcosystemAppId } from '@operon-core/shadcn-ui';
+import type { OperonEcosystemAppId } from '@operon/constants';
+import type { SupportedLanguagesType } from '@operon/locales';
 
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
+
+import { OPERON_ECOSYSTEM_APPS, OPERON_PORTFOLIO_URL } from '@operon/constants';
 
 import {
   Button,
@@ -17,7 +20,6 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  OPERON_ECOSYSTEM_APPS,
   OperonEcosystemSwitcher,
   OperonLanguageToggle,
   OperonThemeToggleButton,
@@ -27,11 +29,14 @@ import {
 import {
   ArrowDown,
   ArrowUpRight,
+  BookOpenCheck,
   Download,
   ExternalLink,
   Menu,
   MoonStar,
+  ShoppingBag,
   Sun,
+  Terminal,
 } from '@lucide/vue';
 
 import { EXTERNAL_URLS, OPERON_PRODUCTS } from '#/data/products';
@@ -61,6 +66,17 @@ const emit = defineEmits<{
   openExternal: [url: 'docs' | 'github' | 'releases'];
   toggleTheme: [];
 }>();
+
+const ECOSYSTEM_ICON_MAP: Record<OperonEcosystemAppId, Component> = {
+  browser: Terminal,
+  quiz: BookOpenCheck,
+  store: ShoppingBag,
+};
+
+const ecosystemApps = OPERON_ECOSYSTEM_APPS.map((app) => ({
+  ...app,
+  icon: ECOSYSTEM_ICON_MAP[app.id],
+}));
 
 const currentEcosystemApp = computed<OperonEcosystemAppId | undefined>(() => {
   if (props.mode === 'browser') return 'browser';
@@ -197,11 +213,15 @@ const localeOptions = computed(() => [
           />
 
           <OperonEcosystemSwitcher
+            :apps="ecosystemApps"
             :aria-label="$t('landing.ecosystemAria')"
+            :current-app-id="currentEcosystemApp"
             :current-badge-label="$t('landing.ecosystemCurrent')"
+            :footer-link="{
+              label: $t('landing.ecosystemPortfolio'),
+              url: OPERON_PORTFOLIO_URL,
+            }"
             :heading="$t('landing.ecosystemHeading')"
-            :portfolio-label="$t('landing.ecosystemPortfolio')"
-            :current-app="currentEcosystemApp"
             trigger-size="icon"
             trigger-variant="outline"
           />

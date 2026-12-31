@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 // @ts-expect-error The checker is a native Node ESM script.
-import { importSpecifiers, violatesBoundary } from '../check-architecture.mjs';
+import {
+  importSpecifiers,
+  violatesBoundary,
+  violatesExternalBoundary,
+} from '../check-architecture.mjs';
 
 describe('application boundaries', () => {
   it('blocks cross-app and shared-to-app imports on either platform', () => {
@@ -25,6 +29,78 @@ describe('application boundaries', () => {
     );
     expect(
       violatesBoundary('apps/system/src/view.ts', 'apps/system/src/store.ts'),
+    ).toBe(false);
+  });
+
+  it('blocks @operon-core runtime imports from packages/* and kernel imports from effects/*', () => {
+    expect(
+      violatesBoundary(
+        'packages/@core/ui-kit/shadcn-ui/src/index.ts',
+        'packages/constants',
+      ),
+    ).toBe(true);
+    expect(
+      violatesBoundary(
+        'packages/@core/ui-kit/shadcn-ui/src/index.ts',
+        'packages/kernel',
+      ),
+    ).toBe(true);
+    expect(
+      violatesBoundary(
+        'packages/@core/ui-kit/shadcn-ui/src/index.ts',
+        'packages/@core/base/shared',
+      ),
+    ).toBe(false);
+    expect(
+      violatesBoundary(
+        'packages/@core/base/design/vite.config.ts',
+        'internal/vite-config',
+      ),
+    ).toBe(false);
+    expect(
+      violatesBoundary(
+        'packages/kernel/src/tokens.ts',
+        'packages/effects/common-ui',
+      ),
+    ).toBe(true);
+    expect(
+      violatesBoundary(
+        'packages/effects/common-ui/src/index.ts',
+        'packages/kernel',
+      ),
+    ).toBe(false);
+  });
+
+  it('restricts @tauri-apps/* imports and dependencies to apps/workbench/*', () => {
+    expect(
+      violatesExternalBoundary(
+        'apps/browsers/src/bootstrap.ts',
+        '@tauri-apps/api/core',
+      ),
+    ).toBe(true);
+    expect(
+      violatesExternalBoundary(
+        'apps/quiz/package.json',
+        '@tauri-apps/plugin-notification',
+      ),
+    ).toBe(true);
+    expect(
+      violatesExternalBoundary(
+        'packages/kernel/src/web-gateway-token.ts',
+        '@tauri-apps/api/core',
+      ),
+    ).toBe(true);
+    expect(
+      violatesExternalBoundary(
+        'apps/workbench/src/kernel/gateway-token.ts',
+        '@tauri-apps/api/core',
+      ),
+    ).toBe(false);
+    expect(
+      violatesExternalBoundary(
+        'apps/workbench/package.json',
+        '@tauri-apps/api',
+      ),
     ).toBe(false);
   });
 

@@ -45,15 +45,28 @@ import {
   updateQuiz,
 } from '../quiz-repo';
 
-/** Narrow persistence port enabling stores and tests to swap repository implementations. */
-export interface QuizRepository {
+export interface QuizCatalogPort {
   appendQuizQuestions: (
     quizId: string,
     payload: { content: string; format: string },
   ) => Promise<AppendQuizResult>;
   createQuiz: (request: CreateQuizRequest) => Promise<QuizDetailRecord>;
   deleteQuiz: (id: string) => Promise<void>;
-  exportAllQuizData: () => Promise<QuizBackupPayload>;
+  getQuiz: (id: string) => Promise<null | QuizDetailRecord>;
+  importQuiz: (request: ImportQuizRequest) => Promise<QuizDetailRecord>;
+  installPack: (
+    pack: HubPackInput,
+  ) => Promise<{ quizId: string; version: number }>;
+  listInstalledPacks: () => Promise<PackRow[]>;
+  listQuizzes: (search?: string) => Promise<QuizSummaryRecord[]>;
+  subscribeChanges: (cb: (event: QuizChangeEvent) => void) => () => void;
+  updateQuiz: (
+    id: string,
+    request: UpdateQuizInput,
+  ) => Promise<QuizDetailRecord>;
+}
+
+export interface QuizAttemptPort {
   getAnsweredQuestionIds: (quizId: string) => Promise<Set<string>>;
   getAttemptResult: (
     quizId: string,
@@ -62,21 +75,9 @@ export interface QuizRepository {
   getLatestAttemptResult: (
     quizId: string,
   ) => Promise<null | QuizAttemptResultRecord>;
-  getQuiz: (id: string) => Promise<null | QuizDetailRecord>;
-  importAllQuizData: (
-    raw: unknown,
-  ) => Promise<{ questions: number; quizzes: number }>;
-  importQuiz: (request: ImportQuizRequest) => Promise<QuizDetailRecord>;
-  installPack: (
-    pack: HubPackInput,
-  ) => Promise<{ quizId: string; version: number }>;
   listAttempts: (quizId: string) => Promise<QuizAttemptRecord[]>;
-  listBookmarkedQuestions: () => Promise<QuizQuestionRecord[]>;
   listDueQuestions: (asOfIso?: string) => Promise<QuizQuestionRecord[]>;
-  listInstalledPacks: () => Promise<PackRow[]>;
   listMistakes: (quizId: string) => Promise<QuizQuestionRecord[]>;
-  listQuizzes: (search?: string) => Promise<QuizSummaryRecord[]>;
-  loadBookmarkedQuestionIds: () => Promise<Set<string>>;
   submitAttempt: (
     quizId: string,
     request: SubmitQuizAttemptRequest,
@@ -86,13 +87,24 @@ export interface QuizRepository {
     durationMs: number,
     answers: SubmitQuizAttemptRequest['answers'],
   ) => Promise<CrossDeckSubmitSummary>;
-  subscribeChanges: (cb: (event: QuizChangeEvent) => void) => () => void;
-  toggleQuestionBookmark: (questionId: string) => Promise<boolean>;
-  updateQuiz: (
-    id: string,
-    request: UpdateQuizInput,
-  ) => Promise<QuizDetailRecord>;
 }
+
+export interface QuizBookmarkPort {
+  listBookmarkedQuestions: () => Promise<QuizQuestionRecord[]>;
+  loadBookmarkedQuestionIds: () => Promise<Set<string>>;
+  toggleQuestionBookmark: (questionId: string) => Promise<boolean>;
+}
+
+export interface QuizBackupPort {
+  exportAllQuizData: () => Promise<QuizBackupPayload>;
+  importAllQuizData: (
+    raw: unknown,
+  ) => Promise<{ questions: number; quizzes: number }>;
+}
+
+/** Composed persistence port keeping backwards compatibility while letting new code depend on narrow role ports. */
+export interface QuizRepository
+  extends QuizAttemptPort, QuizBackupPort, QuizBookmarkPort, QuizCatalogPort {}
 
 /** Creates a QuizRepository backed by a Dexie QuizDatabase instance. */
 export function createDexieQuizRepository(

@@ -1,2 +1,18 @@
-# Global CODEOWNERS for Operon Console
+# Default fallback owner
 * @tuquet
+
+# Platform & shared contracts (require platform review before merge)
+/packages/@core/ @tuquet
+/packages/kernel/ @tuquet
+/packages/constants/ @tuquet
+/packages/effects/ @tuquet
+/scripts/ @tuquet
+/.github/ @tuquet
+
+# Desktop all-in-one shell & independent products
+/apps/workbench/ @tuquet
+/apps/landing/ @tuquet
+/apps/quiz/ @tuquet
+/packages/quiz-core/ @tuquet
+/apps/browsers/ @tuquet
+

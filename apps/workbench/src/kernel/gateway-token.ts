@@ -1,64 +1,22 @@
-import { ref } from 'vue';
-
-const WEB_GATEWAY_TOKEN_STORAGE_KEY = 'operon:gateway-token';
-const HASH_TOKEN_PARAM = 'gatewayToken';
+import {
+  clearStoredWebGatewayToken as clearKernelWebGatewayToken,
+  consumeHashGatewayToken,
+  gatewayAuthRequired,
+  isLoopbackHost,
+  isTauriRuntime,
+  readWebStoredGatewayToken,
+  setGatewayAuthRequired,
+  setWebGatewayToken as setKernelWebGatewayToken,
+} from '@operon/kernel';
 
 let cachedToken: null | string = null;
 let inflightRead: null | Promise<string | undefined> = null;
 
-/**
- * Reactive flag raised when a non-Tauri web runtime receives HTTP 401 from
- * the local gateway so the host shell can prompt the user to pair a token.
- */
-export const gatewayAuthRequired = ref(false);
-
-export function isTauriRuntime(): boolean {
-  return typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
-}
-
-export function setGatewayAuthRequired(required: boolean): void {
-  gatewayAuthRequired.value = required && !isTauriRuntime();
-}
-
-function getSessionStorage(): null | Storage {
-  if (typeof window === 'undefined') return null;
-  try {
-    return window.sessionStorage;
-  } catch {
-    return null;
-  }
-}
-
-function readWebStoredGatewayToken(): string | undefined {
-  const storage = getSessionStorage();
-  if (!storage) return undefined;
-  try {
-    const clean = storage.getItem(WEB_GATEWAY_TOKEN_STORAGE_KEY)?.trim();
-    return clean || undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-function writeWebStoredGatewayToken(token: string): void {
-  const storage = getSessionStorage();
-  if (!storage) return;
-  try {
-    storage.setItem(WEB_GATEWAY_TOKEN_STORAGE_KEY, token);
-  } catch {
-    // ignore storage quota / privacy mode restrictions
-  }
-}
+export { gatewayAuthRequired, isTauriRuntime, setGatewayAuthRequired };
 
 export function clearStoredWebGatewayToken(): void {
   cachedToken = null;
-  const storage = getSessionStorage();
-  if (!storage) return;
-  try {
-    storage.removeItem(WEB_GATEWAY_TOKEN_STORAGE_KEY);
-  } catch {
-    // ignore storage errors
-  }
+  clearKernelWebGatewayToken();
 }
 
 export function setWebGatewayToken(token: string): void {
@@ -67,45 +25,8 @@ export function setWebGatewayToken(token: string): void {
     clearStoredWebGatewayToken();
     return;
   }
-  writeWebStoredGatewayToken(clean);
+  setKernelWebGatewayToken(clean);
   cachedToken = clean;
-  gatewayAuthRequired.value = false;
-}
-
-/**
- * Extracts `#gatewayToken=<token>` passed by `opn desk --web`, stores it in
- * `sessionStorage`, and strips the parameter from the address bar immediately.
- */
-function consumeHashGatewayToken(): string | undefined {
-  if (typeof window === 'undefined') return undefined;
-  const hash = window.location.hash;
-  if (!hash || !hash.includes(`${HASH_TOKEN_PARAM}=`)) return undefined;
-
-  const rawHash = hash.startsWith('#') ? hash.slice(1) : hash;
-  const params = new URLSearchParams(rawHash);
-  const clean = params.get(HASH_TOKEN_PARAM)?.trim();
-  if (!clean) return undefined;
-
-  writeWebStoredGatewayToken(clean);
-
-  try {
-    params.delete(HASH_TOKEN_PARAM);
-    const nextHash = params.toString();
-    const nextUrl = `${window.location.pathname}${window.location.search}${nextHash ? `#${nextHash}` : ''}`;
-    window.history.replaceState(window.history.state, '', nextUrl);
-  } catch {
-    // ignore history API errors in restricted frames
-  }
-
-  return clean;
-}
-
-function isLoopbackHost(): boolean {
-  if (typeof window === 'undefined') return false;
-  const host = window.location.hostname;
-  return (
-    host === 'localhost' || host === '127.0.0.1' || host === 'tauri.localhost'
-  );
 }
 
 export function getCachedGatewayToken(): string | undefined {

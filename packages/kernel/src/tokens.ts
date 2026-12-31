@@ -1,6 +1,14 @@
 import type { InjectionKey } from 'vue';
 
-import type { KernelContext } from './types';
+import type {
+  KernelAccountContext,
+  KernelApiContext,
+  KernelAuthContext,
+  KernelContext,
+  KernelEventContext,
+  KernelNotificationContext,
+  KernelWorkspaceContext,
+} from './types';
 
 import { inject } from 'vue';
 
@@ -10,17 +18,49 @@ export const KERNEL_INJECTION_KEY: InjectionKey<KernelContext> = Symbol.for(
   'OPERON_KERNEL_CONTEXT',
 );
 
+let fallbackKernel: KernelContext | null = null;
+
+function getFallbackKernel(): KernelContext {
+  if (!fallbackKernel) {
+    fallbackKernel = createMockKernel();
+  }
+  return fallbackKernel;
+}
+
+/** Reset cached fallback kernel (intended for unit tests). */
+export function resetFallbackKernel(): void {
+  fallbackKernel = null;
+}
+
 /**
  * Access the active Operon Kernel Context.
  * In a Host Shell, returns the real injected context.
- * In standalone development (Micro-app dev server), falls back gracefully to a mock kernel.
+ * Outside a host shell, falls back gracefully to a singleton mock kernel.
  */
 export function useKernel(): KernelContext {
-  const kernel = inject(KERNEL_INJECTION_KEY, null);
-  if (kernel) {
-    return kernel;
-  }
+  return inject(KERNEL_INJECTION_KEY, null) ?? getFallbackKernel();
+}
 
-  // Graceful fallback for standalone dev mode
-  return createMockKernel();
+export function useKernelAuth(): Readonly<KernelAuthContext> {
+  return useKernel().auth;
+}
+
+export function useKernelApi(): Readonly<KernelApiContext> {
+  return useKernel().api;
+}
+
+export function useKernelEvents(): Readonly<KernelEventContext> {
+  return useKernel().events;
+}
+
+export function useKernelNotifications(): Readonly<KernelNotificationContext> {
+  return useKernel().notifications;
+}
+
+export function useKernelWorkspace(): Readonly<KernelWorkspaceContext> {
+  return useKernel().workspace;
+}
+
+export function useKernelAccount(): Readonly<KernelAccountContext> | undefined {
+  return useKernel().account;
 }

@@ -29,6 +29,7 @@
     "@operon-core/shadcn-ui": "workspace:*",
     "@operon-core/shared": "workspace:*",
     "@operon/common-ui": "workspace:*",
+    "@operon/constants": "workspace:*",
     "@operon/kernel": "workspace:*",
     "@operon/layouts": "workspace:*",
     "@operon/locales": "workspace:*",

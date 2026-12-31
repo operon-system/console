@@ -1,5 +1,6 @@
 export * from './csv';
 export * from './empty-state';
+export * from './gateway';
 export * from './icon-picker';
 export * from './loading';
 export * from './metric-card';

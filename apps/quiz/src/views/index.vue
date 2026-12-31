@@ -1,4 +1,7 @@
 <script lang="ts" setup>
+import type { Component } from 'vue';
+
+import type { OperonEcosystemAppId } from '@operon/constants';
 import type { CreateQuizRequest, QuizDetailRecord } from '@operon/quiz-core';
 
 import type { QuizToastOptions } from '../types/toast';
@@ -15,7 +18,12 @@ import {
 import { useRoute, useRouter } from 'vue-router';
 
 import { Page } from '@operon/common-ui';
-import { useKernel } from '@operon/kernel';
+import {
+  OPERON_ECOSYSTEM_APPS,
+  OPERON_ECOSYSTEM_URLS,
+  OPERON_PORTFOLIO_URL,
+} from '@operon/constants';
+import { useKernelEvents, useKernelNotifications } from '@operon/kernel';
 import { loadLocaleMessages } from '@operon/locales';
 import { preferences, updatePreferences } from '@operon/preferences';
 
@@ -30,7 +38,6 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  OPERON_ECOSYSTEM_APPS,
   OperonEcosystemSwitcher,
   OperonLanguageToggle,
   OperonLogo,
@@ -54,7 +61,9 @@ import {
   Languages,
   MoonStar,
   Plus,
+  ShoppingBag,
   Sun,
+  Terminal,
   Upload,
 } from '@lucide/vue';
 
@@ -85,13 +94,26 @@ const props = withDefaults(
   },
 );
 
+const ECOSYSTEM_ICON_MAP: Record<OperonEcosystemAppId, Component> = {
+  browser: Terminal,
+  quiz: BookOpenCheck,
+  store: ShoppingBag,
+};
+
+const ecosystemApps = OPERON_ECOSYSTEM_APPS.map((app) => ({
+  ...app,
+  icon: ECOSYSTEM_ICON_MAP[app.id],
+}));
+
 const route = useRoute();
 const router = useRouter();
-const kernel = useKernel();
+const kernelEvents = useKernelEvents();
+const kernelNotifications = useKernelNotifications();
 const isStandalone = inject(QUIZ_STANDALONE_KEY, false);
 const ecosystemOtherApps = OPERON_ECOSYSTEM_APPS.filter(
   (app) => app.id !== 'quiz',
 );
+const quizLandingUrl = `${OPERON_ECOSYSTEM_URLS.landing}/quiz`;
 
 function resolveInitialTab(): 'hub' | 'library' {
   if (route.name === 'QuizHub') return 'hub';
@@ -309,27 +331,27 @@ function notify(
       description: options.description,
       duration: options.duration,
     });
-    if (kernel.notifications?.push) {
-      void kernel.notifications.push({
+    if (kernelNotifications?.push) {
+      void kernelNotifications.push({
         body: options.description,
         channels: ['in-app'],
         severity,
         title,
       });
     } else {
-      kernel.events?.notify(severity, title);
+      kernelEvents?.notify(severity, title);
     }
     return;
   }
-  if (kernel.notifications?.push) {
-    void kernel.notifications.push({
+  if (kernelNotifications?.push) {
+    void kernelNotifications.push({
       channels: ['in-app', 'toast'],
       severity,
       title,
     });
     return;
   }
-  kernel.events?.notify(severity, title);
+  kernelEvents?.notify(severity, title);
 }
 </script>
 
@@ -346,7 +368,7 @@ function notify(
         <div class="flex min-w-0 items-center gap-2 sm:gap-3">
           <a
             v-if="isStandalone"
-            href="https://operon.tuquet.com/quiz"
+            :href="quizLandingUrl"
             rel="noopener"
             aria-label="Quiz"
             title="Quiz"
@@ -488,11 +510,15 @@ function notify(
           </Button>
           <QuizNotificationBell />
           <OperonEcosystemSwitcher
+            :apps="ecosystemApps"
             :aria-label="$t('quiz.ecosystemAria')"
             :current-badge-label="$t('quiz.ecosystemCurrent')"
+            :footer-link="{
+              label: $t('quiz.ecosystemPortfolio'),
+              url: OPERON_PORTFOLIO_URL,
+            }"
             :heading="$t('quiz.ecosystemHeading')"
-            :portfolio-label="$t('quiz.ecosystemPortfolio')"
-            current-app="quiz"
+            current-app-id="quiz"
             trigger-size="icon"
             trigger-variant="ghost"
           />

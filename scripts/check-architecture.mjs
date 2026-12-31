@@ -22,12 +22,36 @@ export function violatesBoundary(source, target) {
   const sourceApp = from.match(/^apps\/([^/]+)/)?.[1];
   const targetApp = to.match(/^apps\/([^/]+)/)?.[1];
   if (from.startsWith('packages/') && targetApp) return true;
+  if (
+    from.startsWith('packages/@core/') &&
+    to.startsWith('packages/') &&
+    !to.startsWith('packages/@core/')
+  ) {
+    return true;
+  }
+  if (
+    from.startsWith('packages/kernel/') &&
+    to.startsWith('packages/effects/')
+  ) {
+    return true;
+  }
   return Boolean(
     sourceApp &&
     sourceApp !== 'workbench' &&
     targetApp &&
     targetApp !== sourceApp,
   );
+}
+
+export function violatesExternalBoundary(source, specifier) {
+  const from = source.replaceAll('\\', '/');
+  if (
+    specifier.startsWith('@tauri-apps/') &&
+    !from.startsWith('apps/workbench/')
+  ) {
+    return true;
+  }
+  return false;
 }
 
 export function importSpecifiers(source, filename) {
@@ -108,32 +132,38 @@ export async function checkArchitecture(root = process.cwd()) {
           '.vue',
         ].includes(extname(file))
       ) {
+        const sourcePath = localPath(file);
         for (const specifier of importSpecifiers(
           await readFile(file, 'utf8'),
           file,
         )) {
+          if (violatesExternalBoundary(sourcePath, specifier)) {
+            errors.push(`${sourcePath} imports ${specifier}`);
+            continue;
+          }
           const target = targetPath(specifier, file);
-          if (target && violatesBoundary(localPath(file), target))
-            errors.push(`${localPath(file)} imports ${specifier}`);
+          if (target && violatesBoundary(sourcePath, target))
+            errors.push(`${sourcePath} imports ${specifier}`);
         }
       }
     }
   }
   for (const { directory, manifest } of packages) {
+    const dirPath = localPath(directory);
     for (const name of Object.keys({
       ...manifest.dependencies,
       ...manifest.devDependencies,
       ...manifest.peerDependencies,
     })) {
+      if (violatesExternalBoundary(`${dirPath}/package.json`, name)) {
+        errors.push(`${dirPath}/package.json depends on ${name}`);
+        continue;
+      }
       const target = targetPath(name, join(directory, 'package.json'));
-      if (target && violatesBoundary(localPath(directory), target))
-        errors.push(`${localPath(directory)}/package.json depends on ${name}`);
+      if (target && violatesBoundary(dirPath, target))
+        errors.push(`${dirPath}/package.json depends on ${name}`);
     }
-    if (
-      ['apps/', 'packages/'].some((prefix) =>
-        localPath(directory).startsWith(prefix),
-      )
-    )
+    if (['apps/', 'packages/'].some((prefix) => dirPath.startsWith(prefix)))
       await scan(directory);
   }
   return errors;
