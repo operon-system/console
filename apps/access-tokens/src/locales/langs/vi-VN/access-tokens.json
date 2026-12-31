@@ -53,5 +53,14 @@
   "delete_desc": "Xóa vĩnh viễn {name} khỏi danh sách.",
   "delete_failed": "Không thể xóa access token.",
   "toast_revoked": "Đã thu hồi token {name}",
-  "toast_deleted": "Đã xóa token {name}"
+  "toast_deleted": "Đã xóa token {name}",
+  "pair_url_label": "Gateway URL (tùy chọn)",
+  "pair_url_placeholder": "https://pc.ts.net hoặc http://127.0.0.1:8765",
+  "pair_url_hint": "Dùng để tạo link ghép nối 1-click và mã QR. Máy từ xa cần HTTPS (vd. Tailscale Serve).",
+  "pair_link_label": "Link ghép nối 1-click",
+  "qr_label": "Quét từ thiết bị khác",
+  "qr_hint": "Mở link hoặc quét QR này để thêm máy trạm thẳng vào browser.tuquet.com.",
+  "copy_link_btn": "Sao chép link",
+  "open_browser_btn": "Mở trên browser.tuquet.com",
+  "developer_details": "Chi tiết API / Developer (raw token & curl)"
 }

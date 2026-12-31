@@ -55,6 +55,7 @@ import {
   Server,
   Trash2,
   Upload,
+  Wrench,
 } from '@lucide/vue';
 
 import { $t } from '../locales';
@@ -81,9 +82,6 @@ const emit = defineEmits<{
   'update:tab': [value: GatewayDialogTab];
 }>();
 
-const ENROLL_TEMPLATE =
-  'opn gateway enroll --name my-pc --url https://my-pc.ts.net';
-
 const version = ref(0);
 const editingId = ref<null | string>(null);
 const showForm = ref(false);
@@ -99,6 +97,11 @@ const testing = ref(false);
 const includeTokensOnExport = ref(false);
 const copiedEnroll = ref(false);
 const fileInputRef = ref<HTMLInputElement | null>(null);
+const diagnosing = ref(false);
+const diagResult = ref<null | {
+  kind: 'auth' | 'ok' | 'safari_mixed' | 'unreachable';
+  version?: string;
+}>(null);
 
 const nodes = computed(() => {
   void version.value;
@@ -109,6 +112,102 @@ const activeNodeId = computed(() => {
   void version.value;
   return getActiveGatewayNodeId();
 });
+
+const activeNode = computed(
+  () =>
+    nodes.value.find((item) => item.id === activeNodeId.value) ??
+    nodes.value[0],
+);
+
+const setupCommand = computed(() => {
+  const current = activeNode.value;
+  if (!current || current.id === DEFAULT_LOCAL_NODE_ID) {
+    return 'opn setup';
+  }
+  return `opn setup --name "${current.name}" --url ${current.baseUrl}`;
+});
+
+const diagSteps = computed(() => {
+  const res = diagResult.value;
+  if (!res) return [];
+  if (res.kind === 'auth') {
+    return [
+      {
+        cmd: '',
+        text: $t('browsers.nodes_diag_auth_step1'),
+      },
+      {
+        cmd: setupCommand.value,
+        text: $t('browsers.nodes_diag_auth_step2'),
+      },
+    ];
+  }
+  if (res.kind === 'safari_mixed') {
+    return [
+      {
+        cmd: 'opn web',
+        text: $t('browsers.nodes_diag_safari_step1'),
+      },
+      {
+        cmd: 'tailscale serve --bg http://127.0.0.1:8765',
+        text: $t('browsers.nodes_diag_safari_step2'),
+      },
+    ];
+  }
+  if (res.kind === 'unreachable') {
+    return [
+      {
+        cmd: 'opn gateway start -d',
+        text: $t('browsers.nodes_diag_offline_step1'),
+      },
+      {
+        cmd: 'opn doctor',
+        text: $t('browsers.nodes_diag_offline_step2'),
+      },
+    ];
+  }
+  return [];
+});
+
+async function runDiagnose() {
+  const target = activeNode.value;
+  if (!target || diagnosing.value) return;
+  diagnosing.value = true;
+  diagResult.value = null;
+  try {
+    const token = getGatewayNodeToken(target.id);
+    const headers: Record<string, string> = {};
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
+    const res = await fetch(`${target.baseUrl}/api/v1/system/info`, {
+      cache: 'no-store',
+      headers,
+      method: 'GET',
+    });
+    if (res.status === 401) {
+      diagResult.value = { kind: 'auth' };
+      return;
+    }
+    if (!res.ok) {
+      diagResult.value = { kind: 'unreachable' };
+      return;
+    }
+    const data = (await res.json().catch(() => null)) as null | {
+      version?: string;
+    };
+    diagResult.value = { kind: 'ok', version: data?.version };
+  } catch {
+    const isLoopbackHttp =
+      target.baseUrl.startsWith('http://') && isLoopbackBaseUrl(target.baseUrl);
+    diagResult.value =
+      props.isSafari && isLoopbackHttp
+        ? { kind: 'safari_mixed' }
+        : { kind: 'unreachable' };
+  } finally {
+    diagnosing.value = false;
+  }
+}
 
 const showInsecureHttpToggle = computed(() => {
   const raw = formUrl.value.trim();
@@ -319,9 +418,23 @@ async function handleImportFile(event: Event) {
   }
 }
 
+const copiedDiagCmd = ref('');
+
+async function copyCommand(cmd: string) {
+  try {
+    await navigator.clipboard?.writeText(cmd);
+    copiedDiagCmd.value = cmd;
+    setTimeout(() => {
+      if (copiedDiagCmd.value === cmd) copiedDiagCmd.value = '';
+    }, 1800);
+  } catch {
+    // Ignore clipboard denial.
+  }
+}
+
 async function handleCopyEnroll() {
   try {
-    await navigator.clipboard?.writeText(ENROLL_TEMPLATE);
+    await navigator.clipboard?.writeText(setupCommand.value);
     copiedEnroll.value = true;
     setTimeout(() => {
       copiedEnroll.value = false;
@@ -612,16 +725,35 @@ async function handleCopyEnroll() {
           />
 
           <div
-            class="flex flex-col gap-1.5 rounded-lg border border-border bg-muted/30 p-3 text-xs"
+            class="flex flex-col gap-2 rounded-lg border border-border bg-muted/30 p-3 text-xs"
           >
-            <p class="text-muted-foreground">
-              {{ $t('browsers.nodes_enroll_hint') }}
-            </p>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="text-muted-foreground">
+                {{ $t('browsers.nodes_enroll_hint') }}
+              </p>
+              <Button
+                size="sm"
+                type="button"
+                variant="outline"
+                class="h-7 shrink-0 gap-1 px-2 text-xs"
+                :disabled="diagnosing"
+                data-testid="gateway-diagnose-btn"
+                @click="runDiagnose"
+              >
+                <Spinner v-if="diagnosing" class="size-3.5" />
+                <Wrench v-else class="size-3.5" />
+                <span>{{
+                  diagnosing
+                    ? $t('browsers.nodes_diag_checking')
+                    : $t('browsers.nodes_fix_btn')
+                }}</span>
+              </Button>
+            </div>
             <div class="flex items-center gap-2">
               <code
                 class="min-w-0 flex-1 overflow-x-auto whitespace-nowrap rounded border border-border/70 bg-background px-2.5 py-1.5 font-mono text-[11px]"
               >
-                {{ ENROLL_TEMPLATE }}
+                {{ setupCommand }}
               </code>
               <Button
                 size="sm"
@@ -638,6 +770,76 @@ async function handleCopyEnroll() {
                     : $t('browsers.standalone_copy_cmd')
                 }}</span>
               </Button>
+            </div>
+
+            <div
+              v-if="diagResult"
+              class="mt-1 flex flex-col gap-2 rounded-md border border-border bg-background p-2.5"
+              data-testid="gateway-diagnose-result"
+            >
+              <p
+                v-if="diagResult.kind === 'ok'"
+                class="font-medium text-success"
+              >
+                {{
+                  $t('browsers.nodes_diag_ok', {
+                    name: activeNode?.name ?? 'Local',
+                    version: diagResult.version
+                      ? `v${diagResult.version}`
+                      : 'ok',
+                  })
+                }}
+              </p>
+              <template v-else>
+                <p class="font-medium text-warning">
+                  {{
+                    diagResult.kind === 'auth'
+                      ? $t('browsers.nodes_diag_auth_title')
+                      : diagResult.kind === 'safari_mixed'
+                        ? $t('browsers.nodes_diag_safari_title')
+                        : $t('browsers.nodes_diag_offline_title')
+                  }}
+                </p>
+                <div
+                  v-for="(step, idx) in diagSteps"
+                  :key="idx"
+                  class="flex flex-col gap-1"
+                >
+                  <p class="text-muted-foreground">{{ step.text }}</p>
+                  <div v-if="step.cmd" class="flex items-center gap-2">
+                    <code
+                      class="min-w-0 flex-1 overflow-x-auto whitespace-nowrap rounded border border-border/70 bg-muted/40 px-2 py-1 font-mono text-[11px]"
+                    >
+                      {{ step.cmd }}
+                    </code>
+                    <Button
+                      size="sm"
+                      type="button"
+                      variant="ghost"
+                      class="h-6 shrink-0 gap-1 px-2 text-xs"
+                      @click="copyCommand(step.cmd)"
+                    >
+                      <Check
+                        v-if="copiedDiagCmd === step.cmd"
+                        class="size-3 text-success"
+                      />
+                      <Copy v-else class="size-3" />
+                      <span>{{ $t('browsers.standalone_copy_cmd') }}</span>
+                    </Button>
+                  </div>
+                </div>
+                <div v-if="diagResult.kind === 'auth'" class="pt-0.5">
+                  <Button
+                    size="sm"
+                    type="button"
+                    variant="default"
+                    class="h-7 px-2.5 text-xs"
+                    @click="emit('openPair')"
+                  >
+                    {{ $t('browsers.empty_auth_cta') }}
+                  </Button>
+                </div>
+              </template>
             </div>
           </div>
         </TabsContent>

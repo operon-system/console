@@ -35,6 +35,7 @@
     "@operon/styles": "workspace:*",
     "@operon/types": "workspace:*",
     "pinia": "catalog:",
+    "uqr": "catalog:",
     "vue": "catalog:",
     "vue-router": "catalog:"
   },

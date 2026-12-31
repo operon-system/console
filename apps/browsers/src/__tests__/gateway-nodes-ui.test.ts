@@ -116,4 +116,59 @@ describe('gateway nodes UI and dialog behavior', () => {
 
     app.unmount();
   });
+
+  it('shows numbered actionable fixes when running Diagnose / Fix on 401 or offline gateway', async () => {
+    const fetchSpy = vi
+      .fn()
+      .mockResolvedValueOnce(
+        Response.json({ error: 'unauthorized' }, { status: 401 }),
+      )
+      .mockRejectedValueOnce(new Error('Failed to fetch'));
+    vi.stubGlobal('fetch', fetchSpy);
+
+    const host = document.createElement('div');
+    document.body.append(host);
+
+    const app = createApp({
+      render: () =>
+        h(GatewayNodesDialog, {
+          authRequired: true,
+          bannerLabels: {},
+          installCommand: 'irm https://example.com/install.ps1 | iex',
+          isChecking: false,
+          isSafari: false,
+          isWindows: true,
+          open: true,
+          releasesUrl:
+            'https://github.com/operon-system/operon/releases/latest',
+          status: 'unreachable',
+          tab: 'setup',
+        }),
+    });
+
+    app.use(createPinia());
+    await setupStandaloneI18n(app);
+    app.mount(host);
+    await nextTick();
+    await nextTick();
+
+    const diagBtn = document.body.querySelector(
+      '[data-testid="gateway-diagnose-btn"]',
+    ) as HTMLButtonElement | null;
+    if (!diagBtn) throw new Error('Expected diagnose button');
+
+    diagBtn.click();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    await nextTick();
+    expect(document.body.textContent).toContain('HTTP 401');
+    expect(document.body.textContent).toContain('opn setup');
+
+    diagBtn.click();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    await nextTick();
+    expect(document.body.textContent).toContain('opn gateway start -d');
+    expect(document.body.textContent).toContain('opn doctor');
+
+    app.unmount();
+  });
 });

@@ -803,5 +803,17 @@
   "nodes_reset_toast": "Reset gateway registry to local default.",
   "nodes_import_toast": "Imported {added} added, {updated} updated, {skipped} skipped.",
   "nodes_import_error": "Failed to import JSON.",
-  "nodes_enroll_hint": "On each remote workstation (behind Tailscale Serve / HTTPS tunnel), run:"
+  "nodes_enroll_hint": "On your workstation, run 1 command to print a pairing link & QR (auto-detects hostname & Tailscale):",
+  "nodes_fix_btn": "Diagnose / Fix",
+  "nodes_diag_checking": "Checking...",
+  "nodes_diag_ok": "Connected to {name} ({version}).",
+  "nodes_diag_auth_title": "Token missing, expired, or revoked (HTTP 401)",
+  "nodes_diag_auth_step1": "1. Click Enter token to paste a valid token for this node.",
+  "nodes_diag_auth_step2": "2. Or generate a fresh QR/link on that workstation:",
+  "nodes_diag_safari_title": "Safari blocks HTTPS connections to http://127.0.0.1",
+  "nodes_diag_safari_step1": "1. Open the same-origin local console or Operon Desktop:",
+  "nodes_diag_safari_step2": "2. Or enable Tailscale HTTPS for this workstation:",
+  "nodes_diag_offline_title": "Gateway is offline or unreachable",
+  "nodes_diag_offline_step1": "1. Start the local gateway in the background:",
+  "nodes_diag_offline_step2": "2. Run diagnostics for exact fixes:"
 }

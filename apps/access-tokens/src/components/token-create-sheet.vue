@@ -4,7 +4,11 @@ import type { CreateAccessTokenResponse } from '@operon/sdk';
 import { computed, ref, watch } from 'vue';
 
 import { useAsyncAction, useClipboard } from '@operon/common-ui';
-import { useKernel } from '@operon/kernel';
+import {
+  createKernelGatewayClient,
+  normalizeGatewayBaseUrl,
+  useKernel,
+} from '@operon/kernel';
 
 import {
   Button,
@@ -27,10 +31,16 @@ import {
   SheetTitle,
 } from '@operon-core/shadcn-ui';
 
-import { AlertTriangle, Check, Copy } from '@lucide/vue';
+import { AlertTriangle, Check, Copy, ExternalLink } from '@lucide/vue';
 
 import { $t } from '../locales';
 import { useAccessTokensStore } from '../stores/access-tokens';
+import {
+  buildEnrollmentLink,
+  readRememberedPairUrl,
+  renderEnrollmentQrSvg,
+  writeRememberedPairUrl,
+} from '../utils/enrollment-qr';
 
 defineOptions({ name: 'TokenCreateSheet' });
 
@@ -46,29 +56,79 @@ const { clearError, error, execute, isLoading } = useAsyncAction();
 const { copiedField, copyToClipboard } = useClipboard();
 
 const nameInput = ref('');
+const gatewayUrlInput = ref('');
 const expirationInput = ref('30');
 const validationError = ref('');
 const createdToken = ref<CreateAccessTokenResponse | null>(null);
 
 const gatewayPort = computed(() => kernel.api?.gatewayPort || 8765);
+const defaultGatewayUrl = computed(
+  () => `http://127.0.0.1:${gatewayPort.value}`,
+);
 const displayedError = computed(
   () => validationError.value || error.value?.message || '',
 );
 
+const effectiveGatewayUrl = computed(
+  () => gatewayUrlInput.value.trim() || defaultGatewayUrl.value,
+);
+
+const enrollmentLink = computed(() => {
+  const token = createdToken.value?.token;
+  if (!token) return '';
+  try {
+    return buildEnrollmentLink({
+      gatewayUrl: effectiveGatewayUrl.value,
+      name: createdToken.value?.record.name || nameInput.value,
+      token,
+    });
+  } catch {
+    return '';
+  }
+});
+
+const qrDataUrl = computed(() => {
+  if (!enrollmentLink.value) return '';
+  try {
+    const svg = renderEnrollmentQrSvg(enrollmentLink.value);
+    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  } catch {
+    return '';
+  }
+});
+
 const curlSnippet = computed(() => {
   const token = createdToken.value?.token ?? '';
-  return `curl -H "Authorization: Bearer ${token}" http://127.0.0.1:${gatewayPort.value}/api/v1/browsers`;
+  return `curl -H "Authorization: Bearer ${token}" ${effectiveGatewayUrl.value}/api/v1/browsers`;
 });
+
+async function prefillHostname() {
+  if (!kernel.api || typeof kernel.api.localGatewayFetch !== 'function') {
+    return;
+  }
+  try {
+    const client = createKernelGatewayClient(kernel.api);
+    const info = await client.system.info();
+    const hostname = info?.machine?.hostname?.trim();
+    if (hostname && !nameInput.value.trim()) {
+      nameInput.value = hostname;
+    }
+  } catch {
+    // Best-effort prefill only.
+  }
+}
 
 watch(
   open,
   (isOpen) => {
     if (!isOpen) return;
     nameInput.value = '';
+    gatewayUrlInput.value = readRememberedPairUrl() ?? defaultGatewayUrl.value;
     expirationInput.value = '30';
     validationError.value = '';
     createdToken.value = null;
     clearError();
+    void prefillHostname();
   },
   { immediate: true },
 );
@@ -77,6 +137,14 @@ async function handleSubmit() {
   const trimmed = nameInput.value.trim();
   if (!trimmed) {
     validationError.value = $t('access-tokens.validation_name_required');
+    return;
+  }
+
+  const validatedUrl = normalizeGatewayBaseUrl(effectiveGatewayUrl.value, {
+    allowInsecureHttp: false,
+  });
+  if (!validatedUrl.ok) {
+    validationError.value = validatedUrl.message;
     return;
   }
 
@@ -95,6 +163,10 @@ async function handleSubmit() {
     },
   );
   if (result.ok && result.data) {
+    if (!validatedUrl.isLoopback) {
+      writeRememberedPairUrl(validatedUrl.baseUrl);
+    }
+    gatewayUrlInput.value = validatedUrl.baseUrl;
     createdToken.value = result.data;
     emit('created', result.data);
   }
@@ -103,7 +175,7 @@ async function handleSubmit() {
 
 <template>
   <Sheet v-model:open="open">
-    <SheetContent class="flex flex-col sm:max-w-lg">
+    <SheetContent class="flex flex-col overflow-y-auto sm:max-w-lg">
       <SheetHeader>
         <SheetTitle>
           {{
@@ -129,57 +201,123 @@ async function handleSubmit() {
           <span>{{ $t('access-tokens.reveal_warning') }}</span>
         </div>
 
-        <Field>
-          <FieldLabel>{{ $t('access-tokens.field_raw_token') }}</FieldLabel>
+        <div
+          v-if="qrDataUrl"
+          class="flex flex-col items-center gap-2 rounded-lg border border-border bg-muted/30 p-4"
+        >
+          <div class="rounded-lg bg-white p-2.5 shadow-sm">
+            <img
+              :alt="$t('access-tokens.qr_label')"
+              :src="qrDataUrl"
+              class="block size-44"
+              data-testid="enrollment-qr-image"
+            />
+          </div>
+          <p class="text-center text-xs font-medium">
+            {{ $t('access-tokens.qr_label') }}
+          </p>
+          <p class="text-center text-xs text-muted-foreground">
+            {{ $t('access-tokens.qr_hint') }}
+          </p>
+        </div>
+
+        <Field v-if="enrollmentLink">
+          <FieldLabel>{{ $t('access-tokens.pair_link_label') }}</FieldLabel>
           <div
             class="border-border bg-muted/40 flex items-center justify-between gap-2 rounded-md border px-3 py-2"
           >
-            <code class="font-mono text-xs break-all select-all">
-              {{ createdToken.token }}
+            <code class="truncate font-mono text-xs select-all">
+              {{ enrollmentLink }}
             </code>
             <Button
               type="button"
               variant="outline"
               size="sm"
               class="h-7 shrink-0 gap-1"
-              @click="copyToClipboard(createdToken.token, 'raw_token')"
+              data-testid="copy-enrollment-link-btn"
+              @click="copyToClipboard(enrollmentLink, 'enroll_link')"
             >
               <Check
-                v-if="copiedField === 'raw_token'"
+                v-if="copiedField === 'enroll_link'"
                 class="text-success size-3.5"
               />
               <Copy v-else class="size-3.5" />
-              <span>{{ $t('access-tokens.copy_token') }}</span>
+              <span>{{ $t('access-tokens.copy_link_btn') }}</span>
             </Button>
           </div>
+          <Button
+            as-child
+            size="sm"
+            variant="default"
+            class="mt-2 w-full gap-1.5"
+          >
+            <a :href="enrollmentLink" rel="noopener" target="_blank">
+              <ExternalLink class="size-3.5" />
+              <span>{{ $t('access-tokens.open_browser_btn') }}</span>
+            </a>
+          </Button>
         </Field>
 
-        <Field>
-          <FieldLabel>
-            {{ $t('access-tokens.field_bearer_example') }}
-          </FieldLabel>
-          <div
-            class="border-border bg-muted/40 flex items-center justify-between gap-2 rounded-md border px-3 py-2"
+        <details class="rounded-md border border-border bg-muted/20 px-3 py-2">
+          <summary
+            class="cursor-pointer text-xs font-medium text-muted-foreground"
           >
-            <code class="text-muted-foreground font-mono text-xs break-all">
-              {{ curlSnippet }}
-            </code>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              class="size-7 shrink-0"
-              :aria-label="$t('access-tokens.copy_example')"
-              @click="copyToClipboard(curlSnippet, 'curl_snippet')"
-            >
-              <Check
-                v-if="copiedField === 'curl_snippet'"
-                class="text-success size-3.5"
-              />
-              <Copy v-else class="size-3.5" />
-            </Button>
+            {{ $t('access-tokens.developer_details') }}
+          </summary>
+          <div class="mt-3 flex flex-col gap-3">
+            <Field>
+              <FieldLabel>{{ $t('access-tokens.field_raw_token') }}</FieldLabel>
+              <div
+                class="border-border bg-background flex items-center justify-between gap-2 rounded-md border px-3 py-2"
+              >
+                <code class="font-mono text-xs break-all select-all">
+                  {{ createdToken.token }}
+                </code>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  class="h-7 shrink-0 gap-1"
+                  @click="copyToClipboard(createdToken.token, 'raw_token')"
+                >
+                  <Check
+                    v-if="copiedField === 'raw_token'"
+                    class="text-success size-3.5"
+                  />
+                  <Copy v-else class="size-3.5" />
+                  <span>{{ $t('access-tokens.copy_token') }}</span>
+                </Button>
+              </div>
+            </Field>
+
+            <Field>
+              <FieldLabel>
+                {{ $t('access-tokens.field_bearer_example') }}
+              </FieldLabel>
+              <div
+                class="border-border bg-background flex items-center justify-between gap-2 rounded-md border px-3 py-2"
+              >
+                <code class="text-muted-foreground font-mono text-xs break-all">
+                  {{ curlSnippet }}
+                </code>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  class="size-7 shrink-0"
+                  :aria-label="$t('access-tokens.copy_example')"
+                  @click="copyToClipboard(curlSnippet, 'curl_snippet')"
+                >
+                  <Check
+                    v-if="copiedField === 'curl_snippet'"
+                    class="text-success size-3.5"
+                  />
+                  <Copy v-else class="size-3.5" />
+                </Button>
+              </div>
+            </Field>
           </div>
-        </Field>
+        </details>
 
         <SheetFooter class="mt-auto pt-4">
           <Button type="button" @click="open = false">
@@ -206,6 +344,23 @@ async function handleSubmit() {
           />
           <FieldDescription>
             {{ $t('access-tokens.field_name_hint') }}
+          </FieldDescription>
+        </Field>
+
+        <Field>
+          <FieldLabel for="access-token-pair-url">
+            {{ $t('access-tokens.pair_url_label') }}
+          </FieldLabel>
+          <Input
+            id="access-token-pair-url"
+            v-model="gatewayUrlInput"
+            class="font-mono text-xs"
+            :disabled="isLoading"
+            :placeholder="$t('access-tokens.pair_url_placeholder')"
+            autocomplete="off"
+          />
+          <FieldDescription>
+            {{ $t('access-tokens.pair_url_hint') }}
           </FieldDescription>
         </Field>
 

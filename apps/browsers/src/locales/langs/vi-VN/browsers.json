@@ -803,5 +803,17 @@
   "nodes_reset_toast": "Đã đặt lại danh sách về local mặc định.",
   "nodes_import_toast": "Đã nhập: thêm {added}, cập nhật {updated}, bỏ qua {skipped}.",
   "nodes_import_error": "Nhập JSON thất bại.",
-  "nodes_enroll_hint": "Trên từng máy trạm (qua Tailscale Serve / HTTPS tunnel), chạy lệnh:"
+  "nodes_enroll_hint": "Trên máy trạm, chạy 1 lệnh duy nhất để in link ghép nối & mã QR (tự dò tên máy & Tailscale):",
+  "nodes_fix_btn": "Chẩn đoán / Sửa",
+  "nodes_diag_checking": "Đang kiểm tra...",
+  "nodes_diag_ok": "Đã kết nối tới {name} ({version}).",
+  "nodes_diag_auth_title": "Token thiếu, hết hạn hoặc đã thu hồi (HTTP 401)",
+  "nodes_diag_auth_step1": "1. Bấm Nhập token để dán token hợp lệ cho máy này.",
+  "nodes_diag_auth_step2": "2. Hoặc tạo lại link/QR mới trên máy trạm đó:",
+  "nodes_diag_safari_title": "Safari chặn HTTPS kết nối tới http://127.0.0.1",
+  "nodes_diag_safari_step1": "1. Mở giao diện local cùng origin hoặc Operon Desktop:",
+  "nodes_diag_safari_step2": "2. Hoặc bật HTTPS qua Tailscale cho máy trạm:",
+  "nodes_diag_offline_title": "Gateway chưa chạy hoặc không truy cập được",
+  "nodes_diag_offline_step1": "1. Khởi chạy gateway chạy nền:",
+  "nodes_diag_offline_step2": "2. Chạy chẩn đoán để xem đúng bước sửa:"
 }

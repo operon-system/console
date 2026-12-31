@@ -53,5 +53,14 @@
   "delete_desc": "Remove {name} from history permanently.",
   "delete_failed": "Failed to delete access token.",
   "toast_revoked": "Revoked token {name}",
-  "toast_deleted": "Deleted token {name}"
+  "toast_deleted": "Deleted token {name}",
+  "pair_url_label": "Gateway URL (optional)",
+  "pair_url_placeholder": "https://pc.ts.net or http://127.0.0.1:8765",
+  "pair_url_hint": "Used to generate a one-click pairing link and QR code. Remote hosts require HTTPS (e.g. Tailscale Serve).",
+  "pair_link_label": "One-click pairing link",
+  "qr_label": "Scan with another device",
+  "qr_hint": "Opening this link or scanning this QR enrolls this workstation directly in browser.tuquet.com.",
+  "copy_link_btn": "Copy link",
+  "open_browser_btn": "Open in browser.tuquet.com",
+  "developer_details": "Developer / API details (raw token & curl)"
 }
