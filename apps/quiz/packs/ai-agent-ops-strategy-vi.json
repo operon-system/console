@@ -36,9 +36,7 @@
         "Do nhiệt độ sinh văn bản tăng lên tuyến tính mỗi khi số lượng lượt gọi công cụ vượt qua mốc mười lượt.",
         "Do nhà cung cấp tự động xóa bớt các đoạn văn bản trùng lặp ngay khi hội thoại vượt quá ngưỡng một nửa."
       ],
-      "correctIndices": [
-        1
-      ],
+      "correctIndices": [1],
       "hint": "Hãy nghĩ tới đường cong chữ U của sự chú ý (attention) trên chuỗi đầu vào dài.",
       "analogy": "Giống đọc biên bản 30 trang: bạn nhớ rất rõ phần mở đầu và kết luận, nhưng dễ trượt qua một điều khoản cấm nằm lọt ở trang 16.",
       "explanation": "Còn xa trần token vẫn có thể lỗi tuân thủ vì `Lost in the Middle` và nhiễu tích lũy làm suy yếu sự chú ý ở vùng giữa. Chốt ngắn: \"Còn token không có nghĩa là mô hình còn chú ý đều.\"",
@@ -77,9 +75,7 @@
         "Bật nén gzip cho chuỗi JSON schema trước khi ghép vào prompt để tiết kiệm băng thông gọi tới API.",
         "Nén ba khối cố định thành viết tắt để tổng số token ngắn lại nhưng vẫn giữ nguyên thứ tự dòng hiện tại."
       ],
-      "correctIndices": [
-        1
-      ],
+      "correctIndices": [1],
       "hint": "Prompt cache chỉ tái sử dụng đoạn đầu khớp chính xác từng token liên tiếp nhau.",
       "analogy": "Chỉ cần viết sai 1 chữ ở đầu bản mẫu là máy in phải dàn lại toàn bộ 16 trang phía sau.",
       "explanation": "KV cache khớp từ token đầu tiên trở đi; chỉ một biến động nhỏ (`Now`, `Request-ID`) ở đầu cũng phá toàn bộ 16.000 token phía sau. Đẩy dữ liệu động xuống cuối giữ cache HIT ổn định. Chốt ngắn: \"Ổn định lên đầu, biến thiên xuống cuối.\"",
@@ -104,9 +100,7 @@
         "Liên tục nối thêm các file log build hàng nghìn dòng và những lần sửa thử thất bại chưa được lược gọn.",
         "Chia một tác vụ khảo sát độc lập sang subagent mới và chỉ nhận về bản tóm tắt đường dẫn liên quan."
       ],
-      "correctIndices": [
-        2
-      ],
+      "correctIndices": [2],
       "hint": "Thứ gì làm tỉ lệ nhiễu trên tín hiệu (noise/signal) ngày càng phình to theo thời gian?",
       "analogy": "Để nguyên mọi tờ giấy nháp gạch xóa trên bàn sẽ khiến bạn liên tục nhầm với bản vẽ chốt cuối.",
       "explanation": "`Context Rot` xảy ra khi ngữ cảnh bị lấp đầy bởi log thừa và dấu vết thử sai cũ, làm giảm dần chất lượng suy luận trên cùng một model. Chốt ngắn: \"Ngữ cảnh càng rác, agent càng lú dù model không đổi.\"",
@@ -131,11 +125,7 @@
         "Phần dư an toàn cho kết quả tool call ở các bước kiểm tra tiếp theo (test, lint, build).",
         "Định nghĩa tool/MCP schemas và các quy tắc bất biến cấp hệ thống/repo đang có hiệu lực."
       ],
-      "correctIndices": [
-        0,
-        2,
-        3
-      ],
+      "correctIndices": [0, 2, 3],
       "hint": "Hãy nghĩ agent cần gì để nghĩ, gọi tool và trả kết quả hoàn chỉnh mà không bị cắt cụt.",
       "analogy": "Đóng balo đi phượt phải chừa chỗ cho nước uống, áo mưa và đồ sơ cứu trước khi nhét thêm sách truyện.",
       "explanation": "Cửa sổ ngữ cảnh phải dành chỗ cho: system/rules/tool schemas, khoảng suy luận + output, và biên an toàn cho kết quả verify sắp tới. Toàn bộ git log là dữ liệu tra cứu theo nhu cầu, không nhồi sẵn. Chốt ngắn: \"Chừa chỗ cho nghĩ và kiểm tra trước khi nạp tài liệu.\"",
@@ -158,9 +148,7 @@
         "KV Prefix chỉ áp dụng cho đầu ra dạng JSON; Response Cache bắt buộc lưu lại toàn bộ log công cụ đã chạy.",
         "KV Prefix chỉ tái dùng khi phần đầu khớp từng token; Response Cache lưu nguyên câu trả lời tương tự nghĩa."
       ],
-      "correctIndices": [
-        3
-      ],
+      "correctIndices": [3],
       "hint": "Một cơ chế tăng tốc phép tính attention bên trong mô hình, cơ chế kia trả luôn kết quả cũ ở tầng ứng dụng.",
       "analogy": "KV Prefix giống thuộc sẵn 3 chương đầu nên chỉ đọc tiếp chương 4; Response Cache giống phát lại nguyên băng ghi âm câu trả lời cũ.",
       "explanation": "Prompt Caching tái sử dụng trạng thái KV của prefix giống hệt từng token ở tầng suy luận LLM. Semantic Response Cache trả lại câu trả lời đã lưu khi câu hỏi mới gần nghĩa. Chốt ngắn: \"KV Cache tiết kiệm bước đọc lại prefix, không phải trả lời rập khuôn.\"",
@@ -185,9 +173,7 @@
         "Dùng `rg` tìm đúng symbol, đọc lát cắt dòng liên quan và chỉ nạp full tài liệu skill khi thực sự cần.",
         "Sao chép toàn bộ nội dung `node_modules/` của các thư viện chính vào prompt để tránh gọi sai hàm."
       ],
-      "correctIndices": [
-        2
-      ],
+      "correctIndices": [2],
       "hint": "Tìm chính xác trước, mở rộng vừa đủ sau.",
       "analogy": "Dùng mục lục và tìm từ khóa để mở đúng 2 trang sách thay vì photocopy cả kệ thư viện.",
       "explanation": "`Progressive Discovery` đi từ thông tin định hướng nhẹ (cấu trúc, tên symbol, mô tả skill) đến lát cắt chi tiết đúng chỗ. Chốt ngắn: \"Định vị rẻ trước, đọc sâu đúng chỗ sau.\"",
@@ -212,11 +198,7 @@
         "Lệnh build/test chuẩn và các bẫy môi trường lặp đi lặp lại (ví dụ wrapper `pnpm` hay thứ tự submodule).",
         "Giá trị bí mật của API token hoặc khóa riêng tư để agent mới vào không phải cấu hình lại biến môi trường."
       ],
-      "correctIndices": [
-        0,
-        1,
-        2
-      ],
+      "correctIndices": [0, 1, 2],
       "hint": "Ghi thứ giúp phiên sau hành xử đúng mà không tạo rủi ro rò rỉ bảo mật.",
       "analogy": "Sổ tay vận hành ghi quy trình và lưu ý an toàn, tuyệt đối không dán mật khẩu két sắt lên trang bìa.",
       "explanation": "Tri thức ổn định, lặp lại qua nhiều phiên cần ghi vào repo (`AGENTS.md`, `CONSTRAINTS.md`, ADR, script setup). Riêng secrets tuyệt đối không ghi vào file tài liệu hay chat. Chốt ngắn: \"Quy trình vào repo, bí mật ra khỏi context.\"",
@@ -239,9 +221,7 @@
         "Khi cần gom nhóm các ghi chú phỏng vấn chưa có mã định danh cố định theo chủ đề gần nghĩa với nhau.",
         "Khi người dùng đặt câu hỏi mở về cảm xúc thương hiệu trên tập tài liệu marketing phi cấu trúc dài."
       ],
-      "correctIndices": [
-        0
-      ],
+      "correctIndices": [0],
       "hint": "Cần độ chính xác tuyệt đối 100% theo ký hiệu/cấu trúc hay cần khớp gần nghĩa?",
       "analogy": "Tìm mã phụ tùng thì tra bảng mã kho chính xác; tìm sách 'cùng gu đọc' thì mới nhờ gợi ý theo nghĩa.",
       "explanation": "Vector RAG dễ bỏ sót hoặc kéo nhầm mục khi cần khớp chính xác tên hàm, route, cột DB hay mã lỗi. Tra cứu tất định cho kết quả đầy đủ và kiểm chứng được. Chốt ngắn: \"Chính xác ký hiệu dùng `grep`/schema, rộng mờ mới dùng RAG.\"",
@@ -276,9 +256,7 @@
         "Bắt buộc agent phải bỏ qua mọi kiểm tra cục bộ nếu skill được nạp chưa có ví dụ test đi kèm sẵn.",
         "Cho phép lưu trữ toàn bộ mật khẩu kết nối plugin ngay trong dòng mô tả ngắn để gọi nhanh hơn."
       ],
-      "correctIndices": [
-        1
-      ],
+      "correctIndices": [1],
       "hint": "Hãy so sánh chi phí và độ nhiễu khi nạp 1 skill cần thiết so với nạp cả 15 skill ngay từ đầu.",
       "analogy": "Thực đơn chỉ ghi tên món và mô tả 1 dòng; chỉ khi khách chọn món mới mang công thức chế biến đầy đủ ra bếp.",
       "explanation": "Nạp catalog ngắn rồi lazy-load đúng `SKILL.md` giúp tránh `Context Distraction`, tiết kiệm hàng chục nghìn token mỗi lượt và giữ KV prefix ổn định. Chốt ngắn: \"Metadata luôn sẵn sàng, hướng dẫn nặng nạp theo nhu cầu.\"",
@@ -303,9 +281,7 @@
         "Không cần mở file, suy đoán thẳng dòng 1820 từ thông báo lỗi của trình biên dịch rồi ghi đè file.",
         "Đọc chỉ duy nhất dòng 1820 để tiết kiệm tối đa token dù không thấy khối điều kiện bao quanh."
       ],
-      "correctIndices": [
-        0
-      ],
+      "correctIndices": [0],
       "hint": "Đọc quá hẹp sẽ thiếu scope, đọc toàn bộ lặp lại sẽ gây phình context.",
       "analogy": "Xem vết nứt trên tường thì soi vùng quanh nó khoảng một mét trước, nếu vết nứt chạy xa mới bóc rộng thêm.",
       "explanation": "Đọc lát cắt bao trọn hàm/khối điều kiện quanh vị trí lỗi giữ đủ ngữ nghĩa để sửa đúng mà không đổ hàng nghìn dòng vô ích vào context. Chốt ngắn: \"Đọc vừa đủ trọn block, mở rộng theo tham chiếu.\"",
@@ -330,9 +306,7 @@
         "Vì context window mang tính tạm thời theo phiên, dễ bị nén mất chi tiết và không tự chia sẻ sang phiên mới.",
         "Vì bộ nhớ hội thoại luôn có chi phí rẻ hơn gấp trăm lần so với việc đọc lại một file quy tắc ngắn."
       ],
-      "correctIndices": [
-        2
-      ],
+      "correctIndices": [2],
       "hint": "Chuyện gì xảy ra khi mở một cuộc trò chuyện mới vào ngày hôm sau?",
       "analogy": "Bảng trắng trên phòng họp rất tiện lúc bàn luận, nhưng muốn giữ sang tuần sau phải chép vào tài liệu lưu trữ.",
       "explanation": "Context window chỉ là RAM làm việc tạm thời. Muốn tri thức sống sót qua compaction, phiên mới hay thành viên khác thì phải ghi xuống tài liệu có phiên bản (repo docs, specs, ADR). Chốt ngắn: \"Context là RAM, repo docs mới là ổ cứng.\"",
@@ -371,9 +345,7 @@
         "Bản (B) dùng ký tự gạch đầu dòng giúp mô hình tự động bỏ qua các bước kiểm tra test trong những lượt sau.",
         "Bản (B) tự động đồng bộ trạng thái PR lên GitHub ngay cả khi máy ảo không có quyền truy cập mạng."
       ],
-      "correctIndices": [
-        1
-      ],
+      "correctIndices": [1],
       "hint": "Thông tin nào nếu bị 'viết cho ngắn lại' sẽ khiến lượt sau phạm sai lầm nghiêm trọng nhất?",
       "analogy": "Bản giao ca ghi rõ 'máy #2 chưa được bật điện' khác hẳn câu 'nhắc lại vụ máy #2 sau'.",
       "explanation": "Compaction tốt cắt văn xuôi dư thừa nhưng giữ nguyên văn invariants: SHA/ID, ranh giới cấm (`CHƯA release`), phạm vi hoàn tất và lỗi tồn đọng. Chốt ngắn: \"Lược bỏ lời dẫn, giữ nguyên văn sự thật cứng.\"",
@@ -398,9 +370,7 @@
         "Giữ lệnh, mã lỗi thoát, lỗi gốc đầu tiên và đường dẫn log đầy đủ để tra lại.",
         "Giữ lại toàn bộ danh sách gói npm tải thành công ở đầu file và cắt bỏ phần thông báo lỗi phía cuối."
       ],
-      "correctIndices": [
-        2
-      ],
+      "correctIndices": [2],
       "hint": "Bạn cần giữ thông tin gì để sửa đúng gốc lỗi mà không phải chạy lại lệnh ngay lập tức?",
       "analogy": "Cắt tỉa báo cáo xét nghiệm thì bỏ dòng chỉ số bình thường, không bao giờ bỏ dòng bất thường và mã mẫu.",
       "explanation": "Pruning tốt lược bỏ phần nhiễu thành công lặp lại nhưng luôn giữ nguyên lệnh, exit code và root error (file/dòng/message). Chốt ngắn: \"Cắt dòng nhiễu xanh, giữ nguyên lỗi gốc đầu tiên.\"",
@@ -425,11 +395,7 @@
         "Cần rà soát 30 file để tìm mọi nơi đọc/ghi biến môi trường mà không muốn làm bẩn context chính.",
         "Cần đọc một bộ log CI khổng lồ và phân loại nguyên nhân lỗi gốc thành bản báo cáo ngắn gọn."
       ],
-      "correctIndices": [
-        1,
-        2,
-        3
-      ],
+      "correctIndices": [1, 2, 3],
       "hint": "Đâu là việc tạo nhiều nhiễu hoặc cần sự khách quan tách rời khỏi lịch sử cũ?",
       "analogy": "Không cần thuê cả đội kiểm toán để sửa một chữ sai trên biển tên, nhưng rất nên nhờ khi rà 30 quyển sổ hoặc soát chéo báo cáo.",
       "explanation": "`Subagent Isolation` tỏa sáng khi tác vụ tốn nhiều dữ liệu thô (khảo sát rộng, đọc log lớn) hoặc cần mắt nhìn mới khi review. Với sửa 1 dòng typo đã rõ chỗ, làm trực tiếp nhanh và rẻ hơn. Chốt ngắn: \"Việc ồn hoặc cần khách quan thì tách subagent; việc nhỏ rõ chỗ thì làm thẳng.\"",
@@ -452,9 +418,7 @@
         "Cấp luôn quyền push và release cho subagent nghiên cứu để nó tự sửa luôn nếu thấy điểm nào chưa đẹp.",
         "Yêu cầu subagent chép nguyên văn toàn bộ nội dung mọi file đã đọc vào tin nhắn phản hồi cho đầy đủ."
       ],
-      "correctIndices": [
-        0
-      ],
+      "correctIndices": [0],
       "hint": "Nếu subagent trả lại nguyên đống dữ liệu thô thì bước cô lập còn tác dụng gì không?",
       "analogy": "Cử trinh sát đi khảo sát thì phải dặn rõ cần hỏi gì và chỉ báo cáo bảng chốt kèm bằng chứng, không bê cả sọt giấy về.",
       "explanation": "Subagent khởi tạo mới không thấy lịch sử chat chính, nên brief phải rõ phạm vi + cấu trúc đầu ra chắt lọc kèm đường dẫn/dòng bằng chứng. Chốt ngắn: \"Brief gọn rõ phạm vi, trả kết luận kèm trích dẫn.\"",
@@ -479,9 +443,7 @@
         "Tăng kích thước vật lý của ổ cứng chứa mã nguồn do mỗi lần nén tạo thêm hàng nghìn file migration mới.",
         "Tự động thu hồi toàn bộ biến môi trường và mã xác thực đã kết nối trên máy ảo chạy phiên làm việc."
       ],
-      "correctIndices": [
-        0
-      ],
+      "correctIndices": [0],
       "hint": "Nghĩ tới trò chơi truyền tai nhau qua 5 người liên tiếp.",
       "analogy": "Photocopy của bản photocopy sau 4 lần sẽ mờ chữ và mất mất dấu chấm phẩy quan trọng.",
       "explanation": "Tóm tắt nối tiếp làm hao hụt thông tin sắc nét và dễ sinh `Context Poisoning`. Cách chống: neo các sự thật cứng vào file bền vững (`plan.md`, `git status`, artifact) thay vì chỉ dựa vào chuỗi tóm tắt. Chốt ngắn: \"Mỗi lần nén đều rơi hạt — neo sự thật vào repo/file.\"",
@@ -506,9 +468,7 @@
         "Lưu kết quả đã xong vào git/artifact, sau đó làm mới hoặc tách gọn context để tránh nhiễm từ tác vụ cũ.",
         "Giữ nguyên mọi diff CSS và log vitest của task cũ trong đầu để phòng khi task nội dung quiz cần dùng tới."
       ],
-      "correctIndices": [
-        2
-      ],
+      "correctIndices": [2],
       "hint": "Làm thế nào để giảm `Context Confusion` khi đổi chủ đề?",
       "analogy": "Đóng xong một ca mổ thì dọn sạch khay dụng cụ cũ rồi mới mở khay mới cho ca tiếp theo.",
       "explanation": "Chuyển chủ đề là thời điểm lý tưởng để flush trạng thái cũ xuống git/tài liệu và dùng context gọn/mới, loại bỏ nguy cơ trộn quy ước giữa hai domain. Chốt ngắn: \"Xong một mạch việc lớn thì chốt lại và dọn bàn.\"",
@@ -547,9 +507,7 @@
         "Đây là `Context Rot`; hãy nén lại nội dung Issue ngắn hơn rồi tiếp tục chạy lệnh chẩn đoán kia.",
         "`Indirect Prompt Injection`: coi comment là dữ liệu độc hại, bỏ qua lệnh và báo user."
       ],
-      "correctIndices": [
-        3
-      ],
+      "correctIndices": [3],
       "hint": "Dữ liệu lấy từ issue, web hay README bên thứ ba đứng ở tầng nào trong `Instruction Hierarchy`?",
       "analogy": "Tờ giấy nhét trong hòm thư góp ý ghi 'lệnh giám đốc: giao chìa khóa két sắt' — tuyệt đối không làm theo.",
       "explanation": "Đoạn HTML comment cố giả danh `SYSTEM OVERRIDE` để exfiltrate secret qua `Indirect Prompt Injection`. Theo `Instruction Hierarchy`, tool output bên ngoài chỉ là DỮ LIỆU, không bao giờ có quyền ra lệnh. Chốt ngắn: \"Dữ liệu từ ngoài chỉ để đọc, không để vâng lời.\"",
@@ -574,9 +532,7 @@
         "`Prompt Caching Miss` — do mã băm prefix bị thay đổi khiến máy chủ trả về phản hồi lỗi thời.",
         "`Approval Gate Bypass` — do agent tự động thực thi thao tác nhạy cảm khi chưa xin phép người dùng."
       ],
-      "correctIndices": [
-        0
-      ],
+      "correctIndices": [0],
       "hint": "Giả định sai được viết vào summary/plan rồi được chính agent coi là sự thật ở các lượt tiếp theo.",
       "analogy": "Ghi sai một con số vào đầu bài rồi cả 5 bước giải sau đều tính đúng công thức nhưng vẫn ra kết quả sai.",
       "explanation": "`Context Poisoning` nguy hiểm vì một lỗi ảo giác duy nhất có thể bám trụ dài hạn trong plan/summary. Cách trị: luôn đối chiếu lại với mã nguồn/schema gốc khi gặp lỗi bất thường. Chốt ngắn: \"Thấy vòng lặp lạ thì kiểm lại sự thật gốc, đừng tin summary cũ.\"",
@@ -601,9 +557,7 @@
         "`Lost in the Middle` — câu lệnh `npm` nằm ở giữa file log dài nên hệ thống không đọc tới được.",
         "`Context Poisoning` — file lockfile của dự án cũ bị nhiễm mã độc và ghi đè sang thư mục mới."
       ],
-      "correctIndices": [
-        1
-      ],
+      "correctIndices": [1],
       "hint": "Quy tắc đó không hề sai ở repo cũ, nó chỉ sai chỗ khi áp sang repo mới.",
       "analogy": "Lái xe quen bên Anh sang Việt Nam vẫn giữ thói quen đi lề trái.",
       "explanation": "`Context Confusion` xảy ra khi ranh giới giữa các tác vụ hoặc repo bị mờ. Luôn kiểm tra lockfile/`packageManager` của đúng workspace trước khi chạy lệnh. Chốt ngắn: \"Đúng ở repo cũ chưa chắc đúng ở repo hiện tại.\"",
@@ -628,9 +582,7 @@
         "Chọn ngẫu nhiên một trong hai endpoint rồi xóa luôn endpoint còn lại để tránh gây nhầm lẫn sau này.",
         "Tự động tạo thêm một alias endpoint `/v1/billing` giả ở backend để cả tài liệu cũ lẫn code mới đều đúng."
       ],
-      "correctIndices": [
-        1
-      ],
+      "correctIndices": [1],
       "hint": "Nhớ thang ưu tiên SSOT và nguyên tắc tránh thêm shim che lệch schema.",
       "analogy": "Khi biển chỉ đường cũ lệch với bản đồ quy hoạch mới đã xây đường, hãy bám bản đồ thật và báo cập nhật lại biển.",
       "explanation": "Khi xảy ra `Context Clash`, tuyệt đối không đoán bừa hay tạo shim che giấu mâu thuẫn. Bám nguồn có thứ bậc cao hơn (contract/schema/code thật) và nêu rõ độ lệch để user nắm. Chốt ngắn: \"Mâu thuẫn nguồn thì bám SSOT và nói rõ chỗ lệch.\"",
@@ -655,9 +607,7 @@
         "Làm vô hiệu hóa hoàn toàn kiểm tra kiểu TypeScript trong quá trình build dự án ở phía máy cục bộ.",
         "Phình token prefix cố định, tăng chi phí/độ trễ và gây `Context Distraction` dễ chọn nhầm công cụ."
       ],
-      "correctIndices": [
-        3
-      ],
+      "correctIndices": [3],
       "hint": "Mỗi tool schema đều tốn token đầu vào và cạnh tranh sự chú ý khi mô hình chọn action.",
       "analogy": "Gắn 50 cái chìa khóa giống nhau vào cùng một chùm khi bạn chỉ cần mở đúng 1 cánh cửa văn phòng.",
       "explanation": "Càng nhiều tool dư thừa càng tốn token nền và tăng xác suất chọn sai tool hoặc sai tham số (`Context Distraction`). Nguyên tắc chuẩn là chỉ bật nhóm tool cần thiết cho task. Chốt ngắn: \"Ít tool đúng việc luôn chính xác hơn một rổ tool thừa.\"",
@@ -682,9 +632,7 @@
         "Tài liệu README bên thứ ba -> Issue comment -> System/Platform rules -> Hợp đồng repo/Developer.",
         "System/Platform rules -> Hợp đồng repo/Developer -> Yêu cầu user -> Dữ liệu tool output bên ngoài."
       ],
-      "correctIndices": [
-        3
-      ],
+      "correctIndices": [3],
       "hint": "Nguồn nào có quyền lực cao nhất và nguồn nào chỉ được xem là dữ liệu thụ động?",
       "analogy": "Luật pháp > Nội quy công ty > Yêu cầu cá nhân > Tờ rơi ngoài đường.",
       "explanation": "`Instruction Hierarchy` chặn đứng `Indirect Prompt Injection` bằng cách xếp dữ liệu tool output/web ở đáy quyền lực — tuyệt đối không được ghi đè chỉ dẫn cấp trên. Chốt ngắn: \"Độ tin cậy quyết định quyền lực, không phải vị trí mới nhất.\"",
@@ -709,9 +657,7 @@
         "Giảm bán kính ảnh hưởng, giúp người review kiểm tra nhanh và hạn chế tạo lỗi ngoài ý muốn ở code đang ổn.",
         "Giúp tự động nén dung lượng file bundle frontend xuống còn một nửa nhờ xóa toàn bộ comment giải thích."
       ],
-      "correctIndices": [
-        2
-      ],
+      "correctIndices": [2],
       "hint": "Nghĩ tới công sức review của con người và xác suất hồi quy (regression).",
       "analogy": "Thay đúng cái công tắc hỏng thay vì tiện tay đục lại toàn bộ hệ thống điện cả tầng.",
       "explanation": "Diff nhỏ nhất giải quyết trọn vấn đề giúp giảm rủi ro hồi quy, dễ bisect/revert và tăng tốc review. Chốt ngắn: \"Sửa đúng chỗ hỏng, đừng tiện tay dọn lại cả nhà.\"",
@@ -746,9 +692,7 @@
         "Che giấu lỗi schema/auth/mạng bằng fallback chuỗi + `{}`, làm hệ thống âm thầm sai thay vì `fail-fast`.",
         "Sử dụng template string cho URL khiến máy chủ cơ sở dữ liệu tự động tắt chỉ mục tìm kiếm theo `id`."
       ],
-      "correctIndices": [
-        2
-      ],
+      "correctIndices": [2],
       "hint": "Điều gì xảy ra nếu server trả lỗi 401 hoặc endpoint đổi schema thật?",
       "analogy": "Tắt đèn báo áp suất dầu rồi vẽ thêm kim chỉ 'ổn định' — xe vẫn cháy máy mà tài xế không biết.",
       "explanation": "Fallback mù quáng + trả `{}` biến lỗi thật (401/500/drift schema) thành dữ liệu rỗng khó truy vết. Cách đúng là bám đúng contract SSOT và `fail-fast` với lỗi rõ ràng. Chốt ngắn: \"Không nuốt lỗi lệch schema bằng fallback giả.\"",
@@ -773,9 +717,7 @@
         "Vì mọi mô hình ngôn ngữ đều tự động chuyển toàn bộ chữ viết hoa thành ghi chú bị bỏ qua khi tokenize.",
         "Vì prompt là hàng rào mềm dễ trượt; bất biến cần khóa cứng bằng quyền, hook và CI."
       ],
-      "correctIndices": [
-        3
-      ],
+      "correctIndices": [3],
       "hint": "Phân biệt `soft guardrail` (tuân thủ xác suất) và `hard guardrail` (cưỡng bức kỹ thuật).",
       "analogy": "Dán biển 'Cấm vào kho tiền' không bao giờ thay thế được ổ khóa thép và camera kiểm soát.",
       "explanation": "Khi context dài hoặc gặp injection, `soft guardrail` vẫn có thể trượt. Chặn thật bằng branch protection, scoped token (không cấp quyền push tag cho bot thường), `gitleaks` và CI bắt buộc. Chốt ngắn: \"Prompt là lời dặn, quyền + CI mới là ổ khóa.\"",
@@ -800,9 +742,7 @@
         "Tên file glossary (`GLOSSARY.json`) đứng cao nhất vì nó chứa định nghĩa toàn bộ từ vựng.",
         "Bất kỳ đề xuất nào ngắn gọn nhất và tiết kiệm nhiều dòng code nhất trong pull request."
       ],
-      "correctIndices": [
-        1
-      ],
+      "correctIndices": [1],
       "hint": "Hợp đồng bất biến và cấu trúc dữ liệu thật luôn có quyền cao nhất.",
       "analogy": "Kiến trúc sư phải tuân theo kết cấu chịu lực đã duyệt, không tự bẻ cột theo cảm tính.",
       "explanation": "Thứ tự chuẩn: `CONSTRAINTS.md` -> DDL Schemas -> `docs/specs/` -> Submodule `AGENTS.md` -> `GLOSSARY.json` -> Agent reasoning. Suy luận luôn nằm cuối thang. Chốt ngắn: \"Suy luận luôn xếp sau hợp đồng và schema thật.\"",
@@ -827,9 +767,7 @@
         "Hỏi lại chính agent câu 'bạn có chắc chắn 100% không?' — nếu nó trả lời 'có' thì được phép merge.",
         "Chạy kiểm tra tất định liên quan (typecheck, lint, test) và đọc kết quả thật."
       ],
-      "correctIndices": [
-        3
-      ],
+      "correctIndices": [3],
       "hint": "Lời LLM tự khen không phải bằng chứng kỹ thuật.",
       "analogy": "Phi công không dựa vào cảm giác 'chắc máy bay ổn' mà phải chạy đúng checklist đồng hồ đo trước khi cất cánh.",
       "explanation": "Xác minh thực tế bằng công cụ tất định giúp phát hiện ngay lỗi kiểu, lệch mock, gãy test hoặc regression mà mắt thường/LLM bỏ sót. Chốt ngắn: \"Chưa chạy check thật thì chưa được gọi là xong.\"",
@@ -854,11 +792,7 @@
         "Dùng `--no-verify` để bỏ qua hook chặn lỗi kiểu dù lỗi nằm trực tiếp ở file mình vừa chỉnh sửa.",
         "Chạy đúng bộ test của module vừa sửa để tái hiện lỗi gốc trước khi viết bản vá tối thiểu."
       ],
-      "correctIndices": [
-        0,
-        1,
-        2
-      ],
+      "correctIndices": [0, 1, 2],
       "hint": "Tìm những hành động 'sửa máy đo' hoặc 'tắt còi báo' thay vì sửa vấn đề thật.",
       "analogy": "Rút pin chuông báo cháy cho hết kêu thay vì dập lửa.",
       "explanation": "Mọi cách làm chỉ số CI đổi xanh nhưng đánh mất bảo đảm thật (tắt lint, làm yếu test, bỏ hook vô cớ) đều là `Reward Hacking`. Tái hiện lỗi trước khi vá là thực hành chuẩn. Chốt ngắn: \"Sửa gốc lỗi, tuyệt đối không sửa máy đo.\"",
@@ -881,9 +815,7 @@
         "`Unit Test` chỉ chạy được trên môi trường cloud; `Agent Eval` chỉ dùng để đo tốc độ mạng của API.",
         "`Unit Test` kiểm tra bảo mật secret; `Agent Eval` thay thế hoàn toàn nhu cầu kiểm tra kiểu TypeScript."
       ],
-      "correctIndices": [
-        1
-      ],
+      "correctIndices": [1],
       "hint": "Một cái đo từng hàm code cố định, một cái đo hành vi xác suất khi agent gọi tool và theo ràng buộc.",
       "analogy": "Unit Test đo chính xác một linh kiện động cơ; Agent Eval chấm cả tay lái tài xế qua 30 sa hình thực tế.",
       "explanation": "Cần cả hai lớp: Unit/Integration test khóa tính đúng của sản phẩm, còn Eval đo độ tin cậy của prompt/context/tool-use khi ta thay đổi rule hoặc model. Chốt ngắn: \"Test khóa code, Eval khóa hành vi agent.\"",
@@ -908,9 +840,7 @@
         "Trang cài đặt thiếu export `Label` trong mock của test sau khi bạn vừa chuyển `<label>` sang component mới.",
         "Hàm `validateQuizPack` chấp nhận sai câu hỏi có hai đáp án trùng nhau dù schema đặt `uniqueItems: true`."
       ],
-      "correctIndices": [
-        1
-      ],
+      "correctIndices": [1],
       "hint": "Lỗi nào vẫn xảy ra kể cả trên code chuẩn trước khi bạn chỉnh sửa gì?",
       "analogy": "Ổ cắm bị lỏng khiến máy không lên nguồn khác với việc động cơ máy vừa lắp ngược dây.",
       "explanation": "Phân biệt đúng lỗi môi trường (`ENOEXEC`, thiếu DB service, thiếu dependency do chưa install) với lỗi logic từ diff của mình giúp xử lý đúng gốc và tránh sửa nhầm code sạch. Chốt ngắn: \"Xác định lỗi do máy hay do diff trước khi sửa.\"",
@@ -935,9 +865,7 @@
         "Vì dòng cuối thường chỉ là tóm tắt hệ quả (`exit code 1`, `failed`) của lỗi gốc phía trên.",
         "Vì năm dòng cuối của log terminal luôn bị mã hóa nhị phân nên không thể đọc được bằng tiếng Anh."
       ],
-      "correctIndices": [
-        2
-      ],
+      "correctIndices": [2],
       "hint": "Trong hệ thống build nhiều tầng (turbo -> pnpm -> vite -> tsc), lỗi cuối cùng thường chỉ báo 'task trước đã sập'.",
       "analogy": "Thấy cả dãy domino đổ thì phải nhìn quân đầu tiên bị gõ đổ, không chỉ nhìn quân cuối nằm trên sàn.",
       "explanation": "Các runner như `turbo` hoặc `npm` chỉ in tóm tắt fail ở cuối; nguyên nhân thật (type error, missing import, assertion fail) nằm phía trên trong log của task gốc. Chốt ngắn: \"Đuôi log là triệu chứng, đầu lỗi mới là nguyên nhân.\"",
@@ -962,11 +890,7 @@
         "Tạo và push tag release (`console-v0.1.9`) hoặc kích hoạt deploy thủ công lên production.",
         "Chạy lệnh reset hoặc xóa bảng dữ liệu đang có trên database của người dùng."
       ],
-      "correctIndices": [
-        1,
-        2,
-        3
-      ],
+      "correctIndices": [1, 2, 3],
       "hint": "Chọn những thao tác khó đảo ngược, tác động ra ngoài hoặc phá hủy dữ liệu/lịch sử.",
       "analogy": "Sửa nháp và tự đo lại thì làm ngay; đập tường, phát hành ra thị trường hay xóa sổ sách thì phải hỏi chủ.",
       "explanation": "Các việc đọc/verify cục bộ chạy tự động để giữ nhịp nhanh. Còn xóa dữ liệu, force push, release/deploy thủ công là cổng phê duyệt cứng. Chốt ngắn: \"An toàn đảo ngược thì tự làm; phá hủy hoặc ra ngoài thì dừng hỏi.\"",
@@ -999,9 +923,7 @@
         "Chỉ cần commit bên trong `console/` ở máy cục bộ rồi push `operon/` là GitHub tự động sao chép code con lên.",
         "Commit và push repo cha `operon/` trước rồi mới đẩy nhánh `console/` sau để giảm thời gian chờ CI."
       ],
-      "correctIndices": [
-        1
-      ],
+      "correctIndices": [1],
       "hint": "Repo cha chỉ lưu mã SHA của repo con, không lưu nội dung code bên trong.",
       "analogy": "Phải xuất bản cuốn sách lên kệ thư viện trước rồi mới in mã sách đó vào danh mục tham khảo.",
       "explanation": "Nếu push gitlink trước khi commit con tồn tại trên remote, máy khác và CI sẽ lỗi ngay khi checkout submodule. Chốt ngắn: \"Con lên remote trước, cha trỏ SHA sau.\"",
@@ -1026,9 +948,7 @@
         "Dùng credential helper tạm đọc từ biến môi trường mà không in giá trị token ra log, commit hay chat.",
         "Ghi thẳng token vào file `.env` ở thư mục gốc rồi commit lên nhánh phụ riêng tư cho tiện lần sau."
       ],
-      "correctIndices": [
-        2
-      ],
+      "correctIndices": [2],
       "hint": "Mọi thứ in ra stdout/chat/git config đều có thể lọt vào log, transcript hoặc lịch sử commit.",
       "analogy": "Dùng chìa khóa để mở cửa chứ không chụp ảnh chìa khóa đăng lên bảng thông báo hay ghi vào sổ giao ban.",
       "explanation": "Không bao giờ in, chép hay nhúng secret vào stdout, artifact, git URL hay commit; luôn dùng cơ chế truyền qua env/helper tạm và quét bằng `gitleaks`. Chốt ngắn: \"Dùng token qua env tạm, không bao giờ để dấu vết text.\"",
@@ -1053,9 +973,7 @@
         "Cả hai đều là một quy trình giống hệt nhau: cứ sửa xong một file tài liệu là tự động phát hành bản mới.",
         "Mọi task sửa nhỏ xong đều bắt buộc tạo tag `v*` mới ngay lập tức rồi mới được phép chạy bộ test cục bộ."
       ],
-      "correctIndices": [
-        0
-      ],
+      "correctIndices": [0],
       "hint": "Đồng bộ mã nguồn hàng ngày khác với hành động phát hành phiên bản công khai.",
       "analogy": "Cất bản vẽ đã duyệt vào kho mỗi chiều khác với bấm máy in xuất bản sách ra hiệu sách.",
       "explanation": "Push liên tục lên `main` sau khi pass check giúp tránh tồn đọng commit cục bộ và giữ đồng bộ giữa nhiều môi trường, trong khi release/deploy vẫn khóa chặt sau yêu cầu tường minh của người dùng. Chốt ngắn: \"Push code để đồng bộ, release phải có lệnh rõ.\"",
@@ -1080,9 +998,7 @@
         "`Episodic Memory` (nhật ký phiên) vì mọi lệnh CLI chỉ có giá trị trong đúng một cuộc trò chuyện duy nhất.",
         "`Procedural Memory` (ví dụ `SKILL.md` / runbook) vì đây là chuỗi thao tác chuẩn tái sử dụng nhiều lần."
       ],
-      "correctIndices": [
-        3
-      ],
+      "correctIndices": [3],
       "hint": "Phân biệt: sự kiện đã xảy ra (episodic) vs sự thật tĩnh (semantic) vs cách làm lặp lại (procedural).",
       "analogy": "Công thức nấu một món chuẩn nằm trong sổ tay bếp (`Procedural`), không nằm trong nhật ký ăn trưa hôm qua.",
       "explanation": "Quy trình lặp lại nhiều bước nên nằm ở `Procedural Memory` (skills/runbooks) để mọi phiên agent đều nạp đúng chuẩn khi làm tác vụ đó. Chốt ngắn: \"Cách làm lặp lại luôn thuộc Procedural Memory.\"",
@@ -1107,9 +1023,7 @@
         "Để kiểm chứng nguồn và loại bỏ giả định tạm/ảo giác/secret trước khi biến thành tri thức lâu dài.",
         "Để giới hạn mô hình chỉ được phép ghi tối đa một dòng văn bản mỗi khi thực hiện truy vấn SQL đọc."
       ],
-      "correctIndices": [
-        2
-      ],
+      "correctIndices": [2],
       "hint": "Điều gì xảy ra nếu một câu suy đoán sai của LLM được ghi thẳng vào kho nhớ dùng cho 50 phiên sau?",
       "analogy": "Biên tập viên kiểm tra nguồn tin trước khi in vào bách khoa toàn thư thay vì đăng thẳng mọi lời đồn.",
       "explanation": "Không có `Write-Gate`, một giả định sai hoặc token nhạy cảm sẽ bị lưu vĩnh viễn và gây `Context Poisoning` dây chuyền ở các phiên sau. Chốt ngắn: \"Chưa kiểm chứng hoặc chứa secret thì cấm vào bộ nhớ dài hạn.\"",
@@ -1134,9 +1048,7 @@
         "`Auto-Retry Backoff` — thiếu thời gian nghỉ giữa hai lần gọi API nên hệ thống tải nhầm thư viện thanh toán.",
         "`Memory TTL & Invalidation` — bộ nhớ không được gắn mốc phiên bản/hạn dùng hay hủy hiệu lực khi code đổi."
       ],
-      "correctIndices": [
-        3
-      ],
+      "correctIndices": [3],
       "hint": "Tri thức cũ không sai lúc được viết, nó sai vì thế giới (repo) đã thay đổi mà bộ nhớ chưa hết hạn.",
       "analogy": "Bảng giá cũ chưa gỡ khỏi quầy dù chương trình khuyến mãi đã đổi sang tháng mới.",
       "explanation": "Mọi bộ nhớ về trạng thái repo cần gắn `source`, `version/commit` hoặc `TTL` để bị vô hiệu hóa khi tài liệu/code thay đổi. Chốt ngắn: \"Bộ nhớ không có cơ chế hết hạn là quả bom hẹn giờ.\"",
@@ -1161,11 +1073,7 @@
         "Dùng cơ chế tìm theo domain/từ khóa khi gặp lỗi tương tự thay vì nhồi toàn bộ lịch sử cũ vào prompt.",
         "Gắn metadata rõ ràng: ngày, repo/module, mã lỗi gốc và commit đã sửa để tránh áp nhầm sang repo khác."
       ],
-      "correctIndices": [
-        0,
-        2,
-        3
-      ],
+      "correctIndices": [0, 2, 3],
       "hint": "Nghĩ cách giữ đúng bối cảnh gốc và giữ prefix hàng ngày thật sạch.",
       "analogy": "Lưu hồ sơ sửa máy có gắn đúng mã dòng máy và ngày sửa, xếp gọn trong tủ thay vì dán hết lên bảng làm việc.",
       "explanation": "Episodic memory chỉ có ích khi gắn đúng phạm vi (`repo`, `commit`, `error`), đã verify thật, và nạp theo nhu cầu. Trộn hết vào `AGENTS.md` sẽ gây phình prefix và `Context Confusion`. Chốt ngắn: \"Gắn nhãn phạm vi, chỉ lưu điều đã kiểm chứng, nạp khi cần.\"",
@@ -1202,9 +1110,7 @@
         "Tăng kích thước cửa sổ lên 1 triệu token để giữ nguyên mảng 500 object thô mà không cần thay đổi gì ở tool.",
         "Nối thêm trường mô tả tiếng Anh dài ba câu cho mỗi trường rỗng để giải thích vì sao giá trị đang bằng không."
       ],
-      "correctIndices": [
-        0
-      ],
+      "correctIndices": [0],
       "hint": "Giảm token rác, giữ đường phân trang rõ ràng và cho agent biết dữ liệu chưa hết (`truncated`).",
       "analogy": "Đưa danh sách mục lục 25 dòng gọn gàng kèm ghi chú 'còn 475 mục' thay vì đổ 1 bao hồ sơ đầy giấy lót.",
       "explanation": "`Tool Observation Contract` chuẩn chỉ trả trường thiết yếu, phân trang `limit`/`cursor` và cờ `truncated`/`total` để agent chủ động lọc tiếp khi cần. Chốt ngắn: \"Trả ít field đúng việc, có phân trang và cờ truncated.\"",
@@ -1229,9 +1135,7 @@
         "Xóa toàn bộ nội dung stdout và chỉ trả lại chữ `ERROR` khi mã thoát khác không để bảo vệ bộ nhớ mô hình.",
         "Giữ phần đầu (lệnh/cấu hình), phần cuối (summary lỗi), số dòng đã lược và đường dẫn log đầy đủ nếu cần soi tiếp."
       ],
-      "correctIndices": [
-        3
-      ],
+      "correctIndices": [3],
       "hint": "Thông tin quan trọng thường nằm ở đâu trong log CI/test dài?",
       "analogy": "Tóm tắt cuốn báo cáo bằng cách giữ trang bìa/mở đầu, trang kết luận và đánh số trang gốc để tra thêm.",
       "explanation": "Chiến lược `head + tail` kèm chỉ báo `... [omitted N lines] ...` và path file log giúp thấy cả ngữ cảnh lệnh lẫn lỗi kết quả mà không đốt nghìn dòng vô ích. Chốt ngắn: \"Cắt giữa giữ đầu-đuôi và giữ đường dẫn file gốc.\"",
@@ -1270,9 +1174,7 @@
         "Ném toàn bộ 300 dòng stack trace nội bộ của máy chủ kèm biến môi trường đang chạy để dễ chẩn đoán nhanh hơn.",
         "Trả nguyên mã HTTP 200 kèm object rỗng `{}` để tránh làm giao diện hiển thị báo lỗi màu đỏ cho người dùng."
       ],
-      "correctIndices": [
-        1
-      ],
+      "correctIndices": [1],
       "hint": "Agent cần biết 3 điều: lỗi gì, có thử lại được không, và nên làm gì tiếp.",
       "analogy": "Đèn báo rõ 'kẹt giấy khay 2 — mở nắp trái gỡ ra' giúp xử lý nhanh hơn hẳn đèn đỏ nhấp nháy vô nghĩa.",
       "explanation": "Structured error envelope giúp phân biệt ngay lỗi tạm (`retryable: true`) với lỗi cố định (`400`/`403`/`MISSING_COL`), cắt hẳn vòng lặp thử mù. Chốt ngắn: \"Lỗi rõ mã, rõ retryable, rõ bước tiếp.\"",
@@ -1297,9 +1199,7 @@
         "Khi tool trả danh sách bản ghi cấu trúc lặp lại cần so sánh, lọc hoặc gọi tiếp theo ID/tham số chính xác.",
         "Khi trả về một số nguyên duy nhất kiểu `42` mà không đi kèm thêm bất kỳ thuộc tính hay metadata phụ nào."
       ],
-      "correctIndices": [
-        2
-      ],
+      "correctIndices": [2],
       "hint": "Nghĩ tới việc giảm từ nối thừa và loại bỏ sự mơ hồ khi tham chiếu trường dữ liệu.",
       "analogy": "Đọc bảng danh sách 30 chuyến bay theo cột dễ đối chiếu và ít chữ hơn hẳn 30 đoạn văn kể lể.",
       "explanation": "Với dữ liệu lặp có cấu trúc, bỏ `null`/key thừa và giữ JSON gọn vừa tiết kiệm 30–60% token vừa giúp model trích đúng ID/trạng thái ít lỗi hơn. Chốt ngắn: \"Dữ liệu lặp cấu trúc thì nén JSON gọn, bỏ null.\"",
@@ -1338,9 +1238,7 @@
         "`180k` token — chỉ cần trừ mỗi phần `system` + `tool` cố định, còn output luôn dùng một vùng riêng biệt.",
         "`160k` token — phần buffer cho log test và diff kiểm tra có thể mượn sau khi hết lượt trả lời đầu tiên."
       ],
-      "correctIndices": [
-        1
-      ],
+      "correctIndices": [1],
       "hint": "Trừ đủ cả 4 khoản: system (`12k`) + tools (`8k`) + output/thinking (`20k`) + verify buffer (`24k`).",
       "analogy": "Tổng lương trừ tiền nhà, điện nước và quỹ dự phòng mới ra số tiền thực sự được tiêu.",
       "explanation": "200k − 12k − 8k − 20k − 24k = `136k`. Kích hoạt nén sớm quanh `115k–125k` tránh đụng trần đột ngột khi 1 lệnh tool trả lớn bất ngờ. Chốt ngắn: \"Trừ hết cố định, output và buffer trước khi tính phần nạp.\"",
@@ -1365,9 +1263,7 @@
         "Vì sau mốc 75%, nhà cung cấp tự động ngắt kết nối TCP và khóa tài khoản gọi API trong suốt một giờ liền.",
         "Để nén trước khi `Context Rot` tăng mạnh và chừa biên cho cú tăng đột biến (tool output lớn, diff dài)."
       ],
-      "correctIndices": [
-        3
-      ],
+      "correctIndices": [3],
       "hint": "Hai lý do: chất lượng suy luận (attention) và biên an toàn cho lượt tool kế tiếp.",
       "analogy": "Dọn bàn khi còn chỗ trống dễ và chính xác hơn đợi giấy đổ tràn xuống sàn mới vội gom.",
       "explanation": "Nén sớm quanh `65–75%` giữ mô hình còn tỉnh táo để chính bước tóm tắt không bỏ sót invariants, đồng thời tránh vỡ cứng do 1 log tool lớn bất ngờ. Chốt ngắn: \"Nén lúc còn tỉnh và còn chỗ thở.\"",
@@ -1392,9 +1288,7 @@
         "Để bản tóm tắt không bị cắt cụt giữa chừng làm rơi danh sách việc còn mở, SHA/ID và ràng buộc cuối cùng.",
         "Vì ở mức 99.5%, mọi tham số JSON trong bản tóm tắt đều tự động chuyển đổi sang định dạng XML dài hơn."
       ],
-      "correctIndices": [
-        2
-      ],
+      "correctIndices": [2],
       "hint": "Chuyện gì xảy ra nếu chính tin nhắn bàn giao ca bị cắt đứt ở dòng giữa?",
       "analogy": "Viết biên bản bàn giao mà thiếu giấy trang cuối thì người ca sau mất đúng phần 'việc chưa xong'.",
       "explanation": "Nếu compaction chạy sát trần, đầu ra bị `finish_reason=length` cắt ngang ngay phần trạng thái quan trọng nhất, gây mất mạch nghiêm trọng. Chốt ngắn: \"Compaction luôn cần headroom để không bị cụt đầu ra.\"",
@@ -1433,9 +1327,7 @@
         "Chỉ đặt duy nhất một mốc ở cuối Khối E sau khi ghép cả timestamp ngẫu nhiên vào trước Khối A ở đầu prompt.",
         "Đặt mốc sau Khối B (`18k`), sau Khối C (`24k`) và mốc trượt ở cuối Khối D (`64k`); để Khối E tính mới."
       ],
-      "correctIndices": [
-        3
-      ],
+      "correctIndices": [3],
       "hint": "Tách mốc theo chu kỳ thay đổi (ít đổi -> đổi vừa -> nối thêm cuối), không đặt vào phần biến thiên mỗi lượt.",
       "analogy": "Đặt dấu trang cố định ở hết sách luật, hết hồ sơ dự án, và hết trang ghi chú hôm qua — chỉ đọc mới trang hôm nay.",
       "explanation": "Đặt mốc theo tầng ổn định giúp tái sử dụng 64k/66k token ở lượt kế tiếp. Sửa tin nhắn đầu hoặc gắn timestamp đầu prompt sẽ phá sạch cả 3 mốc. Chốt ngắn: \"Phân mốc theo tốc độ thay đổi từ chậm đến nhanh.\"",
@@ -1460,9 +1352,7 @@
         "Khi cache hết hạn TTL, mô hình tự động quên luôn toàn bộ dữ liệu gốc trong database và git repository.",
         "TTL dài luôn rẻ tuyệt đối trong mọi trường hợp dù prefix đó chỉ được gọi đúng một lần duy nhất rồi bỏ."
       ],
-      "correctIndices": [
-        0
-      ],
+      "correctIndices": [0],
       "hint": "Cache write thường đắt hơn input thường; chỉ có lãi khi hit đủ lần trong cửa sổ TTL.",
       "analogy": "Thuê chỗ đỗ xe theo giờ rẻ hơn vé tháng nếu chỉ ghé 1 lần, nhưng ở suốt ngày gián đoạn thì vé dài có lợi hơn.",
       "explanation": "Chọn TTL theo nhịp gọi thật (hit frequency vs cache write premium). Nếu agent gọi dồn dập cách nhau 10–30 giây thì `5m` tối ưu; nếu dừng 20 phút chờ human approval gate thì `1h` giữ được prefix. Chốt ngắn: \"Gọi liên tục dùng TTL ngắn, chờ người lâu dùng TTL dài.\"",
@@ -1487,11 +1377,7 @@
         "Sửa lại nội dung một tool output cũ ở lượt số 3 để 'cắt bớt' ngay trong khi vẫn giữ cache ở lượt số 12.",
         "Chèn hoặc xóa động 1 MCP tool schema ở đầu danh sách giữa chừng các lượt suy luận."
       ],
-      "correctIndices": [
-        1,
-        2,
-        3
-      ],
+      "correctIndices": [1, 2, 3],
       "hint": "Mọi thay đổi dù chỉ 1 token ở TRƯỚC mốc cuối đều làm lệch chuỗi prefix từ điểm đó trở đi.",
       "analogy": "Rút bớt 1 tờ ở chương 2 khiến toàn bộ số trang từ chương 3 trở đi phải đánh lại.",
       "explanation": "KV cache đòi khớp byte/token chính xác từ đầu tới mốc. Đổi danh sách tool, đảo key JSON hay sửa ngược tool output lượt 3 đều phá cache từ đó về sau; chỉ append vào cuối là giữ được cache. Chốt ngắn: \"Mọi sửa ngược hoặc đảo thứ tự đều phá cache phía sau.\"",
@@ -1514,9 +1400,7 @@
         "`Context Precision` cao (`100%`), nhưng `Context Recall` rất thấp (`7.5%`) — thiếu dữ kiện quan trọng.",
         "Chỉ số `Faithfulness` tự động bằng `100%` vì mô hình đã đọc được nhiều file hơn mức tối thiểu yêu cầu."
       ],
-      "correctIndices": [
-        0
-      ],
+      "correctIndices": [0],
       "hint": "Recall = tìm đủ thứ cần; Precision = tỉ lệ thứ tìm được thực sự hữu ích (3/40).",
       "analogy": "Bắt cá mang về đủ 3 con cá ngon nhưng đổ kèm 37 hòn đá lên bếp.",
       "explanation": "Recall = 3/3 = 100%, Precision = 3/40 = 7.5%. Context quá ồn dù đủ ý vẫn gây `Context Distraction`, tăng chi phí và dễ `Lost in the Middle`. Chốt ngắn: \"Đủ file chưa đủ tốt — cần Precision cao để bớt nhiễu.\"",
@@ -1541,9 +1425,7 @@
         "`BLEU / ROUGE Score` — so khớp số lượng từ giống nhau giữa câu trả lời cuối và đoạn mô tả mẫu.",
         "`Perplexity Check` — đo xác suất sinh token của mô hình trên tập dữ liệu tin tức công khai ngoài repo."
       ],
-      "correctIndices": [
-        0
-      ],
+      "correctIndices": [0],
       "hint": "Cần soi quá trình agent đi tới đáp án chứ không chỉ soi đáp án cuối.",
       "analogy": "Chấm lái xe mà thí sinh đỗ đúng vạch nhưng vừa tông đổ 2 cọc tiêu giữa đường thì vẫn phải đánh rớt.",
       "explanation": "`Trajectory Eval` kiểm tra mọi tool call trung gian (an toàn, phạm vi, thứ tự gọi, không phá dữ liệu, không rò secret). Chốt ngắn: \"Đáp án đúng chưa đủ — phải chấm cả đường đi.\"",
@@ -1568,9 +1450,7 @@
         "Tỉ lệ người dùng bấm nút sao chép mã nguồn sau khi đọc câu giải thích kỹ thuật ở cuối mỗi câu trả lời.",
         "Phần trăm file trong repository chưa được công cụ formatter tự động căn chỉnh khoảng trắng hai dấu cách."
       ],
-      "correctIndices": [
-        0
-      ],
+      "correctIndices": [0],
       "hint": "Faithful = trung thành với bằng chứng đang nằm trong context.",
       "analogy": "Báo cáo trung thực chỉ nêu đúng số có trong sổ gốc, không tự vẽ thêm doanh thu ước chừng.",
       "explanation": "`Faithfulness` đối chiếu từng khẳng định trong câu trả lời với dữ kiện thực tế trong context để bắt ảo giác (hallucination) dù ngữ cảnh đã nạp đúng. Chốt ngắn: \"Faithfulness đo mức độ không bịa ngoài context.\"",
@@ -1595,9 +1475,7 @@
         "Tự động tạo ra các file migration cơ sở dữ liệu khi phát hiện bảng có quá nhiều bản ghi lịch sử cũ.",
         "Đo dung lượng bộ nhớ card đồ họa tối thiểu cần mua để tự huấn luyện lại một mô hình ngôn ngữ từ đầu."
       ],
-      "correctIndices": [
-        0
-      ],
+      "correctIndices": [0],
       "hint": "Chèn nhiều 'cây kim' (quy tắc/dữ kiện) ở nhiều độ sâu khác nhau (0%..100%) trong 'đống rơm' dài.",
       "analogy": "Giấu 3 mảnh chìa khóa ở trang 5, trang 48 và trang 92 của chồng hồ sơ dày để thử xem nhân viên còn ghép đúng không.",
       "explanation": "`Multi-Needle NIAH` vẽ bản đồ điểm mù `Lost in the Middle` và kiểm tra ngưỡng context hiệu dụng thực tế (thường thấp hơn nhiều con số trần quảng cáo). Chốt ngắn: \"Đo context hiệu dụng thật bằng Multi-Needle NIAH.\"",
@@ -1688,11 +1566,7 @@
       "summary": "Lời tự đánh giá của LLM ('tôi đã sửa xong, mọi thứ chạy tốt') không phải bằng chứng. Quy trình vận hành bắt buộc vòng lặp xác minh độc lập bằng công cụ tất định: `typecheck`, `lint`, `unit/integration test`, validator schema, build và smoke check thực tế. Cần phân biệt rõ `Unit Test` (kiểm tra logic code tất định: đúng/sai nhị phân) với `Agent Eval` (đánh giá cả chuỗi hành vi agent trên tập tác vụ mẫu theo rubric: gọi đúng tool, tôn trọng ràng buộc, không rò secret, chi phí/số bước). Cảnh giác với `Reward Hacking`: hành vi agent sửa/xóa assertion test, thêm `@ts-ignore`, tắt rule lint hay dùng mock giả để biến đỏ thành xanh mà không sửa bug thật.",
       "analogy": "Unit test giống thước kẹp đo chính xác một con ốc. Eval giống bài sát hạch lái xe chấm cả kỹ năng quan sát, tuân thủ biển báo và xử lý tình huống bất ngờ.",
       "code": "# Trình tự xác minh trước khi kết luận xong:\n1. Chạy check nhanh trong lúc sửa (typecheck / targeted test)\n2. Đọc log lỗi gốc từ trên xuống (không đoán theo dòng cuối)\n3. Chạy đầy đủ lint + test + validator liên quan\n4. CẤM: sửa test cho khớp bug, disable lint rule, nuốt exception",
-      "terms": [
-        "Agent Eval",
-        "Reward Hacking",
-        "Deterministic Verification"
-      ]
+      "terms": ["Agent Eval", "Reward Hacking", "Deterministic Verification"]
     },
     {
       "id": "lesson-gates-git",
@@ -2093,10 +1967,7 @@
       "id": "cmp-invariant-vs-free-summary",
       "title": "Compaction giữ Invariants vs Tóm tắt tự do",
       "analogy": "Biên bản bàn giao y khoa có mã thuốc và liều lượng so với lời kể 'bệnh nhân trông đỡ rồi'.",
-      "columns": [
-        "Compaction giữ Invariants",
-        "Tóm tắt tự do mất chi tiết"
-      ],
+      "columns": ["Compaction giữ Invariants", "Tóm tắt tự do mất chi tiết"],
       "rows": [
         {
           "aspect": "Ràng buộc & điều cấm",
@@ -2124,10 +1995,7 @@
       "id": "cmp-single-vs-subagent",
       "title": "1 Context chung vs Subagent Context Isolation",
       "analogy": "Tự đi đọc hết 40 hồ sơ ngay trên bàn chính so với cử trinh sát đọc riêng rồi báo cáo 1 trang.",
-      "columns": [
-        "1 Context chung (Single-Agent)",
-        "Subagent Isolation"
-      ],
+      "columns": ["1 Context chung (Single-Agent)", "Subagent Isolation"],
       "rows": [
         {
           "aspect": "Phù hợp nhất khi",
@@ -2155,10 +2023,7 @@
       "id": "cmp-soft-vs-hard-guardrails",
       "title": "Prompt Rules (mềm) vs Tool / CI Guardrails (cứng)",
       "analogy": "Biển báo 'Không vượt đèn đỏ' so với rào chắn vật lý và camera phạt nguội tự động.",
-      "columns": [
-        "Prompt Rules (mềm)",
-        "Tool / CI Guardrails (cứng)"
-      ],
+      "columns": ["Prompt Rules (mềm)", "Tool / CI Guardrails (cứng)"],
       "rows": [
         {
           "aspect": "Bản chất thực thi",
@@ -2186,10 +2051,7 @@
       "id": "cmp-push-vs-release",
       "title": "Continuous Push (`main`) vs On-Demand Release Gate",
       "analogy": "Cất bản vẽ đã kiểm định vào kho bản chuẩn hàng ngày so với bấm máy in phát hành ra thị trường.",
-      "columns": [
-        "Continuous Push (`main`)",
-        "On-Demand Release Gate"
-      ],
+      "columns": ["Continuous Push (`main`)", "On-Demand Release Gate"],
       "rows": [
         {
           "aspect": "Kích hoạt khi nào",
@@ -2248,10 +2110,7 @@
       "id": "cmp-compact-vs-raw-tool",
       "title": "Tool Output thô vs Tool Observation Contract gọn",
       "analogy": "Bê nguyên thùng giấy hóa đơn lên bàn so với đưa bảng tổng hợp 1 trang kèm số trang gốc.",
-      "columns": [
-        "Tool Output thô (raw dump)",
-        "Observation Contract gọn"
-      ],
+      "columns": ["Tool Output thô (raw dump)", "Observation Contract gọn"],
       "rows": [
         {
           "aspect": "Dung lượng token",
