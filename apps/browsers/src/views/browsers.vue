@@ -456,10 +456,9 @@ async function handleRefreshActive() {
           @open-settings="settingsOpen = true"
         />
 
-        <GatewayNodeSwitcher
-          v-if="isStandalone"
-          class="hidden sm:inline-flex"
-        />
+        <div v-if="isStandalone" class="hidden shrink-0 sm:inline-flex">
+          <GatewayNodeSwitcher />
+        </div>
 
         <StandaloneHeaderControls v-if="isStandalone" current-app-id="browser">
           <template #notification>
