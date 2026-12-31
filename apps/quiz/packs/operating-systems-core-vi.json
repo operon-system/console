@@ -1,0 +1,975 @@
+{
+  "$schema": "./quiz-pack.schema.json",
+  "id": "operating-systems-core-vi",
+  "slug": "operating-systems-core-vi",
+  "title": "Hệ điều hành: Process, Thread, Scheduler & Memory",
+  "description": "Sổ cẩm nang cầm tay (Phần 2/4 lộ trình OS): nắm chắc Process vs Thread, Memory Layout, Concurrency vs Parallelism, Scheduler & Context Switch, Virtual Memory, Paging/TLB và User vs Kernel Space (syscall). Gồm 4 bài học có ẩn dụ dễ nhớ, 20 thẻ thuật ngữ kèm bẫy nhầm lẫn, 5 bảng so sánh và 24 câu hỏi active-recall.",
+  "category": "backend",
+  "difficulty": "medium",
+  "language": "vi",
+  "published": true,
+  "tags": [
+    "os",
+    "process",
+    "thread",
+    "virtual-memory",
+    "scheduler",
+    "linux",
+    "handbook"
+  ],
+  "logo": "/logos/linux.svg",
+  "lessons": [
+    {
+      "id": "l-process-thread-layout",
+      "topic": "process-thread-layout",
+      "title": "Bài 1: Process, Thread & Không gian bộ nhớ",
+      "summary": "Một `Process` (tiến trình) là 1 chương trình đang chạy — đơn vị cấp phát tài nguyên và cô lập bộ nhớ của hệ điều hành, định danh bằng `PID`. OS lưu toàn bộ thông tin quản lý của nó trong `PCB` (Process Control Block: PID, bảng trang nhớ, file descriptor đang mở, quyền...). Mỗi Process có 1 không gian bộ nhớ riêng chia 4 vùng quen thuộc: `Text` (mã máy chỉ đọc), `Data/BSS` (biến toàn cục/static), `Heap` (cấp phát động, lớn dần lên) và `Stack` (khung gọi hàm, biến cục bộ, lớn dần xuống). Một `OS Thread` là đơn vị thực thi nhỏ nhất nằm bên trong Process: các thread cùng Process dùng CHUNG Text/Data/Heap/file descriptor, nhưng mỗi thread có `Stack` và bộ thanh ghi/PC riêng. Vì thế 1 thread bị crash (như segfault) có thể kéo cả Process sập theo, còn 2 Process khác nhau thì cách ly an toàn.",
+      "analogy": "Mỗi `Process` là 1 căn bếp riêng biệt có tường ngăn (Chrome, VS Code): bếp này cháy không lan sang bếp kia. `Heap` là tủ lạnh chung của căn bếp, còn `Stack` là sổ tay riêng của từng phụ bếp (`Thread`) để ghi các bước hàm đang làm dở. Phụ bếp phối hợp cực nhanh vì mở chung tủ lạnh, nhưng lỡ quẹt sập cả cái bàn bếp thì cả đội cùng nghỉ.",
+      "code": "Sơ đồ bộ nhớ của 1 Process:\n+-------------------------+  địa chỉ cao\n| Stack (Thread 1)  | v   |  riêng mỗi Thread\n| Stack (Thread 2)  | v   |  riêng mỗi Thread\n|       ... trống ...     |\n| Heap (new/malloc) ^     |  DÙNG CHUNG\n| Data / BSS (global)     |  DÙNG CHUNG\n| Text (mã máy, read-only)|  DÙNG CHUNG\n+-------------------------+  địa chỉ thấp\n\nLưu ý vòng đời Linux:\n- Zombie process : con đã thoát, còn sót dòng trạng thái chờ cha `wait()`\n- Orphan process : cha chết trước, OS (PID 1) nhận nuôi để dọn dẹp",
+      "terms": ["Process", "OS Thread", "PCB", "Stack", "Zombie Process"]
+    },
+    {
+      "id": "l-concurrency-scheduler",
+      "topic": "concurrency-scheduler",
+      "title": "Bài 2: Concurrency, Parallelism, Scheduler & Context Switch",
+      "summary": "Hai từ này rất hay bị dùng lẫn: `Concurrency` (đồng thời) là cấu trúc để quản lý nhiều việc đan xen nhau — chỉ cần 1 Core đảo qua lại nhanh cũng đạt được. `Parallelism` (song song) là thực thi nhiều việc tại CÙNG một tích tắc — bắt buộc phải có nhiều Core vật lý. Người cầm trịch là `Scheduler` (bộ lập lịch của OS, ví dụ CFS/EEVDF trên Linux): nó luân phiên cấp cho từng thread một lát thời gian ngắn (`time-slice`, vài ms) và có quyền cưỡng bức thu hồi CPU (`preemptive scheduling`) để không app nào chiếm máy mãi. Khi chuyển từ thread A sang B, OS thực hiện `Context Switch`: lưu thanh ghi/PC của A vào RAM, nạp lại trạng thái của B (và nếu đổi sang Process khác thì phải đổi luôn bảng trang nhớ — gây xóa/làm nguội TLB và cache, tốn kém hơn đổi Thread trong cùng Process).",
+      "analogy": "`Concurrency` giống 1 đầu bếp đứng 1 bếp nhưng đảo cực nhanh giữa nồi canh và chảo rau để cả hai cùng xong. `Parallelism` giống 2 đầu bếp cùng nấu 2 bếp tại đúng 1 thời điểm. `Context Switch` là mỗi lần quay từ nồi canh sang chảo rau, đầu bếp phải nhớ mình đã nêm muối tới đâu và rút đôi đũa mới — đổi càng dày thì thời gian chết càng lớn.",
+      "code": "5 trạng thái kinh điển của Thread/Process:\n  [New] --> [Ready] <===(preempt / time-slice)===> [Running]\n               ^                                      |\n               |                                      | chờ I/O / lock\n          (I/O xong)                                  v\n               +------------------------------ [Blocked/Waiting]\n                                                      |\n                                        (kết thúc) -> [Terminated]",
+      "terms": [
+        "Concurrency",
+        "Parallelism",
+        "Scheduler",
+        "Context Switch",
+        "Time-slice"
+      ]
+    },
+    {
+      "id": "l-virtual-memory-paging",
+      "topic": "virtual-memory-paging",
+      "title": "Bài 3: Virtual Memory, Paging, TLB & Page Fault",
+      "summary": "Nhờ `Virtual Memory` (bộ nhớ ảo), mỗi Process đều tưởng mình đang sở hữu cả dải địa chỉ khổng lồ liên tục từ đầu tới cuối, hoàn toàn tách biệt với Process khác. Bộ nhớ ảo và RAM thật được chia thành các khối cố định gọi là `Page` (thường 4 KB). Khi code truy cập 1 địa chỉ ảo, khối phần cứng `MMU` tra `Page Table` để dịch sang địa chỉ vật lý trên RAM; để khỏi tra chậm trong RAM mỗi lần, CPU có bộ đệm dịch địa chỉ riêng gọi là `TLB` (Translation Lookaside Buffer). Nếu trang nhớ chưa sẵn sàng trong bảng ánh xạ của Process, CPU bắn `Page Fault`: *Minor Page Fault* chỉ cần nối trang đã có sẵn trong RAM (nhanh), còn *Major Page Fault* phải đọc dữ liệu từ ổ đĩa/swap vào RAM (cực chậm). Khi RAM cạn và liên tục hoán đổi với đĩa, máy rơi vào `Thrashing` (đứng hình vì lo swap chứ không chạy app).",
+      "analogy": "Mỗi căn bếp (`Process`) được phát 1 bản đồ đánh số kệ từ 1 đến 100 giống hệt nhau (`Virtual Memory`). Quản lý tòa nhà (`MMU` + `Page Table`) âm thầm quy đổi 'kệ số 5 của bếp A' sang 'tủ kho thật số 812', còn cuốn sổ tay nhớ nhanh các kệ hay gọi là `TLB`. Khi bếp gọi 1 món chưa mang từ kho siêu thị lên tủ thật thì xảy ra `Major Page Fault`.",
+      "code": "Luồng dịch địa chỉ khi code đọc biến:\n1. CPU phát địa chỉ ảo (Virtual Address)\n2. Tra nhanh TLB (Translation Lookaside Buffer):\n   - TLB Hit  -> ra thẳng địa chỉ vật lý RAM (~1 ns)\n   - TLB Miss -> tra Page Table trong RAM (có thể kéo dài hàng chục ns)\n3. Nếu trang chưa có trong RAM -> Page Fault (kernel xử lý):\n   - Minor fault: cấp trang RAM trống / copy-on-write (~vài us)\n   - Major fault: đọc từ SSD / swap file (~ms -> chậm gấp nghìn lần!)",
+      "terms": [
+        "Virtual Memory",
+        "Page Table",
+        "TLB",
+        "Page Fault",
+        "Thrashing"
+      ]
+    },
+    {
+      "id": "l-user-kernel-syscall",
+      "topic": "user-kernel-syscall",
+      "title": "Bài 4: User Space, Kernel Space & System Call",
+      "summary": "Để ngăn một ứng dụng lỗi (hoặc mã độc) tự tiện ghi đè RAM của máy hay phá ổ cứng, CPU hỗ trợ ít nhất 2 mức đặc quyền: `User Space` (Ring 3 — nơi app thường chạy, bị hạn chế) và `Kernel Space` (Ring 0 — nơi nhân OS chạy, toàn quyền chạm phần cứng và bảng trang nhớ). Mọi thao tác chạm tài nguyên nhạy cảm (mở file, gửi socket, cấp thêm RAM, tạo process) đều buộc app phải nhờ nhân OS thông qua `System Call` (`syscall`, ví dụ `read`, `write`, `openat`, `mmap`, `fork`). Mỗi lần gọi syscall, CPU phải chuyển chế độ từ User sang Kernel, lưu ngữ cảnh, kiểm tra quyền, làm việc hộ rồi trả về User Mode. Vì thế gọi 1 triệu lần `write()` từng 1 byte luôn chậm khủng khiếp so với gom vào buffer 64 KB rồi gọi đúng vài chục lần!",
+      "analogy": "`User Space` là khu vực khách ngồi ăn trong nhà hàng (không được tự ý lao vào bếp mở tủ lạnh hay bật bếp ga). `Kernel Space` là khu kỹ thuật sau cửa sắt dành riêng cho quản lý tòa nhà. Muốn lấy đá, rót nước hay mở kho, khách phải bấm chuông gọi phục vụ (`syscall`). Mỗi lần bấm chuông đều tốn thời gian đi lại — nên gom 10 món gọi 1 lần luôn nhanh hơn gọi lắt nhắt 10 lần.",
+      "code": "Ví dụ minh họa chi phí syscall:\n// CHẬM: 1.000.000 lần chuyển User <-> Kernel\nfor (int i = 0; i < 1000000; i++) write(fd, &buf[i], 1);\n\n// NHANH: gom buffer 64 KB -> chỉ ~16 lần syscall\nwrite(fd, buf, 1000000); // hoặc dùng buffered I/O (stdio / BufWriter)\n\nChốt nhớ:\n- Mode Switch (User <-> Kernel) RẺ hơn Context Switch (đổi Process),\n  nhưng gọi lặp hàng triệu lần vẫn trở thành cổ chai `%sy`!",
+      "terms": [
+        "User Space",
+        "Kernel Space",
+        "System Call (syscall)",
+        "Mode Switch",
+        "Copy-on-Write"
+      ]
+    }
+  ],
+  "terms": [
+    {
+      "term": "Process",
+      "definition": "Một chương trình đang chạy trong bộ nhớ, được OS cấp không gian địa chỉ ảo riêng, PID riêng và tài nguyên cô lập với các chương trình khác.",
+      "analogy": "Một căn bếp riêng biệt có tường ngăn, tủ lạnh và bảng nội quy riêng.",
+      "confuseWith": "Khác với Program (chỉ là file thực thi nằm yên trên ổ đĩa) và khác Thread (đơn vị thực thi bên trong Process).",
+      "example": "Mỗi tab Chrome thường tách thành Process riêng để 1 tab lỗi không làm sập cả trình duyệt.",
+      "topic": "process-thread-layout"
+    },
+    {
+      "term": "OS Thread",
+      "definition": "Đơn vị thực thi nhỏ nhất do bộ lập lịch OS quản lý bên trong 1 Process; chia sẻ Heap/code/file với các thread cùng Process nhưng có Stack và PC riêng.",
+      "analogy": "Nhân viên cùng làm trong một căn bếp, mở chung tủ lạnh nhưng cầm sổ tay riêng.",
+      "confuseWith": "Khác Hardware Thread (SMT) ở tầng phần cứng CPU.",
+      "topic": "process-thread-layout"
+    },
+    {
+      "term": "PCB",
+      "definition": "Process Control Block — cấu trúc dữ liệu trong nhân OS lưu hồ sơ của mỗi Process (PID, trạng thái, thanh ghi, con trỏ bảng trang nhớ, file descriptor).",
+      "analogy": "Hồ sơ nhân sự của căn bếp mà quản lý tòa nhà giữ trong phòng kỹ thuật.",
+      "confuseWith": "Không nằm ở User Space để app tự sửa được; chỉ Kernel Space mới quyền thay đổi.",
+      "topic": "process-thread-layout"
+    },
+    {
+      "term": "Stack",
+      "definition": "Vùng bộ nhớ riêng của từng Thread lưu khung gọi hàm (tham số, biến cục bộ, địa chỉ quay về) theo cơ chế LIFO.",
+      "analogy": "Chồng đĩa công việc trên bàn riêng: gọi hàm thì đặt thêm đĩa, trả về thì nhấc đĩa trên cùng.",
+      "confuseWith": "Đệ quy vô hạn gây tràn Stack (`StackOverflowError` / segfault), không phải tràn Heap.",
+      "topic": "process-thread-layout"
+    },
+    {
+      "term": "Zombie Process",
+      "definition": "Tiến trình con đã kết thúc chạy nhưng dòng mục PCB/exit code vẫn sót trong bảng tiến trình vì tiến trình cha chưa gọi `wait()` để thu nhận.",
+      "analogy": "Khách ăn xong rời quán nhưng hóa đơn còn kẹt trên bảng chờ quản lý chốt sổ.",
+      "confuseWith": "Zombie gần như không tốn RAM/CPU, chỉ chiếm 1 ô PID; kill trực tiếp không có tác dụng (phải báo cha `wait()`).",
+      "example": "Trong `ps aux`, cột STAT hiện ký tự `Z` (`<defunct>`).",
+      "topic": "process-thread-layout"
+    },
+    {
+      "term": "Concurrency",
+      "definition": "Khả năng cấu trúc và tiến triển nhiều tác vụ đan xen trong cùng khoảng thời gian — vẫn chạy được trên đúng 1 Core CPU nhờ đổi qua lại.",
+      "analogy": "Một đầu bếp khéo tay đảo qua lại giữa nhiều nồi đang nấu.",
+      "confuseWith": "KHÔNG đồng nghĩa với chạy cùng tích tắc (đó là Parallelism).",
+      "topic": "concurrency-scheduler"
+    },
+    {
+      "term": "Parallelism",
+      "definition": "Thực thi thật sự nhiều tác vụ tại CÙNG một tích tắc thời gian; bắt buộc phải có nhiều nhân CPU vật lý.",
+      "analogy": "Nhiều đầu bếp đứng nhiều bếp khác nhau cùng xào nấu một lúc.",
+      "confuseWith": "1 Core đơn lẻ có thể Concurrent, nhưng không thể Parallel thật sự.",
+      "topic": "concurrency-scheduler"
+    },
+    {
+      "term": "Scheduler",
+      "definition": "Thành phần cốt lõi của OS quyết định thread nào được chạy trên Logical CPU nào, trong bao lâu, theo mức ưu tiên và công bằng.",
+      "analogy": "Quản lý bếp phân lượt đứng bếp cho hàng trăm phiếu gọi món.",
+      "confuseWith": "Không phải thread pool do thư viện ứng dụng quản lý (app tạo task, OS Scheduler mới phân CPU thật).",
+      "example": "Linux dùng CFS (trước) và EEVDF (mới hơn) để lập lịch công bằng.",
+      "topic": "concurrency-scheduler"
+    },
+    {
+      "term": "Context Switch",
+      "definition": "Quá trình OS tạm dừng luồng đang chạy, lưu trạng thái thanh ghi/PC vào bộ nhớ và nạp trạng thái của luồng khác để tiếp tục.",
+      "analogy": "Đổi sang nồi khác phải ghi lại đang nêm tới bước nào rồi mới cầm đũa mới.",
+      "confuseWith": "Đổi giữa 2 Process nặng hơn đổi giữa 2 Thread cùng Process vì còn liên quan bảng trang nhớ/TLB.",
+      "topic": "concurrency-scheduler"
+    },
+    {
+      "term": "Time-slice",
+      "definition": "Khoảng thời gian ngắn (thường vài ms) mà OS cấp cho 1 thread được chiếm CPU trước khi scheduler cân nhắc chuyển sang thread khác.",
+      "analogy": "Mỗi người được cầm micro đúng 5 phút rồi nhường người kế tiếp.",
+      "confuseWith": "Time-slice quá ngắn gây Context Switch liên tục; quá dài làm máy giật lag kém phản hồi.",
+      "topic": "concurrency-scheduler"
+    },
+    {
+      "term": "Virtual Memory",
+      "definition": "Cơ chế trừu tượng hóa giúp mỗi Process thấy một không gian địa chỉ riêng biệt, liên tục và lớn hơn cả RAM thật bằng cách ánh xạ qua MMU và ổ đĩa.",
+      "analogy": "Mỗi phòng đều tự đánh số ngăn 1–100 riêng, quản lý tòa nhà tự quy đổi ra vị trí kho thật.",
+      "confuseWith": "Con trỏ `0x7fff...` trong 2 Process khác nhau có thể giống hệt nhau nhưng trỏ tới 2 ô RAM vật lý khác hẳn.",
+      "topic": "virtual-memory-paging"
+    },
+    {
+      "term": "Page Table",
+      "definition": "Bảng ánh xạ do OS duy trì cho mỗi Process để dịch địa chỉ trang ảo (Virtual Page) sang khung trang vật lý (Physical Frame) trên RAM.",
+      "analogy": "Sổ đối chiếu số phòng ảo trên sơ đồ với số kho thật trong tòa nhà.",
+      "confuseWith": "Thường nằm trong RAM nên tra trực tiếp sẽ tốn thời gian — đó là lý do cần TLB.",
+      "topic": "virtual-memory-paging"
+    },
+    {
+      "term": "TLB",
+      "definition": "Translation Lookaside Buffer — bộ nhớ đệm siêu nhanh bên trong MMU lưu sẵn các cặp dịch địa chỉ ảo → vật lý vừa dùng gần đây.",
+      "analogy": "Tờ giấy nhớ dán ngay trước bàn ghi nhanh vài phòng kho hay đi lại nhất.",
+      "confuseWith": "Không lưu dữ liệu biến như L1/L2 Cache — TLB chỉ lưu bản dịch địa chỉ!",
+      "topic": "virtual-memory-paging"
+    },
+    {
+      "term": "Page Fault",
+      "definition": "Ngắt do CPU báo cho OS khi truy cập trang ảo chưa có ánh xạ hợp lệ trong RAM: Minor (xử lý nhanh trong RAM) hoặc Major (phải đọc từ đĩa).",
+      "analogy": "Mở hộp thấy trống nên phải bấm chuông gọi quản lý mang hàng lên bổ sung.",
+      "confuseWith": "Không phải lúc nào Page Fault cũng là lỗi bug; rất nhiều lần chỉ là OS cấp RAM lười (lazy allocation).",
+      "topic": "virtual-memory-paging"
+    },
+    {
+      "term": "Thrashing",
+      "definition": "Hiện tượng máy gần như đứng hình vì thiếu RAM nghiêm trọng, buộc OS liên tục hoán đổi trang nhớ qua lại với ổ đĩa (swap) thay vì chạy ứng dụng.",
+      "analogy": "Cả ngày chỉ chạy ra chạy vào bê đồ giữa kho và nhà vì bàn quá bé, chẳng kịp nấu món nào.",
+      "confuseWith": "Khác CPU 100% do tính toán hữu ích; Thrashing có I/O wait tăng vọt và throughput sụp đổ.",
+      "topic": "virtual-memory-paging"
+    },
+    {
+      "term": "User Space",
+      "definition": "Chế độ đặc quyền thấp (Ring 3 trên x86) nơi ứng dụng thường chạy, bị phần cứng cấm chạm trực tiếp vào phần cứng và bộ nhớ của kernel/process khác.",
+      "analogy": "Khu bàn ăn của khách hàng, an toàn nhưng không được tự ý mở kho hay chỉnh điện tổng.",
+      "confuseWith": "Không phải lúc nào app chậm cũng do Kernel Space; code vòng lặp/logic nặng tiêu `%us` (User Space).",
+      "topic": "user-kernel-syscall"
+    },
+    {
+      "term": "Kernel Space",
+      "definition": "Chế độ đặc quyền cao nhất (Ring 0) nơi nhân OS và driver chạy với toàn quyền quản lý CPU, bảng trang nhớ, thiết bị I/O và ngắt phần cứng.",
+      "analogy": "Phòng kỹ thuật sau cánh cửa khóa dành riêng cho ban quản lý tòa nhà.",
+      "confuseWith": "Lỗi/crash trong Kernel Space (Kernel Panic / BSOD) làm sập cả máy, không chỉ 1 app.",
+      "topic": "user-kernel-syscall"
+    },
+    {
+      "term": "System Call (syscall)",
+      "definition": "Cổng giao tiếp có kiểm soát để chương trình ở User Space nhờ Kernel Space làm thay thao tác nhạy cảm (đọc/ghi file, mạng, tạo process).",
+      "analogy": "Nút chuông gọi quản lý tòa nhà mở cửa kho hoặc bật cầu dao hộ.",
+      "confuseWith": "Khác lời gọi hàm thư viện thông thường (`strlen`, `malloc` nội bộ) vốn chạy thẳng ở User Space.",
+      "example": "`read()`, `write()`, `openat()`, `mmap()`, `fork()`, `epoll_wait()`.",
+      "topic": "user-kernel-syscall"
+    },
+    {
+      "term": "Mode Switch",
+      "definition": "Chuyển mức đặc quyền CPU từ User Mode sang Kernel Mode và ngược lại (ví dụ khi gọi syscall) nhưng vẫn giữ nguyên Process đang chạy.",
+      "analogy": "Quản lý ra nhận phiếu rồi quay vào phòng kỹ thuật ngay, vẫn phục vụ cùng căn bếp đó.",
+      "confuseWith": "Rẻ hơn Context Switch vì thường không phải đổi bảng trang nhớ sang Process khác.",
+      "topic": "user-kernel-syscall"
+    },
+    {
+      "term": "Copy-on-Write",
+      "definition": "Kỹ thuật tối ưu (như sau `fork()`): cha và con tạm dùng chung các trang nhớ chỉ đọc; chỉ khi một bên thực sự GHI thì OS mới nhân bản riêng trang đó.",
+      "analogy": "Photo cho nhân viên mới dùng chung sổ gốc; trang nào ai sửa thì mới xé bản riêng trang đó.",
+      "confuseWith": "Hai Process vẫn có cảm giác cô lập hoàn toàn dù lúc đầu dùng chung RAM vật lý.",
+      "topic": "user-kernel-syscall"
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "process-vs-thread",
+      "title": "`Process` vs `Thread`",
+      "analogy": "Hai căn bếp riêng có tường ngăn khác hai phụ bếp dùng chung tủ lạnh trong cùng một bếp.",
+      "columns": ["`Process`", "`Thread`"],
+      "rows": [
+        {
+          "aspect": "Không gian bộ nhớ",
+          "a": "Cách ly hoàn toàn (mỗi Process có Page Table riêng)",
+          "b": "Dùng chung Heap/Data/Text/FD; riêng Stack và thanh ghi/PC"
+        },
+        {
+          "aspect": "Tạo & Context Switch",
+          "a": "Nặng (cấp bảng trang, làm nguội TLB)",
+          "b": "Nhẹ hơn nhiều (giữ nguyên bảng trang của Process)"
+        },
+        {
+          "aspect": "Giao tiếp dữ liệu",
+          "a": "Phải qua IPC (Pipe, Socket, Shared Memory)",
+          "b": "Rất nhanh qua biến chung, nhưng dễ dính Race Condition"
+        },
+        {
+          "aspect": "Phạm vi ảnh hưởng khi crash",
+          "a": "Thường chỉ sập riêng Process đó",
+          "b": "Lỗi bộ nhớ (segfault) kéo sập cả Process chứa nó"
+        }
+      ]
+    },
+    {
+      "id": "concurrency-vs-parallelism",
+      "title": "`Concurrency` vs `Parallelism`",
+      "analogy": "Một người tung hứng nhiều quả bóng khác nhiều người mỗi người tự cầm 1 quả.",
+      "columns": ["`Concurrency (Đồng thời)`", "`Parallelism (Song song)`"],
+      "rows": [
+        {
+          "aspect": "Số Core tối thiểu",
+          "a": "1 Core là đủ (chuyển đổi rất nhanh)",
+          "b": "Bắt buộc từ 2 Core vật lý trở lên"
+        },
+        {
+          "aspect": "Tại đúng 1 tích tắc",
+          "a": "Có thể chỉ 1 việc đang thực thi lệnh",
+          "b": "Nhiều việc cùng thực thi lệnh thật sự"
+        },
+        {
+          "aspect": "Tối ưu cho bài toán nào",
+          "a": "I/O-bound, giữ app phản hồi mượt",
+          "b": "CPU-bound nặng (render video, mã hóa, ML)"
+        }
+      ]
+    },
+    {
+      "id": "stack-vs-heap",
+      "title": "`Stack` vs `Heap` (trong 1 Process)",
+      "analogy": "Chồng giấy nháp trên bàn riêng khác kho hàng dùng chung phải xin chỗ và trả lại.",
+      "columns": ["`Stack`", "`Heap`"],
+      "rows": [
+        {
+          "aspect": "Phạm vi sở hữu",
+          "a": "Riêng cho từng Thread",
+          "b": "Dùng chung giữa mọi Thread trong Process"
+        },
+        {
+          "aspect": "Cấp phát & giải phóng",
+          "a": "Siêu nhanh (chỉ dịch con trỏ SP), tự dọn khi thoát hàm",
+          "b": "Chậm hơn (allocator / GC), dễ rò rỉ nếu quên giải phóng"
+        },
+        {
+          "aspect": "Dung lượng & lỗi điển hình",
+          "a": "Nhỏ (thường 1–8 MB), lỗi Stack Overflow",
+          "b": "Lớn (giới hạn bởi RAM/virtual), lỗi OOM / Memory Leak"
+        }
+      ]
+    },
+    {
+      "id": "minor-vs-major-fault",
+      "title": "`Minor Page Fault` vs `Major Page Fault`",
+      "analogy": "Chưa ghi số phòng vào sổ tay nhưng hàng đang nằm sẵn trong kho khác với phải chạy ra siêu thị chở về.",
+      "columns": ["`Minor Page Fault`", "`Major Page Fault`"],
+      "rows": [
+        {
+          "aspect": "Có phải đọc ổ đĩa không?",
+          "a": "Không — trang đã ở sẵn trong RAM hoặc cấp mới rỗng",
+          "b": "Có — phải đọc từ SSD/HDD hoặc vùng swap"
+        },
+        {
+          "aspect": "Tốc độ xử lý",
+          "a": "Rất nhanh (cỡ micro giây)",
+          "b": "Cực chậm (cỡ mili giây, chậm gấp hàng nghìn lần)"
+        },
+        {
+          "aspect": "Ý nghĩa vận hành",
+          "a": "Bình thường khi app mới khởi động / dùng CoW",
+          "b": "Cảnh báo thiếu RAM hoặc đọc file lạnh quá nhiều"
+        }
+      ]
+    },
+    {
+      "id": "user-vs-kernel-space",
+      "title": "`User Space (Ring 3)` vs `Kernel Space (Ring 0)`",
+      "analogy": "Khu bàn ăn của khách khác phòng điều khiển kỹ thuật sau cánh cửa khóa.",
+      "columns": ["`User Space (Ring 3)`", "`Kernel Space (Ring 0)`"],
+      "rows": [
+        {
+          "aspect": "Quyền hạn CPU",
+          "a": "Bị giới hạn, cấm chạm trực tiếp thiết bị & trang nhớ khác",
+          "b": "Toàn quyền phần cứng, bảng trang nhớ và ngắt"
+        },
+        {
+          "aspect": "Thứ đang chạy",
+          "a": "Ứng dụng web, trình duyệt, game, thư viện chuẩn",
+          "b": "OS scheduler, driver, TCP/IP stack, filesystem"
+        },
+        {
+          "aspect": "Hậu quả khi crash",
+          "a": "OS giết đúng Process đó, máy vẫn hoạt động bình thường",
+          "b": "Kernel Panic / Blue Screen — sập toàn bộ máy"
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "question": "Khi tạo thêm 1 `OS Thread` mới bên trong cùng 1 Process, vùng nào là RIÊNG của Thread mới và vùng nào DÙNG CHUNG?",
+      "questionType": "multi",
+      "options": [
+        "Ngăn xếp `Stack` và biến cục bộ là RIÊNG",
+        "Thanh ghi CPU và `Program Counter` là RIÊNG",
+        "Vùng nhớ `Heap` và biến toàn cục (`Data/BSS`) là DÙNG CHUNG",
+        "Vùng nhớ `Heap` được OS nhân bản thành 1 bản riêng hoàn toàn cho mỗi Thread"
+      ],
+      "correctIndices": [0, 1, 2],
+      "explanation": "Mọi thread trong cùng 1 Process chia sẻ `Text`, `Data/BSS`, `Heap` và bảng file descriptor, nhưng mỗi thread có `Stack` và bộ thanh ghi/PC riêng để giữ luồng gọi hàm độc lập. Chốt ngắn: \"Thread: chung nhà (Heap/FD), riêng sổ tay (Stack/PC).\"",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "process-thread-layout",
+      "level": "recognize",
+      "hint": "Tách những thứ lưu tiến độ hàm đang gọi với kho dữ liệu chung của ứng dụng.",
+      "analogy": "Phụ bếp chung tủ lạnh (Heap) nhưng cầm sổ ghi chép riêng (Stack).",
+      "optionExplanations": {
+        "3": "Heap dùng chung — nhân bản toàn bộ không gian nhớ là khi tạo Process mới (trừ Copy-on-Write)."
+      }
+    },
+    {
+      "question": "Vì sao trình duyệt hiện đại (như Chrome) thường tách các tab ra nhiều `Process` riêng thay vì nhét tất cả vào 1 Process nhiều Thread?",
+      "questionType": "single",
+      "options": [
+        "Cô lập bộ nhớ: 1 tab lỗi hoặc mã độc khó làm sập tab khác",
+        "Vì nhiều Process luôn dùng ít RAM hơn hẳn so với 1 Process có nhiều Thread",
+        "Vì hệ điều hành hiện đại không cho phép 1 Process tạo vượt quá 2 Thread",
+        "Vì Process không cần qua OS scheduler mà chạy thẳng trên bộ nhớ RAM"
+      ],
+      "correctIndices": [0],
+      "explanation": "Ưu tiên số 1 của trình duyệt là bảo mật và ổn định. Tách `Process` đánh đổi tốn thêm RAM và overhead, nhưng thu lại tường lửa bộ nhớ cứng (isolation) giúp 1 tab crash chỉ hiện 'Aw, Snap!' mà không sập cả trình duyệt. Chốt ngắn: \"Cô lập lỗi & bảo mật -> chọn Process.\"",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "process-thread-layout",
+      "level": "understand",
+      "hint": "Nghĩ tới điều gì xảy ra nếu 1 tab ngân hàng và 1 tab chứa web độc dùng chung vùng Heap.",
+      "analogy": "Mỗi hộ gia đình ở 1 căn phòng có tường ngăn: phòng này chập điện không thiêu rụi cả chung cư.",
+      "optionExplanations": {
+        "1": "Ngược lại: nhiều Process tốn RAM hơn vì mỗi Process có bảng trang và runtime riêng.",
+        "2": "OS cho phép 1 Process tạo hàng trăm đến hàng nghìn Thread.",
+        "3": "Cả Process và Thread đều phải qua OS scheduler."
+      }
+    },
+    {
+      "question": "Sau lời gọi `fork()` dưới đây trên Linux, chương trình in ra giá trị `x` như thế nào (giả sử mọi `fork()` đều thành công)?",
+      "questionType": "single",
+      "options": [
+        "Cả cha và con đều in `x = 10` vì 2 Process dùng chung biến cục bộ mãi mãi",
+        "Con in `10`, cha in `5` (không gian địa chỉ độc lập)",
+        "Chương trình báo lỗi biên dịch vì cấm khai báo `int x` trước khi gọi `fork()`",
+        "Cha in `x = 15` vì lệnh cộng chạy cả ở cha lẫn ở con trên cùng 1 ô RAM"
+      ],
+      "correctIndices": [1],
+      "explanation": "`fork()` tạo Process con có bản sao không gian địa chỉ riêng (tối ưu bằng `Copy-on-Write`). Khi con ghi `x = 10`, OS nhân bản riêng trang nhớ chứa `x` cho con, còn biến `x` của cha giữ nguyên `5`. Chốt ngắn: \"Sau fork(), ghi ở con không chạm tới cha.\"",
+      "points": 2,
+      "durationSeconds": 60,
+      "mediaType": "code",
+      "mediaContent": "int x = 5;\npid_t pid = fork();\nif (pid == 0) {\n  x = 10; // Process con\n  printf(\"con: %d\\n\", x);\n} else {\n  wait(NULL);\n  printf(\"cha: %d\\n\", x);\n}",
+      "topic": "process-thread-layout",
+      "level": "apply",
+      "hint": "Liên hệ tới cơ chế cô lập bộ nhớ của Process và Copy-on-Write.",
+      "analogy": "Photo chung 1 trang giấy; lúc con lấy bút sửa số 5 thành 10 thì OS tự xé ra tờ mới cho con viết.",
+      "optionExplanations": {
+        "0": "Không gian địa chỉ ảo tách biệt nên thao tác ghi của con không đổi biến của cha.",
+        "2": "Đoạn code C POSIX hoàn toàn hợp lệ.",
+        "3": "Không có phép cộng dồn 5 + 10 giữa 2 Process."
+      },
+      "trace": [
+        {
+          "line": 2,
+          "note": "`fork()` nhân bản PCB; con nhận `pid == 0`, cha nhận PID của con."
+        },
+        {
+          "line": 4,
+          "note": "Con ghi `x = 10` -> kích hoạt Copy-on-Write, tách trang nhớ riêng."
+        },
+        {
+          "line": 7,
+          "note": "Cha `wait(NULL)` thu dọn exit code con (tránh Zombie) rồi in `x = 5`."
+        }
+      ]
+    },
+    {
+      "question": "Hiện tượng `Zombie Process` (trạng thái `Z` trong `ps`) thực chất là gì?",
+      "questionType": "single",
+      "options": [
+        "Tiến trình đang chiếm 100% CPU để đào tiền ảo ẩn trong hệ thống",
+        "Tiến trình bị virus khóa nên không thể bị tắt ngay cả khi rút điện",
+        "Con đã kết thúc nhưng còn sót trạng thái chờ cha gọi `wait()`",
+        "Tiến trình bị mất cha nên được nhân OS chạy vòng lặp vô tận mãi mãi"
+      ],
+      "correctIndices": [2],
+      "explanation": "`Zombie` đã chết rồi (không còn chạy CPU hay giữ Heap nữa), nó chỉ giữ lại 1 ô trong bảng tiến trình để cha đọc mã thoát (`exit status`). Quá nhiều Zombie có thể làm cạn PID hệ thống! Chốt ngắn: \"Zombie = đã chết, chờ cha chốt sổ.\"",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "process-thread-layout",
+      "level": "understand",
+      "hint": "Để ý dòng `wait(NULL)` trong các bài lập trình `fork()` trên Linux.",
+      "analogy": "Khách ăn xong rời đi nhưng tờ hóa đơn vẫn kẹt trên bảng chờ quản lý gạch sổ.",
+      "optionExplanations": {
+        "0": "Zombie không còn thực thi bất kỳ lệnh CPU nào.",
+        "1": "Nó không thể `kill -9` vì đã chết rồi, nhưng rút điện thì tắt bình thường.",
+        "3": "Mất cha là Orphan Process — sẽ được PID 1 nhận nuôi để thu dọn."
+      }
+    },
+    {
+      "question": "Cấu trúc dữ liệu nào trong Kernel Space lưu giữ thông tin quản lý (PID, bảng trang nhớ, file descriptor) của 1 Process?",
+      "questionType": "single",
+      "options": [
+        "ALU (Arithmetic Logic Unit)",
+        "Cache Line (64 byte)",
+        "Heap Allocator",
+        "PCB (Process Control Block)"
+      ],
+      "correctIndices": [3],
+      "explanation": "Trong nhân Linux, `PCB` được hiện thực bằng `struct task_struct`. Mọi thông tin để tạm dừng, khôi phục hay dọn dẹp Process đều được OS đọc từ đây. Chốt ngắn: \"PCB là sổ hộ khẩu của Process trong Kernel.\"",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "process-thread-layout",
+      "level": "recognize",
+      "hint": "Tên viết tắt bắt đầu bằng chữ P của Process và kết thúc bằng Block.",
+      "analogy": "Hồ sơ nhân sự mà ban quản lý cất trong tủ sắt.",
+      "optionExplanations": {
+        "0": "ALU là mạch tính toán trong phần cứng CPU.",
+        "1": "Cache Line là khối truyền dữ liệu 64 byte giữa RAM và cache.",
+        "2": "Heap Allocator quản lý vùng cấp phát động ở User Space."
+      }
+    },
+    {
+      "question": "Khi 1 hàm đệ quy vô hạn không có điều kiện dừng, lỗi tràn bộ nhớ xảy ra ở vùng nào?",
+      "questionType": "single",
+      "options": [
+        "Vùng `Stack` của thread đang gọi (`Stack Overflow`)",
+        "Vùng `Text` chứa mã máy chỉ đọc của toàn bộ chương trình",
+        "Vùng `Data/BSS` chứa các biến toàn cục đã khởi tạo sẵn",
+        "Bảng `PCB` nằm bên trong BIOS trên bo mạch chủ máy tính"
+      ],
+      "correctIndices": [0],
+      "explanation": "Mỗi lần gọi hàm đẩy thêm 1 khung gọi hàm (`stack frame`) vào `Stack`. Vì `Stack` mỗi thread có kích thước hữu hạn (thường 1–8 MB), đệ quy vô hạn sẽ chạm giới hạn và gây tràn Stack. Chốt ngắn: \"Đệ quy không dừng -> tràn Stack.\"",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "process-thread-layout",
+      "level": "apply",
+      "hint": "Thông tin lời gọi hàm, tham số và địa chỉ quay về nằm ở vùng nhớ nào?",
+      "analogy": "Chất đĩa lên bàn mãi không nhấc ra thì chồng đĩa đổ sụp.",
+      "optionExplanations": {
+        "1": "Vùng Text cố định kích thước và chỉ đọc.",
+        "2": "Data/BSS không phình to theo số lần gọi hàm.",
+        "3": "BIOS không chứa PCB của tiến trình."
+      }
+    },
+    {
+      "question": "Phát biểu nào phân biệt CHUẨN nhất giữa `Concurrency` và `Parallelism`?",
+      "questionType": "single",
+      "options": [
+        "Concurrency đòi hỏi 2 CPU khác nhau; Parallelism chỉ cần chạy trên 1 Core",
+        "Concurrency: đan xen (1 Core đủ); Parallelism: cùng tích tắc (nhiều Core)",
+        "Hai khái niệm giống hệt nhau hoàn toàn, chỉ khác cách gọi giữa Windows và Linux",
+        "Concurrency chỉ dành cho ngôn ngữ C; Parallelism chỉ dùng cho trình duyệt web"
+      ],
+      "correctIndices": [1],
+      "explanation": "Câu kinh điển của Rob Pike: *Concurrency là xử lý nhiều việc cùng lúc (dealing with), Parallelism là làm nhiều việc cùng lúc (doing)*. Một Core đơn lẻ có thể đạt Concurrency qua time-slicing, nhưng bắt buộc nhiều Core mới có Parallelism. Chốt ngắn: \"Đan xen = Concurrent; Cùng tích tắc = Parallel.\"",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "concurrency-scheduler",
+      "level": "recognize",
+      "hint": "Xem máy 1 Core duy nhất có làm được cái nào trong hai cái đó?",
+      "analogy": "1 người đảo 2 nồi là Concurrency; 2 người nấu 2 nồi là Parallelism.",
+      "optionExplanations": {
+        "0": "Bạn đang đảo ngược định nghĩa giữa hai từ.",
+        "2": "Hai khái niệm khác nhau về bản chất thực thi.",
+        "3": "Áp dụng cho mọi ngôn ngữ lập trình và mọi hệ điều hành."
+      }
+    },
+    {
+      "question": "Trong chu trình trạng thái thread, điều gì xảy ra khi 1 thread đang `Running` gọi lệnh đọc dữ liệu từ mạng chưa có sẵn (`blocking read`)?",
+      "questionType": "single",
+      "options": [
+        "Nó tự xóa luôn Process cha để nhanh chóng giải phóng tài nguyên CPU",
+        "Nó tiếp tục đứng ở `Running` và giữ chặt Core 100% đến khi có mạng",
+        "Chuyển sang `Blocked/Waiting` và nhường Core cho thread khác",
+        "Nó nhảy ngược về trạng thái `New` và phải biên dịch lại mã từ đầu"
+      ],
+      "correctIndices": [2],
+      "explanation": "Để không phí chu kỳ CPU, OS đưa thread chờ I/O vào hàng đợi `Blocked/Waiting`. Khi card mạng báo có dữ liệu (ngắt phần cứng), OS mới đánh thức nó chuyển về `Ready` chờ lịch chạy lại. Chốt ngắn: \"Chờ I/O = ngủ ở Blocked để nhường Core.\"",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "concurrency-scheduler",
+      "level": "understand",
+      "hint": "Hệ điều hành sẽ làm gì để Core không ngồi không trong khi chờ gói tin mạng?",
+      "analogy": "Khách đợi nước sôi thì ngồi sang ghế chờ để người khác lên quầy gọi món.",
+      "optionExplanations": {
+        "0": "Đọc mạng chờ không làm xóa Process.",
+        "1": "Đó là busy-wait cực kỳ lãng phí; blocking read sẽ nhường CPU.",
+        "3": "Trạng thái New chỉ xảy ra 1 lần duy nhất khi mới tạo thread."
+      }
+    },
+    {
+      "question": "Vì sao `Context Switch` giữa 2 Process khác nhau thường đắt hơn nhiều so với giữa 2 Thread trong CÙNG 1 Process?",
+      "questionType": "multi",
+      "options": [
+        "Đổi Process phải chuyển bảng trang nhớ (Page Table / CR3), dễ làm nguội hoặc xóa mục TLB",
+        "Dữ liệu trong L1/L2 cache của Process cũ thường không dùng lại được cho Process mới",
+        "Đổi Thread giữ nguyên không gian địa chỉ ảo nên không phải đổi Page Table",
+        "Đổi Process bắt buộc OS phải khởi động lại ổ cứng SSD"
+      ],
+      "correctIndices": [0, 1, 2],
+      "explanation": "Ngoài chi phí trực tiếp lưu/nạp thanh ghi (`direct cost`), đổi Process còn gây chi phí gián tiếp rất đau là *TLB miss* và *cache miss* (`indirect cost`). Chốt ngắn: \"Đổi Thread giữ nguyên bản đồ nhà; đổi Process thay luôn bản đồ + đồ đạc.\"",
+      "points": 2,
+      "durationSeconds": 60,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "concurrency-scheduler",
+      "level": "understand",
+      "hint": "Chú ý tới Page Table, bộ đệm dịch địa chỉ TLB và dữ liệu trong cache.",
+      "analogy": "Hai nhân viên cùng bếp đổi chỗ nhau thì gia vị còn sẵn; sang hẳn căn bếp khác phải dọn từ đầu.",
+      "optionExplanations": {
+        "3": "Context Switch diễn ra giữa CPU và RAM, không khởi động lại SSD."
+      }
+    },
+    {
+      "question": "Cơ chế `Preemptive Scheduling` (lập lịch cưỡng bức) giải quyết vấn đề gì?",
+      "questionType": "single",
+      "options": [
+        "Tự động sửa mọi bug logic bên trong code vòng lặp của lập trình viên",
+        "Cho phép app tự giữ CPU vĩnh viễn cho tới khi người dùng rút dây nguồn",
+        "Hết `time-slice` sẽ thu hồi CPU để 1 app không làm treo máy",
+        "Bỏ qua việc kiểm tra quyền bảo mật mỗi khi hệ thống chạy ứng dụng mới"
+      ],
+      "correctIndices": [2],
+      "explanation": "Nhờ ngắt bộ định thời phần cứng (timer interrupt), OS scheduler luôn nắm quyền lấy lại CPU sau mỗi `time-slice`. Nhờ vậy dù 1 chương trình bị `while(1)` vô hạn, chuột và các app khác vẫn phản hồi mượt. Chốt ngắn: \"Hết giờ là phải nhường CPU.\"",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "concurrency-scheduler",
+      "level": "understand",
+      "hint": "Điều gì xảy ra nếu 1 ứng dụng chạy `while(true) {}` mà OS không có quyền thu hồi CPU?",
+      "analogy": "Người điều phối cầm đồng hồ bấm giờ: hết 5 phút tự ngắt micro chứ không chờ diễn giả tự giác.",
+      "optionExplanations": {
+        "0": "Scheduler không thể sửa lỗi logic trong code.",
+        "1": "Đó là mặt trái của cooperative scheduling lỗi thời nếu app không chịu yield.",
+        "3": "Lập lịch không liên quan tới việc bỏ kiểm tra quyền."
+      }
+    },
+    {
+      "question": "Nếu quản trị viên chỉnh `time-slice` của scheduler xuống quá nhỏ (ví dụ vài micro giây), chuyện gì sẽ xảy ra?",
+      "questionType": "single",
+      "options": [
+        "Phần trăm thời gian dành cho việc có ích tăng lên gần 100% tuyệt đối",
+        "Máy hoàn toàn ngừng dùng bộ nhớ RAM và chuyển sang thanh ghi CPU",
+        "Tất cả thread tự động gộp lại thành đúng 1 Process lớn duy nhất",
+        "`Context Switch` chiếm phần lớn CPU, làm throughput giảm mạnh"
+      ],
+      "correctIndices": [3],
+      "explanation": "Mỗi lần Context Switch mất từ vài trăm ns đến vài µs (chưa kể chi phí làm nguội cache). Nếu `time-slice` quá ngắn, CPU dành quá nhiều thời gian để đổi qua đổi lại mà chẳng kịp làm việc thật. Chốt ngắn: \"Lát thời gian quá mỏng = bận chia bàn hơn nấu ăn.\"",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "concurrency-scheduler",
+      "level": "apply",
+      "hint": "So sánh thời lượng làm việc hữu ích với chi phí mỗi lần lưu/nạp ngữ cảnh.",
+      "analogy": "Bắt đầu bếp cứ 3 giây phải đổi nồi 1 lần thì cả ngày chỉ cầm nhấc vung chứ thức ăn không chín.",
+      "optionExplanations": {
+        "0": "Ngược lại: tỷ lệ thời gian hữu ích bị giảm mạnh do overhead.",
+        "1": "Không thể bỏ qua RAM.",
+        "2": "Scheduler không gộp các thread thành 1 Process."
+      }
+    },
+    {
+      "question": "Từ sơ đồ chuyển trạng thái, một thread đang ở `Running` có thể chuyển về `Ready` (chứ không phải `Blocked`) trong tình huống nào?",
+      "questionType": "single",
+      "options": [
+        "Hết `time-slice` hoặc bị thread ưu tiên cao hơn chen lượt",
+        "Thread vừa gọi hàm `exit()` để kết thúc hoàn toàn chương trình",
+        "Thread đang chờ dữ liệu gửi tới từ kết nối TCP bên ngoài mạng",
+        "Thread vừa bị hệ điều hành thu hồi và xóa hẳn khỏi bộ nhớ RAM"
+      ],
+      "correctIndices": [0],
+      "explanation": "Khác biệt giữa `Ready` và `Blocked`: thread về `Ready` vẫn ĐỦ điều kiện chạy ngay (chỉ tạm nhường lượt), còn `Blocked` thì chưa đủ điều kiện (đang chờ I/O hoặc khóa). Chốt ngắn: \"Hết lượt -> Ready; Chờ thứ bên ngoài -> Blocked.\"",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "concurrency-scheduler",
+      "level": "apply",
+      "hint": "Phân biệt giữa 'vẫn sẵn sàng chạy nhưng hết giờ' và 'phải đứng chờ sự kiện bên ngoài'.",
+      "analogy": "Hết lượt nói vẫn sẵn sàng phát biểu tiếp (Ready); đang đợi tài liệu gửi tới phải ngồi chờ (Blocked).",
+      "optionExplanations": {
+        "1": "Gọi `exit()` chuyển sang `Terminated`.",
+        "2": "Chờ TCP chuyển sang `Blocked/Waiting`.",
+        "3": "Xóa khỏi RAM là kết thúc tiến trình."
+      }
+    },
+    {
+      "question": "Hai Process A và B đều có con trỏ `int *p = 0x7fff1234` trên cùng 1 máy. Khi A ghi `*p = 999`, giá trị `*p` của B thay đổi ra sao?",
+      "questionType": "single",
+      "options": [
+        "Đổi thành `999` ngay lập tức vì 2 con trỏ trùng y hệt địa chỉ",
+        "Không đổi — MMU ánh xạ ra 2 ô RAM vật lý khác nhau",
+        "CPU tự báo lỗi trùng địa chỉ và tắt cả 2 Process A lẫn B",
+        "Chỉ đổi nếu A và B cùng mở chung 1 trình soạn thảo mã nguồn"
+      ],
+      "correctIndices": [1],
+      "explanation": "Địa chỉ trong code là `Virtual Address`. Mỗi Process có 1 `Page Table` riêng nên `0x7fff1234` ở Process A và `0x7fff1234` ở Process B thường trỏ tới 2 khung RAM vật lý hoàn toàn tách biệt. Chốt ngắn: \"Trùng số nhà ảo nhưng ở 2 khu phố khác nhau.\"",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "virtual-memory-paging",
+      "level": "understand",
+      "hint": "Con trỏ bạn in ra trong C/C++ là địa chỉ vật lý hay địa chỉ ảo?",
+      "analogy": "Nhà số 15 đường Hoa Mai và nhà số 15 đường Trúc Bạch là 2 ngôi nhà hoàn toàn khác nhau.",
+      "optionExplanations": {
+        "0": "Nếu đổi theo nhau thì mất hoàn toàn tính bảo mật cách ly giữa các Process.",
+        "2": "Chạy trùng địa chỉ ảo giữa các Process là chuyện bình thường mỗi ngày.",
+        "3": "Trình soạn thảo mã nguồn không làm 2 Process dùng chung bộ nhớ."
+      }
+    },
+    {
+      "question": "Thành phần `TLB` (Translation Lookaside Buffer) bên trong CPU được dùng để lưu thứ gì?",
+      "questionType": "single",
+      "options": [
+        "Bản sao của toàn bộ tệp thực thi nằm trên ổ cứng NVMe SSD",
+        "Danh sách mật khẩu đăng nhập mã hóa của các người dùng Linux",
+        "Các bản dịch địa chỉ ảo → vật lý vừa dùng gần đây (cache Page Table)",
+        "Toàn bộ biến cục bộ của các hàm đệ quy thay thế cho vùng nhớ Stack"
+      ],
+      "correctIndices": [2],
+      "explanation": "Nếu mỗi lần đọc RAM đều phải tra `Page Table` (vốn cũng nằm trên RAM), tốc độ sẽ chậm gấp nhiều lần. `TLB` giữ bản dịch địa chỉ hay dùng ngay trong phần cứng MMU (~1 ns). Chốt ngắn: \"TLB = cache của Page Table.\"",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "virtual-memory-paging",
+      "level": "recognize",
+      "hint": "Đừng nhầm TLB với L1 Cache: L1 giữ dữ liệu, còn TLB giữ gì của MMU?",
+      "analogy": "Tờ giấy nhớ nhanh các cặp 'số phòng ảo → số kho thật' hay ra vào nhất.",
+      "optionExplanations": {
+        "0": "TLB cực nhỏ, không thể lưu cả tệp thực thi.",
+        "1": "TLB là bộ đệm phần cứng MMU, không liên quan mật khẩu.",
+        "3": "Biến cục bộ nằm trên Stack (cache L1/L2/RAM)."
+      }
+    },
+    {
+      "question": "Sự khác nhau cốt lõi giữa `Minor Page Fault` và `Major Page Fault` là gì?",
+      "questionType": "single",
+      "options": [
+        "Minor xảy ra khi trang RAM dưới 4 KB; Major xảy ra khi trang RAM trên 1 GB",
+        "Minor chỉ xảy ra ở hệ điều hành Windows; Major chỉ xảy ra ở máy chủ Linux",
+        "Cả hai đều buộc khởi động lại toàn bộ hệ điều hành để dọn dẹp bộ nhớ",
+        "Minor xử lý trong RAM; Major phải đọc từ ổ đĩa/swap nên chậm"
+      ],
+      "correctIndices": [3],
+      "explanation": "Vì `Major Page Fault` chạm ổ đĩa (ms), chỉ cần vài nghìn major fault mỗi giây là app đã lag thấy rõ. Theo dõi bằng `vmstat` hoặc `ps` giúp phát hiện sớm áp lực bộ nhớ. Chốt ngắn: \"Major = chạm đĩa = chậm gấp nghìn lần.\"",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "virtual-memory-paging",
+      "level": "understand",
+      "hint": "Cái nào bắt buộc phải gọi tới thiết bị lưu trữ chậm như SSD/HDD/swap?",
+      "analogy": "Minor là ra tủ lạnh lấy sẵn; Major là lái xe đi siêu thị mua bổ sung.",
+      "optionExplanations": {
+        "0": "Kích thước Page thường cố định (như 4 KB), không phân biệt Minor/Major theo dung lượng.",
+        "1": "Cả Windows, macOS và Linux đều có 2 loại Page Fault này.",
+        "2": "Page Fault là cơ chế hoạt động hoàn toàn bình thường của bộ nhớ ảo."
+      }
+    },
+    {
+      "question": "Phân tích chuỗi tra cứu dưới đây: nếu một máy bị `TLB Miss` nhưng vẫn tìm thấy trang trong `Page Table` ở RAM thì điều gì xảy ra?",
+      "questionType": "single",
+      "options": [
+        "Tra Page Table trong RAM, nạp TLB rồi đọc dữ liệu (không đọc đĩa)",
+        "Hệ điều hành lập tức giết Process bằng tín hiệu `SIGKILL` (OOM Killer)",
+        "CPU buộc phải xóa sạch toàn bộ dữ liệu trong L3 Cache của mọi Core",
+        "Dữ liệu chắc chắn bị hỏng và phải tải lại từ phân vùng đĩa swap"
+      ],
+      "correctIndices": [0],
+      "explanation": "`TLB Miss` chỉ chậm hơn `TLB Hit` vài chục chu kỳ vì phải tra `Page Table` trong RAM (page walk), hoàn toàn không đồng nghĩa với `Major Page Fault`. Chốt ngắn: \"TLB Miss ≠ Page Fault từ đĩa.\"",
+      "points": 2,
+      "durationSeconds": 60,
+      "mediaType": "code",
+      "mediaContent": "Virtual Address\n  -> [TLB] (Miss!)\n  -> [Page Table in RAM] (Found! Physical Frame #42)\n  -> Update TLB cache\n  -> Read RAM Frame #42",
+      "topic": "virtual-memory-paging",
+      "level": "apply",
+      "hint": "Nhìn dòng 3: khung trang vật lý #42 đã nằm sẵn ở đâu?",
+      "analogy": "Không nhớ nhanh số kho trong đầu nên mở sổ tra lại, tìm thấy ngay trong nhà chứ không cần ra ngoài đường.",
+      "optionExplanations": {
+        "1": "OOM Killer chỉ kích hoạt khi hệ thống cạn RAM/commit thật sự.",
+        "2": "TLB Miss không xóa toàn bộ L3 cache.",
+        "3": "Khung trang đã ở sẵn trong RAM nên không đọc swap."
+      },
+      "trace": [
+        {
+          "line": 2,
+          "note": "Không có bản dịch trong TLB nên phát sinh page walk."
+        },
+        {
+          "line": 3,
+          "note": "Trang #42 vẫn hợp lệ trong RAM -> không có Major Page Fault."
+        },
+        {
+          "line": 4,
+          "note": "Cập nhật vào TLB để lần đọc kế tiếp thành TLB Hit."
+        }
+      ]
+    },
+    {
+      "question": "Khi máy chủ bị `Thrashing`, dấu hiệu điển hình nhất bạn sẽ nhìn thấy là gì?",
+      "questionType": "multi",
+      "options": [
+        "RAM trống gần như bằng 0 và hoạt động đọc/ghi swap trên ổ đĩa tăng vọt liên tục",
+        "Ứng dụng gần như đơ, tốc độ xử lý request sụt giảm thê thảm dù hệ thống vẫn quay liên tục",
+        "Thời gian phản hồi SSD giảm xuống bằng đúng tốc độ thanh ghi CPU",
+        "Tỷ lệ Major Page Fault tăng vọt theo từng giây"
+      ],
+      "correctIndices": [0, 1, 3],
+      "explanation": "`Thrashing` là vòng xoáy tử thần khi tổng tập làm việc (`working set`) vượt quá RAM thật: máy cứ swap ra rồi lại phải swap vào liên tục. Giải pháp gốc: thêm RAM, giới hạn bộ nhớ app hoặc sửa rò rỉ bộ nhớ. Chốt ngắn: \"Thrashing = bận swap hơn chạy app.\"",
+      "points": 2,
+      "durationSeconds": 60,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "virtual-memory-paging",
+      "level": "apply",
+      "hint": "Khi thiếu RAM nghiêm trọng, phần nào trên hệ thống phải gánh thay liên tục?",
+      "analogy": "Bàn quá chật nên suốt ngày bê đồ ra kho rồi lại bê vào, không làm xong việc nào.",
+      "optionExplanations": {
+        "2": "Không bao giờ có chuyện tốc độ SSD ngang thanh ghi CPU."
+      }
+    },
+    {
+      "question": "Lợi ích chính của `Virtual Memory` đối với lập trình viên và hệ điều hành là gì?",
+      "questionType": "multi",
+      "options": [
+        "Cô lập bộ nhớ an toàn: Process này không dễ đọc/ghi đè dữ liệu của Process khác",
+        "Cho phép OS dùng cấp phát lười (lazy allocation) và chia sẻ trang nhớ chỉ đọc (như thư viện chung `.so`)",
+        "Tăng tốc độ đọc ghi ổ đĩa SSD lên gấp 100 lần tốc độ RAM vật lý",
+        "Giúp mỗi Process có một dải địa chỉ ảo liên tục, dễ quản lý dù RAM vật lý nằm rải rác"
+      ],
+      "correctIndices": [0, 1, 3],
+      "explanation": "Bộ nhớ ảo là một trong những tầng trừu tượng đẹp nhất của khoa học máy tính: mang lại bảo mật cô lập, đơn giản hóa cấp phát và tối ưu RAM nhờ chia sẻ trang thư viện dùng chung (`shared libraries`). Chốt ngắn: \"Ảo hóa RAM = An toàn + Gọn gàng + Tiết kiệm.\"",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "virtual-memory-paging",
+      "level": "understand",
+      "hint": "Loại trừ phát biểu sai về giới hạn vật lý giữa SSD và RAM.",
+      "analogy": "Quản lý tòa nhà quy hoạch số phòng giúp khách dễ tìm, an toàn và dùng chung sảnh.",
+      "optionExplanations": {
+        "2": "RAM luôn nhanh hơn SSD rất nhiều; bộ nhớ ảo không làm SSD nhanh hơn RAM."
+      }
+    },
+    {
+      "question": "Trên kiến trúc x86, ứng dụng thông thường (như server web, trình duyệt) chạy ở mức đặc quyền nào?",
+      "questionType": "single",
+      "options": [
+        "Kernel Space (Ring 0)",
+        "User Space (Ring 3)",
+        "BIOS Mode (Ring -2)",
+        "Hypervisor Root trực tiếp điều khiển ALU"
+      ],
+      "correctIndices": [1],
+      "explanation": "Mọi ứng dụng thông thường bị giữ ở `User Space (Ring 3)` để không thể phá hoại phần cứng hay đọc lén RAM của tiến trình khác. Nhân OS và driver chạy ở `Kernel Space (Ring 0)`. Chốt ngắn: \"App = Ring 3; Kernel = Ring 0.\"",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "user-kernel-syscall",
+      "level": "recognize",
+      "hint": "Số Ring lớn hơn tương ứng với đặc quyền thấp hơn, an toàn hơn.",
+      "analogy": "Khách luôn ngồi ở khu bàn ăn (Ring 3), không được lao vào phòng điều khiển tổng (Ring 0).",
+      "optionExplanations": {
+        "0": "Ring 0 chỉ dành cho nhân OS và kernel driver.",
+        "2": "Không dành cho ứng dụng người dùng chạy thường nhật.",
+        "3": "Ứng dụng không được cấp quyền trực tiếp ở tầng Hypervisor."
+      }
+    },
+    {
+      "question": "Hành động nào dưới đây BẮT BUỘC phải gọi `System Call` (`syscall`) vào Kernel Space?",
+      "questionType": "multi",
+      "options": [
+        "Cộng hai biến số nguyên `c = a + b` trong hàm cục bộ",
+        "Đọc dữ liệu từ file trên ổ đĩa (`read` / `openat`)",
+        "Gửi gói tin qua kết nối TCP socket (`send` / `write`)",
+        "Tạo tiến trình con mới bằng `fork()` / `clone()`"
+      ],
+      "correctIndices": [1, 2, 3],
+      "explanation": "Mọi thao tác chạm tài nguyên phần cứng hoặc bảng quản lý của OS (file, mạng, tạo process/thread, xin thêm page RAM) đều bắt buộc đi qua `syscall`. Tính toán thuần túy `a + b` chạy ngay tại User Space. Chốt ngắn: \"Chạm tài nguyên hệ thống = phải gõ cửa Kernel.\"",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "user-kernel-syscall",
+      "level": "understand",
+      "hint": "Phân biệt thao tác tính toán nội bộ trong biến cục bộ với thao tác chạm file, mạng, tạo tiến trình.",
+      "analogy": "Tự tính nhẩm trên bàn thì khỏi bấm chuông; mở kho, gọi điện ra ngoài hay mở thêm phòng thì phải nhờ quản lý.",
+      "optionExplanations": {
+        "0": "Phép cộng chạy thẳng trong thanh ghi/ALU ở User Space, không cần kernel."
+      }
+    },
+    {
+      "question": "Vì sao đoạn code ghi 1 MB ra file bằng `write(fd, &buf[i], 1)` trong vòng lặp 1 triệu lần lại chậm gấp nhiều lần so với 1 lần `write(fd, buf, 1000000)`?",
+      "questionType": "single",
+      "options": [
+        "Vì lệnh `write` 1 byte luôn buộc ổ cứng xoay ngược lại 1 vòng cơ học",
+        "Vì mỗi `write` tốn 1 lần `syscall` chuyển User ↔ Kernel",
+        "Vì trình biên dịch cấm vòng lặp gọi tới biến mảng kiểu `char` trong C",
+        "Vì kernel Linux chỉ cho phép ghi đúng 1 byte mỗi giây cho mỗi user"
+      ],
+      "correctIndices": [1],
+      "explanation": "Gọi `syscall` 1 triệu lần đốt rất nhiều CPU ở phần `%sy` (Kernel Space) do chi phí `Mode Switch`, lưu/nạp thanh ghi, kiểm tra file descriptor và copy buffer. Đó là lý do các thư viện đều có tầng buffering (`stdio`, `BufWriter`). Chốt ngắn: \"Gom buffer để cắt giảm số lần syscall.\"",
+      "points": 2,
+      "durationSeconds": 60,
+      "mediaType": "code",
+      "mediaContent": "// Cách A: 1.000.000 lần syscall\nfor (int i = 0; i < 1000000; i++)\n  write(fd, &buf[i], 1);\n\n// Cách B: 1 lần syscall (hoặc theo khối 64 KB)\nwrite(fd, buf, 1000000);",
+      "topic": "user-kernel-syscall",
+      "level": "apply",
+      "hint": "Mỗi lần gọi `write()` CPU phải chuyển đổi giữa Ring 3 và Ring 0.",
+      "analogy": "Bê từng hạt gạo 1 triệu chuyến khác xách cả bao 1 chuyến duy nhất.",
+      "optionExplanations": {
+        "0": "Thậm chí còn ghi vào Page Cache trên RAM trước chứ không nhất thiết xuống đĩa ngay mỗi byte.",
+        "2": "Truy cập mảng `char` trong C hoàn toàn hợp lệ.",
+        "3": "Kernel không đặt giới hạn nhân tạo 1 byte/giây."
+      },
+      "trace": [
+        {
+          "line": 3,
+          "note": "Lặp 1 triệu lần -> 1 triệu lần Mode Switch User <-> Kernel (`%sy` tăng vọt)."
+        },
+        {
+          "line": 6,
+          "note": "Chuyển chế độ đúng 1 lần rồi kernel copy cả khối vào Page Cache."
+        }
+      ]
+    },
+    {
+      "question": "Sự cố crash trong `User Space` và `Kernel Space` khác nhau ở điểm nào?",
+      "questionType": "single",
+      "options": [
+        "Crash ở User Space làm hỏng mainboard; crash ở Kernel Space tự hồi phục ngay",
+        "Crash ở Kernel Space thường chỉ đóng riêng tab trình duyệt đang mở hiện tại",
+        "User Space chỉ chết 1 Process; Kernel Space dễ gây sập toàn máy",
+        "Cả hai đều không có tác động gì vì RAM tự động quay ngược thời gian"
+      ],
+      "correctIndices": [2],
+      "explanation": "Lớp bảo vệ Ring 3 tồn tại chính là để cô lập ứng dụng lỗi khỏi phần còn lại của máy. Khi chính Kernel Space gặp lỗi con trỏ/bộ nhớ, không còn ai đáng tin để quản lý hệ thống nên OS phải dừng khẩn cấp. Chốt ngắn: \"App lỗi = chết 1; Kernel lỗi = sập tất.\"",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "user-kernel-syscall",
+      "level": "recognize",
+      "hint": "So sánh giữa 1 khách làm rơi cốc nước và phòng điện tổng tòa nhà bị chập cháy.",
+      "analogy": "1 phòng hỏng thì khóa riêng phòng đó; phòng kỹ thuật tổng cháy thì mất điện cả tòa nhà.",
+      "optionExplanations": {
+        "0": "Crash User Space không làm hỏng phần cứng vật lý.",
+        "1": "Đóng riêng 1 app là behavior của User Space crash.",
+        "3": "RAM không có cơ chế tự quay ngược thời gian khi crash."
+      }
+    },
+    {
+      "question": "Khác biệt giữa `Mode Switch` (trong 1 syscall) và `Context Switch` (đổi sang Process khác) là gì?",
+      "questionType": "single",
+      "options": [
+        "Mode Switch bắt buộc phải nạp lại từ ổ cứng SSD sau mỗi lệnh máy",
+        "Context Switch chỉ xảy ra khi người dùng rút dây mạng ra khỏi máy",
+        "Hai thuật ngữ đồng nghĩa và luôn đổi toàn bộ bảng trang nhớ như nhau",
+        "Mode Switch chỉ đổi Ring 3 ↔ 0 trong cùng Process nên nhẹ hơn"
+      ],
+      "correctIndices": [3],
+      "explanation": "Một `syscall` nhanh chỉ cần `Mode Switch` (giữ nguyên Page Table của Process hiện tại). Chỉ khi OS quyết định nhường CPU cho Process/Thread khác mới phát sinh `Context Switch`. Chốt ngắn: \"Mode Switch đổi quyền; Context Switch đổi người chạy.\"",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "user-kernel-syscall",
+      "level": "understand",
+      "hint": "Quản lý ra nhận đơn cho cùng 1 căn bếp có cần phải đổi sang bản đồ căn bếp khác không?",
+      "analogy": "Đứng dậy bật công tắc rồi ngồi xuống lại (Mode Switch) nhẹ hơn bàn giao hẳn bàn cho người khác (Context Switch).",
+      "optionExplanations": {
+        "0": "Mode Switch không truy cập ổ cứng.",
+        "1": "Context Switch diễn ra liên tục hàng nghìn lần mỗi giây dù không rút mạng.",
+        "2": "Mode Switch nhẹ hơn và không bắt buộc đổi bảng trang nhớ."
+      }
+    },
+    {
+      "question": "Khi 1 lời gọi thư viện như `strlen(s)` chạy trên chuỗi đã nằm trong RAM của chương trình, nó tiêu thụ CPU ở `%us` hay `%sy`?",
+      "questionType": "single",
+      "options": [
+        "`%us` (User Space) vì chỉ quét RAM, không cần `syscall`",
+        "`%sy` (Kernel Space) vì mọi hàm thư viện chuẩn đều phải chạy ở Ring 0",
+        "Cả `%us` lẫn `%sy` đều bằng 0 vì `strlen` chạy trực tiếp trong ổ cứng",
+        "Chỉ tiêu `%wa` (I/O wait) vì đang duyệt qua dữ liệu trong mảng ký tự"
+      ],
+      "correctIndices": [0],
+      "explanation": "Hàm thư viện thuần xử lý dữ liệu sẵn trong User Space (`strlen`, `memcpy`, `qsort`) không hề chuyển sang Kernel Mode nên CPU tính ở `%us`. Khi thấy `%sy` cao bất thường mới nghi gọi `syscall` dày hoặc tranh lock trong kernel. Chốt ngắn: \"Logic code = `%us`; nhờ kernel làm hộ = `%sy`.\"",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "user-kernel-syscall",
+      "level": "apply",
+      "hint": "Hàm `strlen` có phải mở file, gửi mạng hay nhờ OS làm gì hộ không?",
+      "analogy": "Tự đếm số chữ trên tờ giấy ngay trên bàn mình thì không cần bấm chuông gọi quản lý.",
+      "optionExplanations": {
+        "1": "Chỉ hàm wrapper gọi syscall (như `read`, `write`, `open`) mới chuyển sang Ring 0.",
+        "2": "`strlen` đọc RAM bằng CPU nên chắc chắn tiêu `%us`.",
+        "3": "`%wa` chỉ đo thời gian chờ I/O đĩa/ngoại vi."
+      }
+    }
+  ]
+}

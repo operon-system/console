@@ -1,0 +1,748 @@
+{
+  "$schema": "./quiz-pack.schema.json",
+  "id": "concurrency-parallel-vi",
+  "slug": "concurrency-parallel-vi",
+  "title": "Lập trình đồng thời: Race Condition, Lock & Deadlock",
+  "description": "Sổ cẩm nang cầm tay (Phần 3/4 lộ trình OS): làm chủ Critical Section, Race Condition vs Data Race, Mutex vs Spinlock vs Semaphore, Condition Variable, Atomic/CAS, 4 điều kiện Coffman, Lock Ordering, Livelock và Starvation. Gồm 3 bài học có ẩn dụ đời thường, 15 thẻ thuật ngữ kèm bẫy nhầm lẫn, 4 bảng so sánh và 18 câu hỏi active-recall.",
+  "category": "backend",
+  "difficulty": "medium",
+  "language": "vi",
+  "published": true,
+  "tags": [
+    "concurrency",
+    "os",
+    "mutex",
+    "semaphore",
+    "deadlock",
+    "systems",
+    "handbook"
+  ],
+  "logo": "/logos/code.svg",
+  "lessons": [
+    {
+      "id": "l-race-condition-atomic",
+      "topic": "race-condition-atomic",
+      "title": "Bài 1: Race Condition, Critical Section & Phép toán Atomic (CAS)",
+      "summary": "Khi nhiều thread cùng chia sẻ bộ nhớ (Heap/global), một dòng code tưởng như nguyên vẹn như `counter++` thực chất bị CPU tách thành 3 bước: Load (đọc từ RAM/cache vào thanh ghi) → Add (cộng 1) → Store (ghi lại). Đoạn code truy cập tài nguyên chung đó gọi là `Critical Section` (vùng găng). Nếu 2 thread chen nhau vào Critical Section mà không được bảo vệ, cả hai cùng đọc số cũ và ghi đè mất công của nhau — gọi là `Race Condition` (hoặc cụ thể hơn ở tầng bộ nhớ là `Data Race`). Ngoài khóa, CPU còn cung cấp lệnh nguyên tử (`Atomic`, nổi tiếng nhất là `CAS` — Compare-And-Swap): kiểm tra giá trị hiện tại có đúng số kỳ vọng không rồi mới đổi sang giá trị mới trong đúng 1 bước không thể bị xen ngang. Tuy nhiên, cũng đừng quên CPU và trình biên dịch có thể sắp xếp lại lệnh nếu thiếu rào chắn bộ nhớ (`Memory Barrier`).",
+      "analogy": "Hai phụ bếp cùng cập nhật tờ giấy ghi số đơn hàng đang là `5`. Cả hai nhìn vào đều thấy `5`, tự cộng 1 trong đầu rồi cùng viết đè số `6` lên giấy → bị mất 1 đơn! Đoạn đọc-cộng-ghi trên tờ giấy là `Critical Section`. `CAS` giống chốt máy bán nước: kiểm tra khe còn đúng trạng thái cũ thì mới thả lon mới xuống, khỏi phải khóa cửa cả quán.",
+      "code": "// counter++ (1 dòng C -> 3 lệnh máy!)\n// Ban đầu counter = 5\n// Thread A: READ(5) -> ADD(6)\n//                           Thread B: READ(5) -> ADD(6) -> WRITE(6)\n// Thread A:                                                WRITE(6)\n// Kết quả: 6 thay vì 7! (Mất 1 lần tăng -> Lost Update / Race Condition)\n\n// Sửa bằng Atomic (nhanh cho 1 biến đơn lẻ):\natomic_fetch_add(&counter, 1);\n// Hoặc CAS loop:\ndo { old = load(&x); } while (!cas(&x, old, old + 1));",
+      "terms": [
+        "Race Condition",
+        "Data Race",
+        "Critical Section",
+        "Atomic",
+        "CAS"
+      ]
+    },
+    {
+      "id": "l-mutex-semaphore-condvar",
+      "topic": "mutex-semaphore-condvar",
+      "title": "Bài 2: Mutex, Spinlock, Semaphore & Condition Variable",
+      "summary": "Khi cần bảo vệ nhiều bước liên tiếp trong `Critical Section`, ta dùng các công cụ đồng bộ của OS. `Mutex` (Mutual Exclusion — khóa loại trừ tương hỗ) chỉ cho đúng 1 thread cầm khóa tại một thời điểm và CÓ khái niệm chủ sở hữu: thread nào khóa thì chính thread đó phải mở. Khi chờ Mutex, thread thường đi ngủ (`Blocked`) để nhường CPU; ngược lại `Spinlock` cứ quay vòng kiểm tra liên tục (busy-wait) — chỉ lời khi vùng khóa cực ngắn (vài chục ns) và chắc chắn đang chạy đa Core. `Semaphore` là bộ đếm nguyên tử quản lý N suất truy cập cùng lúc (không nhất thiết cùng 1 thread vừa `wait` vừa `post`), rất hợp cho bài toán bãi đỗ xe hoặc giới hạn kết nối. Còn `Condition Variable` đi kèm Mutex giúp thread ngủ yên chờ 1 điều kiện đúng (ví dụ 'hàng đợi hết rỗng') thay vì quay vòng đốt 100% CPU.",
+      "analogy": "`Mutex` là chiếc chìa khóa duy nhất của phòng họp nhỏ: ai vào thì khóa, xong việc chính người đó mở cửa trả chìa. `Spinlock` giống đứng dập dòm ngay trước cửa đợi người kia bước ra (nhanh nếu chỉ 2 giây, mệt nếu 10 phút). `Semaphore` là 5 tấm thẻ vào bãi đỗ xe — ai ra cũng có thể trả thẻ cho người khác lấy. `Condition Variable` là cái chuông rung: chưa có món thì ngồi ghế ngủ, bếp xong mới bấm chuông gọi dậy.",
+      "code": "// Mẫu chuẩn dùng Mutex + Condition Variable (Producer/Consumer)\npthread_mutex_lock(&mtx);\nwhile (queue_is_empty(&q)) {       // LUÔN dùng while, không dùng if!\n  pthread_cond_wait(&not_empty, &mtx); // nhả mtx + ngủ nguyên tử\n}\nitem = pop(&q);\npthread_mutex_unlock(&mtx);\n\n// Vì sao phải dùng while? Chống 'spurious wakeup' (tự tỉnh nhầm)\n// và chống việc thread khác nhanh tay lấy mất item trước!",
+      "terms": [
+        "Mutex",
+        "Spinlock",
+        "Semaphore",
+        "Condition Variable",
+        "Spurious Wakeup"
+      ]
+    },
+    {
+      "id": "l-deadlock-livelock-starvation",
+      "topic": "deadlock-livelock-starvation",
+      "title": "Bài 3: Deadlock, Livelock, Starvation & Quy tắc phòng chống",
+      "summary": "`Deadlock` là tình trạng 2 hay nhiều thread khóa chết vĩnh viễn vì chờ tài nguyên của nhau thành vòng tròn. Một Deadlock CHỈ xảy ra khi hội đủ cả 4 `Coffman Conditions`: (1) Mutual Exclusion (không chia sẻ được), (2) Hold and Wait (đang giữ A mà đòi thêm B), (3) No Preemption (không cưỡng bức thu hồi khóa), và (4) Circular Wait (A chờ B, B chờ A). Chỉ cần phá vỡ ĐÚNG 1 trong 4 điều kiện là Deadlock không thể xảy ra! Cách rẻ và hiệu quả nhất thực tế là phá *Circular Wait* bằng `Lock Ordering` (mọi thread đều khóa theo cùng 1 thứ tự ID tăng dần), hoặc dùng `try_lock` kèm timeout/backoff. Hai họ hàng dễ nhầm khác: `Livelock` (thread vẫn chạy tốn CPU, cứ nhường nhau mãi nhưng không ai tiến triển) và `Starvation` (1 thread kém ưu tiên bị thread khác chen hàng mãi mãi).",
+      "analogy": "`Deadlock` là ngã tư kẹt xe vòng tròn 4 chiều: xe nào cũng giữ chỗ mình và chờ xe trước nhích. `Livelock` là 2 người lịch sự cùng bước sang trái rồi cùng bước sang phải mãi trên hành lang hẹp nên không ai đi qua được. `Starvation` là ông cụ xếp cuối hàng nhưng cứ người VIP mới tới lại được chen lên đầu nên chờ đến tối chưa tới lượt.",
+      "code": "// KINH ĐIỂN: AB-BA Deadlock\n// Thread 1: lock(A) -> chờ lock(B)\n// Thread 2: lock(B) -> chờ lock(A)  ==> TREO VĨNH VIỄN!\n\n// CÁCH SỬA #1 (Khuyên dùng nhất): Lock Ordering toàn cục\nvoid transfer(Account *from, Account *to, int amt) {\n  Account *first  = (from->id < to->id) ? from : to;\n  Account *second = (from->id < to->id) ? to   : from;\n  lock(&first->mtx);\n  lock(&second->mtx);\n  // ... thực hiện chuyển tiền ...\n  unlock(&second->mtx);\n  unlock(&first->mtx);\n}",
+      "terms": [
+        "Deadlock",
+        "Coffman Conditions",
+        "Lock Ordering",
+        "Livelock",
+        "Starvation"
+      ]
+    }
+  ],
+  "terms": [
+    {
+      "term": "Race Condition",
+      "definition": "Lỗi logic xảy ra khi tính đúng đắn của chương trình phụ thuộc vào thứ tự/thời điểm xen kẽ ngẫu nhiên giữa các luồng hoặc tiến trình.",
+      "analogy": "Hai người cùng đọc số 5 trên bảng rồi ghi đè số 6, làm mất mất 1 lần cộng.",
+      "confuseWith": "Hơi rộng hơn Data Race: bạn vẫn có thể dính Race Condition logic ngay cả khi từng dòng đều bọc khóa riêng (ví dụ check-then-act).",
+      "topic": "race-condition-atomic"
+    },
+    {
+      "term": "Data Race",
+      "definition": "Xảy ra khi từ 2 thread trở lên cùng truy cập 1 ô nhớ không đồng bộ, ít nhất 1 thao tác là GHI, dẫn tới hành vi không xác định (UB trong C/C++).",
+      "analogy": "Một người đang xé viết lại dòng số liệu đúng lúc người kia đang liếc đọc nửa chừng.",
+      "confuseWith": "Không phải lúc nào cũng là Race Condition mức nghiệp vụ, nhưng trong C/C++/Rust nó bị coi là lỗi nghiêm trọng.",
+      "topic": "race-condition-atomic"
+    },
+    {
+      "term": "Critical Section",
+      "definition": "Đoạn mã truy cập hoặc sửa đổi tài nguyên dùng chung (biến, queue, file) mà tại một thời điểm chỉ được phép giới hạn luồng đi vào an toàn.",
+      "analogy": "Căn phòng kho chật hẹp chỉ cho phép đúng 1 người cầm sổ bước vào sửa số liệu.",
+      "confuseWith": "Nên giữ Critical Section càng ngắn càng tốt — tuyệt đối tránh gọi I/O mạng chậm khi đang giữ khóa.",
+      "topic": "race-condition-atomic"
+    },
+    {
+      "term": "Atomic",
+      "definition": "Thao tác không thể bị chia nhỏ hoặc xen ngang bởi luồng/Core khác: người ngoài chỉ nhìn thấy trạng thái TRƯỚC hoặc SAU, không thấy trạng thái dở dang.",
+      "analogy": "Công tắc bật/tắt dứt khoát — không bao giờ bị kẹt lơ lửng ở giữa.",
+      "confuseWith": "Biến `volatile` trong C/C++ KHÔNG tự làm phép toán trở nên Atomic!",
+      "topic": "race-condition-atomic"
+    },
+    {
+      "term": "CAS",
+      "definition": "Compare-And-Swap: lệnh CPU kiểm tra `*addr == expected`, nếu đúng thì ghi `new_val` trong đúng 1 bước nguyên tử và trả về thành công hay không.",
+      "analogy": "Đổi hàng tại quầy: chỉ nhận lấy hộp mới nếu trên bàn vẫn đúng là hộp cũ mình vừa kiểm.",
+      "confuseWith": "Dễ gặp bài toán ABA nếu không kèm version/tag; không thay thế được Mutex cho bất biến nhiều biến.",
+      "example": "`atomic_compare_exchange_weak(&x, &expected, desired)`.",
+      "topic": "race-condition-atomic"
+    },
+    {
+      "term": "Mutex",
+      "definition": "Mutual Exclusion lock: khóa nhị phân bảo đảm chỉ 1 thread vào Critical Section; có khái niệm chủ sở hữu (thread khóa mới được mở khóa).",
+      "analogy": "Chiếc chìa khóa duy nhất của nhà vệ sinh: ai khóa vào trong thì ra ngoài chính người đó mở.",
+      "confuseWith": "Khác Semaphore nhị phân (Semaphore không ràng buộc chủ sở hữu nên thread khác vẫn `post` được).",
+      "topic": "mutex-semaphore-condvar"
+    },
+    {
+      "term": "Spinlock",
+      "definition": "Loại khóa khiến thread chờ quay vòng kiểm tra liên tục (busy-wait) thay vì đi ngủ (`Blocked`), tránh được chi phí Context Switch.",
+      "analogy": "Đứng dán mắt ngay khe cửa chờ người trong bước ra thay vì quay về ghế ngủ.",
+      "confuseWith": "Trên máy 1 Core hoặc khi giữ khóa lâu, Spinlock sẽ đốt 100% CPU vô ích và làm chậm hệ thống.",
+      "topic": "mutex-semaphore-condvar"
+    },
+    {
+      "term": "Semaphore",
+      "definition": "Công cụ đồng bộ dùng bộ đếm nguyên tử để cấp phép cho tối đa N luồng truy cập tài nguyên cùng lúc (`wait`/P giảm, `post`/V tăng).",
+      "analogy": "Tập 5 thẻ gửi xe: còn thẻ thì vào, hết thẻ thì xếp hàng chờ ai đi ra trả thẻ.",
+      "confuseWith": "Không gắn chủ sở hữu chặt như Mutex; thường dùng để giới hạn pool hoặc báo hiệu (signaling).",
+      "topic": "mutex-semaphore-condvar"
+    },
+    {
+      "term": "Condition Variable",
+      "definition": "Cơ chế cho phép thread nhả tạm Mutex và đi ngủ cho tới khi thread khác phát tín hiệu (`signal`/`broadcast`) báo điều kiện dữ liệu đã thay đổi.",
+      "analogy": "Thiết bị rung báo đồ uống: ngồi nghỉ yên tĩnh cho tới khi có người gọi dậy nhận hàng.",
+      "confuseWith": "LUÔN phải bọc lời gọi wait trong vòng lặp `while` kiểm tra điều kiện, không dùng `if`.",
+      "topic": "mutex-semaphore-condvar"
+    },
+    {
+      "term": "Spurious Wakeup",
+      "definition": "Hiện tượng thread đang ngủ ở Condition Variable tự động tỉnh dậy dù điều kiện chờ chưa hề đúng hoặc chưa ai gọi `signal`.",
+      "analogy": "Nghe nhầm tiếng chuông bàn bên cạnh nên đứng dậy, tới quầy mới biết chưa phải món mình.",
+      "confuseWith": "Không phải bug của bạn — chuẩn POSIX cho phép xảy ra, vì thế bắt buộc phải dùng `while` để kiểm tra lại!",
+      "topic": "mutex-semaphore-condvar"
+    },
+    {
+      "term": "Deadlock",
+      "definition": "Tình trạng 2 hoặc nhiều luồng dừng vĩnh viễn vì mỗi luồng đang giữ 1 tài nguyên và chờ tài nguyên luồng kia giữ theo vòng tròn.",
+      "analogy": "Bốn xe đứng kín ngã tư không ai nhường, còi kêu inh ỏi nhưng không xe nào nhúc nhích.",
+      "confuseWith": "Khác Livelock (vẫn chạy ngốn CPU liên tục nhưng vẫn không hoàn thành việc).",
+      "topic": "deadlock-livelock-starvation"
+    },
+    {
+      "term": "Coffman Conditions",
+      "definition": "4 điều kiện đồng thời BẮT BUỘC để Deadlock xảy ra: Mutual Exclusion, Hold and Wait, No Preemption, và Circular Wait.",
+      "analogy": "Bốn chân của cái ghế Deadlock — chỉ cần cưa gãy đúng 1 chân là ghế sụp.",
+      "confuseWith": "Thiếu 1 trong 4 điều kiện thì hệ thống không thể Deadlock kiểu vòng khóa đó.",
+      "topic": "deadlock-livelock-starvation"
+    },
+    {
+      "term": "Lock Ordering",
+      "definition": "Quy ước bắt buộc mọi luồng lấy nhiều khóa theo cùng 1 thứ tự nhất quán toàn cục (ví dụ theo ID tăng dần) nhằm triệt tiêu Circular Wait.",
+      "analogy": "Ai cũng quy định cầm đũa trái trước rồi mới cầm đũa phải thì không bao giờ bị chờ vòng tròn.",
+      "confuseWith": "Dễ áp dụng và overhead thấp hơn nhiều so với cơ chế phát hiện deadlock phức tạp.",
+      "topic": "deadlock-livelock-starvation"
+    },
+    {
+      "term": "Livelock",
+      "definition": "Trạng thái các luồng liên tục đổi trạng thái và phản ứng lẫn nhau nhưng không hề tiến thêm bước nào về đích.",
+      "analogy": "Hai người lịch sự né nhau qua trái rồi cùng né qua phải mãi ở giữa lối đi.",
+      "confuseWith": "Dễ phân biệt với Deadlock khi nhìn CPU: Livelock thường vẫn đốt CPU, còn Deadlock thì CPU đứng gần 0%.",
+      "example": "Khắc phục bằng retry có `random backoff` (thời gian chờ ngẫu nhiên).",
+      "topic": "deadlock-livelock-starvation"
+    },
+    {
+      "term": "Starvation",
+      "definition": "Tình trạng 1 luồng hợp lệ bị bỏ đói tài nguyên (CPU hoặc khóa) kéo dài vô hạn vì các luồng ưu tiên cao hơn hoặc may mắn hơn liên tục chen trước.",
+      "analogy": "Xếp hàng đúng chỗ nhưng cứ người mới đi cửa VIP liên tục làm mình đứng đợi mãi.",
+      "confuseWith": "Khác Deadlock: trong Starvation vẫn có các luồng KHÁC chạy xong bình thường, chỉ nạn nhân bị kẹt.",
+      "example": "Khắc phục bằng Fair Lock (hàng đợi FIFO) hoặc cơ chế aging (tăng dần ưu tiên cho người chờ lâu).",
+      "topic": "deadlock-livelock-starvation"
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "mutex-vs-semaphore",
+      "title": "`Mutex` vs `Semaphore`",
+      "analogy": "Chìa khóa 1 phòng riêng (chính chủ mở) khác tập thẻ bãi đỗ N chỗ (ai ra cũng trả thẻ được).",
+      "columns": ["`Mutex`", "`Semaphore`"],
+      "rows": [
+        {
+          "aspect": "Số luồng vào cùng lúc",
+          "a": "Đúng 1 luồng duy nhất",
+          "b": "Tối đa `N` luồng (counting semaphore)"
+        },
+        {
+          "aspect": "Khái niệm chủ sở hữu",
+          "a": "Có — luồng nào `lock()` thì luồng đó phải `unlock()`",
+          "b": "Không — luồng A `wait()`, luồng B vẫn `post()` được"
+        },
+        {
+          "aspect": "Mục đích điển hình",
+          "a": "Bảo vệ vùng dữ liệu găng (Critical Section)",
+          "b": "Giới hạn số slot đồng thời hoặc phát tín hiệu giữa 2 luồng"
+        }
+      ]
+    },
+    {
+      "id": "mutex-vs-spinlock",
+      "title": "`Blocking Mutex` vs `Spinlock`",
+      "analogy": "Về ghế ngồi ngủ chờ gọi tên khác đứng trực ngay cửa chờ 1 giây.",
+      "columns": ["`Blocking Mutex`", "`Spinlock`"],
+      "rows": [
+        {
+          "aspect": "Hành vi khi khóa đang bận",
+          "a": "Chuyển sang `Blocked` (ngủ), nhường Core cho thread khác",
+          "b": "Quay vòng kiểm tra liên tục (busy-wait), giữ chặt Core"
+        },
+        {
+          "aspect": "Chi phí khi chờ ngắn vs dài",
+          "a": "Tốn Context Switch nhưng tiết kiệm CPU nếu chờ lâu",
+          "b": "Không tốn Context Switch nhưng đốt 100% CPU nếu chờ lâu"
+        },
+        {
+          "aspect": "Khi nào nên dùng",
+          "a": "Mặc định trong phần lớn code ứng dụng User Space",
+          "b": "Trong kernel / vùng khóa cực ngắn trên máy đa Core"
+        }
+      ]
+    },
+    {
+      "id": "atomic-vs-mutex",
+      "title": "`Atomic / CAS` vs `Mutex`",
+      "analogy": "Nút bấm chốt nhanh 1 lần khác việc khóa cửa cả căn phòng để làm nhiều bước.",
+      "columns": ["`Atomic / CAS`", "`Mutex`"],
+      "rows": [
+        {
+          "aspect": "Cơ chế thực hiện",
+          "a": "Lệnh phần cứng CPU không khóa (lock-free)",
+          "b": "Khóa phần mềm + hỗ trợ hàng đợi OS khi tranh chấp"
+        },
+        {
+          "aspect": "Phạm vi bảo vệ phù hợp",
+          "a": "1 biến đơn lẻ (bộ đếm, cờ trạng thái, con trỏ đơn)",
+          "b": "Nhiều biến / bất biến phức tạp cần cập nhật đồng bộ"
+        },
+        {
+          "aspect": "Rủi ro hiệu năng",
+          "a": "Rất nhanh khi ít tranh chấp; dễ retry liên tục khi quá nóng",
+          "b": "Chậm hơn ở trường hợp nhẹ, ổn định hơn khi tranh chấp cao"
+        }
+      ]
+    },
+    {
+      "id": "deadlock-vs-livelock-starvation",
+      "title": "`Deadlock` vs `Livelock`",
+      "analogy": "Kẹt xe đứng im hoàn toàn khác 2 người cứ nhường nhau qua lại mãi giữa hành lang.",
+      "columns": ["`Deadlock`", "`Livelock`"],
+      "rows": [
+        {
+          "aspect": "Trạng thái luồng",
+          "a": "Bị `Blocked` hoàn toàn, đứng chờ vô thời hạn",
+          "b": "Vẫn liên tục chạy và đổi trạng thái nhưng không tiến tới đích"
+        },
+        {
+          "aspect": "Mức tiêu thụ CPU",
+          "a": "Thường gần 0% (không ai làm gì cả)",
+          "b": "Thường tăng cao liên tục (quay vòng xử lý/retry)"
+        },
+        {
+          "aspect": "Cách phá vỡ phổ biến",
+          "a": "Lock Ordering toàn cục hoặc `try_lock` + timeout",
+          "b": "Thêm `random backoff` trước khi thử lại"
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "question": "Hai thread cùng chạy đoạn code `counter++` 1.000.000 lần mỗi thread mà không khóa (`counter` khởi tạo = 0). Giá trị cuối cùng thường là gì?",
+      "questionType": "single",
+      "options": [
+        "Thường nhỏ hơn 2.000.000 và thay đổi ngẫu nhiên mỗi lần chạy",
+        "Luôn bằng đúng 2.000.000 vì dấu `++` chỉ chiếm đúng 1 dòng mã nguồn",
+        "Luôn bằng đúng 1.000.000 vì OS tự động hủy bỏ luồng thứ hai",
+        "Luôn lớn hơn 2.000.000 vì CPU cộng dư thêm mỗi khi Context Switch"
+      ],
+      "correctIndices": [0],
+      "explanation": "`counter++` bị tách thành 3 lệnh máy (`LOAD` → `ADD` → `STORE`). Hai thread có thể cùng đọc giá trị cũ rồi ghi đè lên nhau, gây *lost update*. Chốt ngắn: \"1 dòng code ≠ 1 lệnh nguyên tử.\"",
+      "points": 2,
+      "durationSeconds": 60,
+      "mediaType": "code",
+      "mediaContent": "int counter = 0; // dùng chung trên Data/Heap\nvoid *worker(void *arg) {\n  for (int i = 0; i < 1000000; i++)\n    counter++; // READ -> ADD -> WRITE (không nguyên tử!)\n  return NULL;\n}",
+      "topic": "race-condition-atomic",
+      "level": "apply",
+      "hint": "Tưởng tượng 2 người cùng đọc số 50, cùng cộng 1 rồi cùng viết lại số 51.",
+      "analogy": "Hai phụ bếp ghi đè lên cùng 1 tờ giấy đếm đơn khiến số đơn thật bị hụt.",
+      "optionExplanations": {
+        "1": "Đếm dòng code không phản ánh số lệnh máy CPU thực thi.",
+        "2": "OS không hủy luồng nào cả; cả hai đều chạy hết vòng lặp.",
+        "3": "Mất cập nhật chỉ làm tổng giảm đi chứ không tăng vượt 2.000.000."
+      },
+      "trace": [
+        {
+          "line": 1,
+          "note": "Biến toàn cục dùng chung giữa mọi thread trong cùng Process."
+        },
+        {
+          "line": 4,
+          "note": "Hai thread có thể cùng LOAD số cũ, ADD, rồi STORE đè lên nhau."
+        }
+      ]
+    },
+    {
+      "question": "Khái niệm `Critical Section` (vùng găng) dùng để chỉ điều gì?",
+      "questionType": "single",
+      "options": [
+        "Vùng ổ cứng dùng để sao lưu hệ điều hành khi máy bị lỗi nguồn",
+        "Đoạn mã truy cập tài nguyên chung cần bảo vệ khỏi xen ngang",
+        "Tệp cấu hình mạng quan trọng nhất nằm bên trong thư mục `/etc`",
+        "Một thuật toán sắp xếp mảng chạy nhanh nhất trên CPU 1 Core"
+      ],
+      "correctIndices": [1],
+      "explanation": "Bất cứ đoạn code nào đọc/ghi dữ liệu dùng chung (như `counter`, queue, account balance) mà xen kẽ sẽ gây sai lệch đều là `Critical Section`. Chốt ngắn: \"Chạm tài nguyên chung = Critical Section, phải bảo vệ.\"",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "race-condition-atomic",
+      "level": "recognize",
+      "hint": "Nó nằm ở vùng mã cần khóa `lock` trước khi vào và `unlock` sau khi ra.",
+      "analogy": "Căn phòng nhỏ chỉ cho 1 người bước vào sửa sổ tổng kết mỗi lượt.",
+      "optionExplanations": {
+        "0": "Không phải vùng sao lưu ổ cứng.",
+        "2": "Không liên quan tệp `/etc`.",
+        "3": "Không phải tên thuật toán sắp xếp."
+      }
+    },
+    {
+      "question": "Khác biệt tinh tế giữa `Race Condition` và `Data Race` là gì?",
+      "questionType": "single",
+      "options": [
+        "Hai khái niệm chỉ khác nhau khi chạy trên Windows so với Linux",
+        "Data Race chỉ xảy ra với ổ đĩa cứng; Race Condition chỉ xảy ra với RAM",
+        "Data Race: đụng ô nhớ không đồng bộ; Race Condition: sai thứ tự thời điểm",
+        "Nếu không có Data Race thì chắc chắn 100% không bao giờ có lỗi Race Condition"
+      ],
+      "correctIndices": [2],
+      "explanation": "Bạn vẫn dính `Race Condition` dù mỗi biến đều bọc Mutex cẩn thận! Ví dụ: `if (balance >= 100) { withdraw(100); }` — giữa lúc check và lúc trừ (dù hàm riêng có khóa), thread khác vẫn chen vào được. Chốt ngắn: \"Hết Data Race chưa chắc hết Race Condition!\"",
+      "points": 2,
+      "durationSeconds": 60,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "race-condition-atomic",
+      "level": "understand",
+      "hint": "Nghĩ tới tình huống check số dư rồi mới trừ tiền ở 2 lần khóa tách rời nhau.",
+      "analogy": "Từng chữ viết đẹp rõ (không Data Race), nhưng cả câu vẫn sai thứ tự trước sau (Race Condition).",
+      "optionExplanations": {
+        "0": "Áp dụng cho mọi hệ điều hành đa luồng.",
+        "1": "Cả hai đều thường liên quan bộ nhớ/trạng thái chia sẻ.",
+        "3": "Lỗi check-then-act vẫn tạo Race Condition dù không hề có Data Race."
+      }
+    },
+    {
+      "question": "Lệnh phần cứng `CAS` (Compare-And-Swap) hoạt động theo nguyên tắc nào?",
+      "questionType": "single",
+      "options": [
+        "So sánh 2 mảng lớn trên ổ cứng rồi tự động hoán đổi tên tệp",
+        "Tạm tắt toàn bộ hệ điều hành trong 1 giây để thực hiện phép cộng",
+        "Chỉ cho phép 1 thread duy nhất chạy trong suốt vòng đời chương trình",
+        "Khớp giá trị cũ mới ghi giá trị mới trong 1 bước nguyên tử"
+      ],
+      "correctIndices": [3],
+      "explanation": "`CAS(addr, expected, new_val)` là nền tảng của lập trình *lock-free* và các biến `Atomic`. CPU đảm bảo nguyên tử bằng phần cứng nên không cần gọi vào kernel để ngủ chờ khóa. Chốt ngắn: \"Đúng số cũ mới đổi — gọn trong 1 nhịp CPU.\"",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "race-condition-atomic",
+      "level": "recognize",
+      "hint": "Giải nghĩa trực tiếp 3 từ Compare (so sánh) — And — Swap (tráo đổi).",
+      "analogy": "Chỉ đặt chai mới vào khe nếu kiểm tra thấy khe vẫn đúng trạng thái vừa nhìn.",
+      "optionExplanations": {
+        "0": "CAS làm việc trên 1 word bộ nhớ/thanh ghi, không thao tác ổ cứng.",
+        "1": "Không hề tắt hệ điều hành.",
+        "2": "Các thread khác vẫn chạy song song bình thường."
+      }
+    },
+    {
+      "question": "Trong trường hợp nào dùng `Atomic` / `CAS` KHÔNG đủ an toàn mà cần dùng `Mutex`?",
+      "questionType": "single",
+      "options": [
+        "Cập nhật đồng bộ nhiều biến liên quan (trừ tiền A, cộng tiền B)",
+        "Khi chỉ tăng 1 bộ đếm thống kê `requests_total` đơn lẻ toàn cục",
+        "Khi chỉ bật hoặc tắt đúng 1 cờ dừng `bool stop_flag` duy nhất",
+        "Khi chỉ đếm tổng số lần gặp lỗi kết nối mạng HTTP trên server"
+      ],
+      "correctIndices": [0],
+      "explanation": "Hai lệnh Atomic riêng lẻ ghép cạnh nhau KHÔNG tự tạo thành 1 thao tác nguyên tử chung. Giữa lúc trừ A và cộng B, thread khác vẫn nhìn thấy tiền tạm biến mất! Chốt ngắn: \"1 biến đơn -> Atomic; nhiều biến ràng buộc -> Mutex.\"",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "race-condition-atomic",
+      "level": "apply",
+      "hint": "Chuyển tiền cần sửa cả 2 tài khoản cùng nhau như 1 khối không thể tách rời.",
+      "analogy": "Đổi 1 con số lẻ thì dùng chốt nhanh; sửa 2 trang sổ kế toán ăn khớp thì phải khóa phòng làm xong cả 2.",
+      "optionExplanations": {
+        "1": "Bộ đếm 1 biến là trường hợp vàng cho `atomic_fetch_add`.",
+        "2": "Cờ dừng 1 biến rất hợp với biến atomic boolean.",
+        "3": "Bộ đếm lỗi 1 biến không cần chi phí của Mutex."
+      }
+    },
+    {
+      "question": "Vì sao từ khóa `volatile` trong C/C++ KHÔNG giải quyết được Race Condition của `counter++`?",
+      "questionType": "multi",
+      "options": [
+        "Nó chỉ bảo trình biên dịch đừng tối ưu hóa lược bỏ lần đọc/ghi, không sinh lệnh khóa/atomic",
+        "Phép `counter++` vẫn bị tách thành 3 bước đọc – sửa – ghi có thể bị chen ngang",
+        "Nó được thiết kế chủ yếu cho thanh ghi thiết bị phần cứng (MMIO), không phải đồng bộ đa luồng",
+        "Nó tự động khóa cả vùng Heap của toàn bộ Process"
+      ],
+      "correctIndices": [0, 1, 2],
+      "explanation": "Nhiều lập trình viên nhầm `volatile` trong C/C++ có thể chống đa luồng. Thực tế nó không đảm bảo tính nguyên tử lẫn memory ordering giữa các Core CPU — phải dùng `stdatomic` (`C11`) / `std::atomic` (`C++11`) hoặc `Mutex`. Chốt ngắn: \"C/C++ `volatile` ≠ Thread-safe.\"",
+      "points": 2,
+      "durationSeconds": 60,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "race-condition-atomic",
+      "level": "understand",
+      "hint": "Phân biệt tối ưu hóa của trình biên dịch với cơ chế đồng bộ giữa các Core CPU.",
+      "analogy": "Dặn thư ký đừng bỏ qua tờ giấy nhớ không ngăn được 2 người khác nhau viết đè lên cùng dòng.",
+      "optionExplanations": {
+        "3": "`volatile` hoàn toàn không khóa bất kỳ vùng nhớ nào."
+      }
+    },
+    {
+      "question": "Khác biệt cốt lõi về 'quyền sở hữu' giữa `Mutex` và `Semaphore` là gì?",
+      "questionType": "single",
+      "options": [
+        "Semaphore chỉ cho phép 1 thread truy cập, còn Mutex cho phép N thread",
+        "Mutex có chủ sở hữu; Semaphore chỉ đếm suất (thread khác `post()` được)",
+        "Mutex chỉ dùng giữa 2 Process khác nhau; Semaphore chỉ dùng trong 1 hàm",
+        "Cả hai giống hệt nhau hoàn toàn về ngữ nghĩa ở mọi thao tác khóa"
+      ],
+      "correctIndices": [1],
+      "explanation": "`Mutex` sinh ra để *bảo vệ quyền truy cập độc quyền* (chủ khóa mới được trả khóa). `Semaphore` sinh ra để *đếm tài nguyên hoặc gửi tín hiệu* (ví dụ thread sản xuất gọi `post()` đánh thức thread tiêu thụ đang `wait()`). Chốt ngắn: \"Mutex có chủ; Semaphore chỉ đếm.\"",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "mutex-semaphore-condvar",
+      "level": "recognize",
+      "hint": "Trong bài toán Producer-Consumer, ai là người gọi `post()` báo có hàng mới?",
+      "analogy": "Chìa khóa phòng họp chính chủ trả (Mutex) khác thẻ gửi xe ai ra cũng trả hộ được (Semaphore).",
+      "optionExplanations": {
+        "0": "Bạn đang đảo ngược số lượng cho phép giữa Mutex và Counting Semaphore.",
+        "2": "Mutex chủ yếu dùng trong cùng Process (dù có thể shared); Semaphore dùng cả signaling lẫn giới hạn N slot.",
+        "3": "Hai công cụ khác nhau về ngữ nghĩa và số luồng."
+      }
+    },
+    {
+      "question": "Trong đoạn code chờ `Condition Variable` dưới đây, vì sao BẮT BUỘC phải viết `while (queue_is_empty)` thay vì `if (queue_is_empty)`?",
+      "questionType": "multi",
+      "options": [
+        "Để chống `Spurious Wakeup` (thread tự tỉnh dù chưa ai phát tín hiệu)",
+        "Vì giữa lúc tỉnh dậy và lấy lại được Mutex, thread tiêu thụ khác có thể đã lấy mất phần tử duy nhất",
+        "Vì cú pháp ngôn ngữ C cấm gọi `pthread_cond_wait` bên trong khối `if`",
+        "Để đảm bảo điều kiện `queue_is_empty == false` chắc chắn đúng trước khi gọi `pop()`"
+      ],
+      "correctIndices": [0, 1, 3],
+      "explanation": "Đây là quy tắc vàng số 1 khi lập trình OS với `Condition Variable`: luôn kiểm tra lại điều kiện sau khi tỉnh dậy bằng `while`! Chốt ngắn: \"Chờ condvar = LUÔN dùng `while`.\"",
+      "points": 2,
+      "durationSeconds": 60,
+      "mediaType": "code",
+      "mediaContent": "pthread_mutex_lock(&mtx);\nwhile (queue_is_empty(&q)) {\n  pthread_cond_wait(&not_empty, &mtx);\n}\nitem = pop(&q);\npthread_mutex_unlock(&mtx);",
+      "topic": "mutex-semaphore-condvar",
+      "level": "apply",
+      "hint": "Nghĩ xem khi `pthread_cond_wait` trả về, đã chắc chắn 100% hàng đợi còn hàng không?",
+      "analogy": "Nghe chuông rung thì mở mắt nhìn lại bảng xem đúng còn tô phở của mình không rồi mới bê.",
+      "optionExplanations": {
+        "2": "C biên dịch bình thường với `if` — chính vì thế bug này rất hay âm thầm lọt ra production."
+      },
+      "trace": [
+        {
+          "line": 2,
+          "note": "Vòng `while` kiểm tra lại điều kiện mỗi lần tỉnh dậy."
+        },
+        {
+          "line": 3,
+          "note": "Nhả `mtx` và ngủ nguyên tử; khi tỉnh sẽ tự khóa lại `mtx` trước khi return."
+        },
+        {
+          "line": 5,
+          "note": "Chỉ vào `pop()` khi chắc chắn đang giữ `mtx` VÀ hàng đợi không rỗng."
+        }
+      ]
+    },
+    {
+      "question": "Vì sao không nên dùng `Spinlock` trên máy chỉ có 1 Core duy nhất?",
+      "questionType": "single",
+      "options": [
+        "Vì Spinlock sẽ tự động chuyển thành lỗi tràn bộ nhớ ngăn xếp Stack",
+        "Vì CPU 1 Core không có tập lệnh phần cứng để đọc biến boolean",
+        "Vì thread chờ đốt trọn `time-slice`, cản chính thread giữ khóa chạy",
+        "Vì Spinlock bắt buộc phải kết nối với ổ cứng SSD thứ hai mới chạy"
+      ],
+      "correctIndices": [2],
+      "explanation": "Trên 1 Core, nếu thread A đang giữ khóa và hết lượt, thread B quay vòng spin sẽ vô ích ngốn hết lát thời gian CPU đến khi scheduler lại đổi về A. Blocking Mutex nhường CPU ngay nên hợp lý hơn hẳn. Chốt ngắn: \"Spinlock vô nghĩa trên 1 Core.\"",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "mutex-semaphore-condvar",
+      "level": "understand",
+      "hint": "Nếu chỉ có đúng 1 đầu bếp, đứng chờ quay vòng có giúp người kia nấu xong nhanh hơn không?",
+      "analogy": "Có 1 cái ghế duy nhất mà bạn ngồi lì đợi người khác xong việc thì người đó lấy chỗ đâu mà làm.",
+      "optionExplanations": {
+        "0": "Spinlock không gọi đệ quy nên không gây Stack Overflow.",
+        "1": "CPU 1 Core vẫn đọc biến boolean bình thường.",
+        "3": "Spinlock hoàn toàn không chạm SSD."
+      }
+    },
+    {
+      "question": "Khi nào là tình huống phù hợp nhất để dùng một `Counting Semaphore` khởi tạo giá trị = 10?",
+      "questionType": "single",
+      "options": [
+        "Tính tổng của 10 số nguyên nằm liên tiếp trong mảng cục bộ trên Stack",
+        "Giới hạn tối đa 10 kết nối đồng thời vào connection pool",
+        "Ngăn chặn tuyệt đối mọi lỗi cú pháp khi biên dịch chương trình ngôn ngữ C",
+        "Mã hóa dữ liệu bảo mật khi truyền qua mạng Wi-Fi công cộng ngoài đường"
+      ],
+      "correctIndices": [1],
+      "explanation": "`Counting Semaphore(10)` cấp tối đa 10 vé; luồng thứ 11 sẽ phải chờ cho tới khi 1 luồng trước xong và `post()` trả vé. Rất sạch và tự nhiên cho rate-limiting/resource pool! Chốt ngắn: \"Giới hạn N suất cùng lúc -> Counting Semaphore(N).\"",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "mutex-semaphore-condvar",
+      "level": "apply",
+      "hint": "Số 10 tương ứng với số 'thẻ bãi đỗ xe' được phát hành cùng lúc.",
+      "analogy": "Quán chỉ có 10 bàn: khách thứ 11 ngồi chờ khi có 1 bàn trống mới được mời vào.",
+      "optionExplanations": {
+        "0": "Biến cục bộ trên Stack không cần đồng bộ.",
+        "2": "Semaphore là cơ chế runtime, không bắt lỗi cú pháp.",
+        "3": "Semaphore không làm nhiệm vụ mã hóa."
+      }
+    },
+    {
+      "question": "Điều gì xảy ra nếu 1 thread giữ `Mutex` rồi gọi thẳng 1 thao tác I/O mạng chậm (mất 500 ms) ngay trong `Critical Section`?",
+      "questionType": "single",
+      "options": [
+        "Tốc độ mạng tự động tăng gấp đôi nhờ có lớp bảo vệ của khóa Mutex",
+        "Hệ điều hành tự động tách khóa Mutex đó thành nhiều khóa nhỏ hơn nữa",
+        "Các thread khác xếp hàng kẹt suốt 500 ms (lock convoy)",
+        "Không có tác động gì vì Mutex chỉ có hiệu lực trên các biến trong RAM"
+      ],
+      "correctIndices": [2],
+      "explanation": "Giữ khóa qua I/O chậm tạo thành *lock convoy* (cả đoàn nối đuôi chờ 1 xe đi chậm). Thực hành chuẩn: đọc/copy dữ liệu cần thiết vào biến cục bộ, nhả khóa trước, rồi mới gọi I/O mạng. Chốt ngắn: \"Đừng bao giờ ôm khóa đi chờ I/O.\"",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "mutex-semaphore-condvar",
+      "level": "apply",
+      "hint": "Tưởng tượng 1 người giữ chìa khóa cả kho rồi đứng chờ shipper giao hàng nửa tiếng.",
+      "analogy": "Khóa cửa quầy thu ngân để đi nghe điện thoại 10 phút khiến cả hàng khách tắc cứng.",
+      "optionExplanations": {
+        "0": "Mutex không làm tăng tốc độ mạng.",
+        "1": "OS không tự chia nhỏ khóa của ứng dụng.",
+        "3": "Mutex chặn mọi thread khác muốn vào cùng vùng khóa."
+      }
+    },
+    {
+      "question": "Hàm `pthread_cond_wait(&cond, &mtx)` thực hiện thao tác đặc biệt nào để tránh bị 'mất tín hiệu' (lost wakeup)?",
+      "questionType": "single",
+      "options": [
+        "Nhả `mtx` và ngủ nguyên tử, rồi tự khóa lại `mtx` khi tỉnh dậy",
+        "Giữ chặt khóa `mtx` trong suốt lúc ngủ để không ai dám sửa dữ liệu",
+        "Tạo hẳn 1 Process mới chỉ để đứng lắng nghe tín hiệu từ `cond`",
+        "Xóa toàn bộ phần tử đang nằm trong hàng đợi để khỏi cần chờ thêm"
+      ],
+      "correctIndices": [0],
+      "explanation": "Nếu tách rời `unlock()` và `sleep()`, luồng Producer có thể chen vào giữa bắn `signal()` trước khi Consumer kịp ngủ → mất tín hiệu vĩnh viễn! Kernel gộp cả 2 việc đó làm một bước nguyên tử. Chốt ngắn: \"cond_wait = nhả khóa + ngủ nguyên tử.\"",
+      "points": 2,
+      "durationSeconds": 60,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "mutex-semaphore-condvar",
+      "level": "understand",
+      "hint": "Nếu không nhả khóa thì Producer lấy đâu ra khóa để thêm hàng vào queue rồi đánh thức bạn?",
+      "analogy": "Đặt chìa khóa xuống bàn đúng ngay khoảnh khắc nhắm mắt ngủ để người kia vào bỏ hàng rồi rung chuông gọi.",
+      "optionExplanations": {
+        "1": "Giữ chặt khóa khi ngủ sẽ gây Deadlock ngay vì Producer không vào được.",
+        "2": "Không hề tạo Process mới.",
+        "3": "Hàm chờ không tự xóa dữ liệu trong queue."
+      }
+    },
+    {
+      "question": "Bốn điều kiện Coffman BẮT BUỘC phải cùng tồn tại để xảy ra `Deadlock` là gì?",
+      "questionType": "multi",
+      "options": [
+        "Mutual Exclusion (tài nguyên độc quyền, không dùng chung được)",
+        "Hold and Wait (đang giữ tài nguyên này lại chờ thêm tài nguyên khác)",
+        "No Preemption (không thể cưỡng bức lấy lại tài nguyên đang bị giữ)",
+        "Circular Wait (chờ nhau khép kín thành vòng tròn)"
+      ],
+      "correctIndices": [0, 1, 2, 3],
+      "explanation": "Cả 4 điều kiện Coffman đều đúng! Bất cứ khi nào bạn thiết kế hệ thống sao cho phá vỡ chắc chắn ÍT NHẤT 1 trong 4 điều kiện (hay gặp nhất là phá *Circular Wait*), Deadlock đó không thể xảy ra. Chốt ngắn: \"Phá 1 trong 4 chân Coffman = miễn nhiễm Deadlock.\"",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "deadlock-livelock-starvation",
+      "level": "recognize",
+      "hint": "Đây chính là 4 cái chân của chiếc ghế Deadlock kinh điển trong sách OS.",
+      "analogy": "Đủ 4 yếu tố: 1 làn hẹp (Mutual Exclusion), chiếm giữa đường chờ (Hold & Wait), không cẩu xe được (No Preemption), đứng thành vòng tròn (Circular Wait).",
+      "optionExplanations": {}
+    },
+    {
+      "question": "Quan sát 2 luồng chuyển tiền dưới đây: điều gì khiến chương trình có thể bị treo mãi mãi?",
+      "questionType": "single",
+      "options": [
+        "Biến `amt` bị tràn số nguyên khi chuyển trên 100 đồng giữa hai tài khoản",
+        "Trình biên dịch tự động tối ưu và xóa bỏ cả hai lời gọi `unlock()`",
+        "Hai luồng khóa ngược thứ tự (A→B vs B→A) gây Circular Wait",
+        "Hệ điều hành không cho phép 2 đối tượng tài khoản cùng tồn tại trên Heap"
+      ],
+      "correctIndices": [2],
+      "explanation": "Nếu Luồng 1 vừa khóa xong `A` và bị đổi lượt, Luồng 2 khóa xong `B` rồi chờ `A`; quay lại Luồng 1 chờ `B` → treo vĩnh viễn. Cách sửa chuẩn nhất: luôn khóa tài khoản có `id` nhỏ trước (`Lock Ordering`). Chốt ngắn: \"AB-BA = công thức tạo Deadlock nhanh nhất.\"",
+      "points": 2,
+      "durationSeconds": 60,
+      "mediaType": "code",
+      "mediaContent": "// Thread 1: transfer(A, B, 50)\nlock(&A->mtx);\nlock(&B->mtx);\n\n// Thread 2: transfer(B, A, 30)\nlock(&B->mtx);\nlock(&A->mtx);",
+      "topic": "deadlock-livelock-starvation",
+      "level": "apply",
+      "hint": "Hãy thử dừng Thread 1 ngay sau dòng 2 và chuyển CPU sang Thread 2.",
+      "analogy": "Người A cầm thìa đòi đũa; người B cầm đũa đòi thìa.",
+      "optionExplanations": {
+        "0": "Số 50 hay 30 không hề gây tràn số nguyên.",
+        "1": "Trình biên dịch không xóa bỏ các lời gọi đồng bộ.",
+        "3": "Heap chứa thoải mái hàng triệu đối tượng."
+      },
+      "trace": [
+        { "line": 2, "note": "Thread 1 chiếm giữ khóa A rồi bị preempt." },
+        { "line": 6, "note": "Thread 2 chiếm giữ khóa B." },
+        {
+          "line": 7,
+          "note": "Thread 2 đòi A (chờ T1), còn T1 dòng 3 đòi B (chờ T2) -> Deadlock!"
+        }
+      ]
+    },
+    {
+      "question": "Kỹ thuật `Lock Ordering` phòng chống Deadlock bằng cách phá vỡ trực tiếp điều kiện Coffman nào?",
+      "questionType": "single",
+      "options": [
+        "Mutual Exclusion",
+        "Hold and Wait",
+        "No Preemption",
+        "Circular Wait"
+      ],
+      "correctIndices": [3],
+      "explanation": "Nếu mọi thread đều bắt buộc lấy khóa theo thứ tự ID tăng dần (`1 → 2 → 3`), đồ thị chờ chỉ đi theo 1 chiều nên toán học đảm bảo KHÔNG thể tạo thành chu trình vòng tròn. Chốt ngắn: \"Luôn khóa theo thứ tự = cắt đứt Circular Wait.\"",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "deadlock-livelock-starvation",
+      "level": "understand",
+      "hint": "Mọi mũi tên chờ đều đi từ số nhỏ đến số lớn thì có quay vòng lại được không?",
+      "analogy": "Tất cả đều đi 1 chiều theo số phòng tăng dần thì không bao giờ đụng mặt thành vòng tròn.",
+      "optionExplanations": {
+        "0": "Mỗi khóa vẫn giữ tính độc quyền bình thường.",
+        "1": "Thread vẫn giữ khóa 1 trong lúc lấy khóa 2.",
+        "2": "Khóa vẫn không bị thu hồi cưỡng bức."
+      }
+    },
+    {
+      "question": "Khác biệt dễ nhìn thấy nhất khi theo dõi hệ thống giữa `Deadlock` và `Livelock` là gì?",
+      "questionType": "single",
+      "options": [
+        "Deadlock thường CPU thấp (ngủ chờ); Livelock vẫn ngốn CPU liên tục",
+        "Deadlock chỉ làm treo bàn phím; Livelock chỉ làm treo con trỏ chuột",
+        "Livelock tự tắt máy sau 10 giây; Deadlock tự giải quyết sau đúng 1 giây",
+        "Cả hai đều là trạng thái tối ưu giúp ứng dụng chạy nhanh hơn bình thường"
+      ],
+      "correctIndices": [0],
+      "explanation": "Trong `Livelock`, 2 thread có thể dùng `try_lock`, thấy bận thì nhả khóa của mình rồi lập tức thử lại cùng nhịp nên cứ đụng nhau mãi. Thêm `random backoff` (ngủ ngẫu nhiên vài ms) sẽ phá vỡ nhịp đồng bộ đó! Chốt ngắn: \"Deadlock = đứng im; Livelock = chạy tại chỗ.\"",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "deadlock-livelock-starvation",
+      "level": "understand",
+      "hint": "Quan sát biểu đồ CPU của thread khi bị kẹt đứng im so với khi cứ nhả khóa rồi retry ngay.",
+      "analogy": "Ngã tư kẹt im (Deadlock) khác hai người bước qua bước lại không ngừng ở cửa (Livelock).",
+      "optionExplanations": {
+        "1": "Không liên quan tới thiết bị chuột hay bàn phím.",
+        "2": "Deadlock không bao giờ tự hết nếu không có timeout hoặc can thiệp ngoài.",
+        "3": "Cả hai đều là lỗi làm tê liệt tiến triển của hệ thống."
+      }
+    },
+    {
+      "question": "Hiện tượng `Starvation` (bỏ đói tài nguyên) xảy ra khi nào và cách xử lý phổ biến là gì?",
+      "questionType": "single",
+      "options": [
+        "Xảy ra khi mọi thread đều dừng hẳn; cách xử lý là xóa bớt dữ liệu ổ cứng",
+        "Một luồng bị chen lượt mãi; xử lý bằng Fair Lock (FIFO) hoặc aging",
+        "Xảy ra khi máy thiếu RAM do không có page cache; cách xử lý là giảm Core",
+        "Xảy ra khi mã nguồn chương trình có chứa quá nhiều dòng ghi chú comment"
+      ],
+      "correctIndices": [1],
+      "explanation": "Với khóa không công bằng (non-fair lock), luồng vừa nhả khóa hoặc mới tới có thể giật lại ngay do cache nóng, bỏ rơi luồng ngủ lâu trong hàng đợi. `Fair Lock (FIFO)` hoặc `aging` đảm bảo mọi người đều tới lượt. Chốt ngắn: \"Bỏ đói lượt chạy -> xếp hàng công bằng (FIFO).\"",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "deadlock-livelock-starvation",
+      "level": "understand",
+      "hint": "Trong khi các luồng VIP vẫn xong việc đều đều, 1 luồng thường đứng ngoài đợi mãi.",
+      "analogy": "Quầy bán hàng không phát số thứ tự khiến ông cụ hiền lành bị người mới chen mãi.",
+      "optionExplanations": {
+        "0": "Tất cả cùng dừng là Deadlock, không phải Starvation.",
+        "2": "Thiếu RAM gây Thrashing/OOM, không phải Starvation.",
+        "3": "Comment bị trình biên dịch loại bỏ hoàn toàn."
+      }
+    },
+    {
+      "question": "Khi dùng `try_lock` kèm timeout và retry để tránh Deadlock, bạn nên bổ sung thêm chi tiết nào để không vô tình biến thành `Livelock`?",
+      "questionType": "single",
+      "options": [
+        "Tắt toàn bộ cơ chế kiểm tra giá trị lỗi trả về từ hàm `try_lock`",
+        "Bỏ luôn bước `unlock()` của khóa đầu tiên trước khi chờ lượt mới",
+        "Vòng lặp `while (!try_lock()) {}` dày đặc không có bất kỳ độ trễ nào",
+        "Thêm khoảng chờ ngẫu nhiên (`random backoff / jitter`) khi thử lại"
+      ],
+      "correctIndices": [3],
+      "explanation": "Nếu 2 thread cùng timeout sau đúng 50 ms và lập tức thử lại ở cùng tích tắc, chúng sẽ tiếp tục va chạm nhau lặp đi lặp lại. *Randomized exponential backoff* lệch pha hai thread để 1 bên lấy đủ khóa trước. Chốt ngắn: \"Timeout chống Deadlock; Jitter chống Livelock.\"",
+      "points": 2,
+      "durationSeconds": 60,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "deadlock-livelock-starvation",
+      "level": "apply",
+      "hint": "Làm sao để 2 người cứ nhường nhau cùng nhịp lệch nhịp ra và 1 người đi qua trước?",
+      "analogy": "Hai người cùng dừng lại: 1 người đếm 1 giây, người kia đếm 3 giây là qua được ngay.",
+      "optionExplanations": {
+        "0": "Bỏ qua lỗi trả về sẽ gây truy cập vùng nhớ không có khóa (Data Race).",
+        "1": "Giữ khóa đầu khi chờ sẽ quay lại nguy cơ Deadlock.",
+        "2": "Vòng lặp rỗng dày đặc gây đốt 100% CPU và vẫn dễ Livelock."
+      }
+    }
+  ]
+}

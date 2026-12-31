@@ -1,0 +1,744 @@
+{
+  "$schema": "./quiz-pack.schema.json",
+  "id": "computer-architecture-vi",
+  "slug": "computer-architecture-vi",
+  "title": "Kiến trúc máy tính: CPU, Core, SMT & Cache",
+  "description": "Sổ cẩm nang cầm tay (Phần 1/4 lộ trình OS): hiểu trực quan CPU, Core, thanh ghi, Hyper-Threading (SMT), phân cấp bộ nhớ L1/L2/L3 vs RAM/NVMe, Cache Line và False Sharing. Gồm 3 bài học có ẩn dụ đời thường, 15 thẻ thuật ngữ kèm bẫy nhầm lẫn, 4 bảng so sánh và 18 câu hỏi active-recall.",
+  "category": "backend",
+  "difficulty": "easy",
+  "language": "vi",
+  "published": true,
+  "tags": [
+    "computer-architecture",
+    "os",
+    "cpu",
+    "cache",
+    "handbook",
+    "nguoi-moi"
+  ],
+  "logo": "/logos/code.svg",
+  "lessons": [
+    {
+      "id": "l-cpu-core-register",
+      "topic": "cpu-core-register",
+      "title": "Bài 1: CPU, Core, Thanh ghi & Chu kỳ lệnh",
+      "summary": "CPU (bộ xử lý trung tâm) thực thi từng lệnh máy theo vòng lặp bất biến: Fetch (lấy lệnh từ bộ nhớ) → Decode (giải mã) → Execute (tính toán/ghi kết quả). Một CPU hiện đại chứa nhiều Core (nhân vật lý); mỗi Core là một đơn vị xử lý độc lập có ALU (tính toán số học/logic), CU (điều phối), bộ thanh ghi (Registers) cực nhanh và thanh ghi `Program Counter` (PC) đánh dấu địa chỉ lệnh kế tiếp cần chạy. Xung nhịp (Clock speed, đo bằng GHz) cho biết số chu kỳ điện tử mỗi giây, nhưng hiệu năng thực tế còn phụ thuộc số lệnh hoàn thành mỗi chu kỳ (IPC — Instructions Per Cycle), pipeline và tốc độ cấp dữ liệu từ cache/RAM.",
+      "analogy": "Hãy hình dung CPU là cả một nhà hàng, mỗi `Core` là 1 đầu bếp độc lập. `ALU` là đôi tay cắt nấu, `Register` là 2–3 nguyên liệu đang cầm trực tiếp trên tay, còn `Program Counter` là ngón tay chỉ đúng dòng hiện tại trong tờ công thức. Đầu bếp làm nhanh hay chậm không chỉ do tay vung nhanh (GHz), mà còn do có phải chạy đi lấy đồ mãi không (IPC và cache).",
+      "code": "Chu kỳ lệnh (Instruction Cycle) trong 1 Core:\n1. FETCH   : Đọc lệnh tại địa chỉ mà PC đang trỏ tới\n2. DECODE  : CU giải mã xem lệnh là ADD, LOAD, JMP...\n3. EXECUTE : ALU tính toán hoặc đọc/ghi bộ nhớ\n4. UPDATE  : Tăng PC sang lệnh tiếp theo (hoặc nhảy nếu branch)\n\nGhi nhớ nhanh:\n- 4 Core vật lý = tối đa 4 lệnh thật sự chạy cùng tích tắc\n- GHz cao KHÔNG tự động nhanh hơn nếu IPC thấp hoặc hay chờ RAM",
+      "terms": ["Core", "ALU", "Register", "Program Counter", "IPC"]
+    },
+    {
+      "id": "l-smt-hardware-thread",
+      "topic": "smt-hardware-thread",
+      "title": "Bài 2: Hardware Thread (SMT/Hyper-Threading) vs OS Thread",
+      "summary": "Khi thông số CPU ghi '8 Core / 16 Thread', chữ 'Thread' đó là Hardware Thread (hay luồng phần cứng, công nghệ SMT — Simultaneous Multithreading; Intel gọi là Hyper-Threading), không phải OS Thread do app tạo ra. Bên trong 1 Core hỗ trợ 2-way SMT, phần cứng nhân đôi bộ thanh ghi và `Program Counter` để giữ trạng thái của 2 luồng lệnh, nhưng vẫn dùng CHUNG bộ thực thi ALU/FPU và cache của Core đó. Nhờ vậy, khi luồng phần cứng thứ nhất tạm đứng chờ dữ liệu từ RAM (stall), Core lập tức tranh thủ chạy lệnh của luồng thứ hai — thường tăng thông lượng tổng thêm khoảng 15–30% (không phải 100%). Trong khi đó, OS Thread (Software Thread) là thực thể do hệ điều hành quản lý: một máy 8C/16T vẫn có thể chứa hàng nghìn OS Thread nhờ bộ lập lịch (scheduler) luân phiên chia thời gian.",
+      "analogy": "1 đầu bếp (`Core`) có 2 tấm thớt đặt song song (`2 Hardware Thread`). Trong lúc chờ nồi nước trên thớt A sôi, đầu bếp quay sang thái rau trên thớt B nên đỡ thời gian chết. Tuy vậy, vẫn chỉ có đúng 1 đầu bếp nên năng suất tăng khoảng 20–30%, không thể gấp đôi như thuê 2 đầu bếp thật. Còn `OS Thread` là cả tập phiếu gọi món mà quản lý bếp xếp lịch lần lượt cho các đầu bếp xử lý.",
+      "code": "Cấu trúc 1 Core bật SMT (2-way):\n+-----------------------------------------+\n| [PC + Registers A]   [PC + Registers B] |  <- nhân đôi\n|          \\                 /            |\n|     [ Shared ALU / FPU / Cache ]        |  <- dùng chung\n+-----------------------------------------+\n\nTóm tắt dễ nhớ:\n- OS nhìn thấy 8C/16T như 16 'logical CPU' để xếp lịch\n- Muốn sức tính toán tăng gần 2x -> cần thêm Core vật lý, không chỉ SMT",
+      "terms": [
+        "Hardware Thread (SMT)",
+        "Logical CPU",
+        "Pipeline Stall",
+        "OS Thread",
+        "Clock Speed"
+      ]
+    },
+    {
+      "id": "l-cache-hierarchy",
+      "topic": "cache-hierarchy",
+      "title": "Bài 3: Phân cấp bộ nhớ (Cache L1/L2/L3), Locality & False Sharing",
+      "summary": "Tốc độ CPU tăng nhanh hơn RAM rất nhiều, tạo ra 'bức tường bộ nhớ'. Để CPU không ngồi chơi chờ RAM, máy tính xếp bộ nhớ thành tháp phân cấp: Register (<1 ns) → L1 Cache (~1 ns, riêng từng Core) → L2 Cache (~4 ns, riêng từng Core) → L3 Cache (~10–20 ns, chung giữa các Core) → RAM (~60–100 ns) → NVMe SSD (~100.000 ns). CPU không bao giờ lấy lẻ 1 byte từ RAM; nó kéo cả một `Cache Line` (thường 64 byte) vì tin vào tính cục bộ dữ liệu (`Spatial Locality`: dữ liệu cạnh nhau hay được đọc tiếp; `Temporal Locality`: dữ liệu vừa dùng hay được dùng lại). Một cái bẫy kinh điển ở lập trình đa nhân là `False Sharing`: 2 Core sửa 2 biến độc lập nhưng nằm chung 1 Cache Line 64 byte, buộc phần cứng phải liên tục vô hiệu hóa cache của nhau (cache coherence traffic), khiến chạy đa luồng còn chậm hơn đơn luồng.",
+      "analogy": "`Register` là gia vị cầm trên tay, `L1/L2` là kệ gia vị ngay trước mặt từng đầu bếp, `L3` là tủ lạnh chung trong bếp, `RAM` là kho cuối ngõ, còn `SSD` là siêu thị cách nhà 5 km. Đi siêu thị mua 1 tép tỏi thì rất lỗ, nên mỗi lần đi bạn xách luôn cả túi (`Cache Line` 64 byte). `False Sharing` giống 2 đầu bếp cùng ghi 2 món khác nhau lên chung 1 mảnh giấy nhỏ: cứ hễ người này viết là người kia phải giật tờ giấy về chép lại.",
+      "code": "Thang độ trễ tương đối (dễ nhớ theo tỷ lệ đời thực):\n- Register / L1 : ~1 ns     (1 giây   - ngay trước mặt)\n- L2 Cache      : ~4 ns     (4 giây   - với tay lấy)\n- L3 Cache      : ~15 ns    (15 giây  - đi ra góc phòng)\n- RAM (DRAM)    : ~100 ns   (1.5 phút - đi bộ ra kho)\n- NVMe SSD      : ~100 us   (1 ngày   - lái xe đi tỉnh)\n\nDuyệt mảng 2D theo hàng (row-major) tận dụng Cache Line -> nhanh hơn nhiều so với theo cột!",
+      "terms": [
+        "CPU Cache (L1/L2/L3)",
+        "Cache Line",
+        "Spatial Locality",
+        "Cache Miss",
+        "False Sharing"
+      ]
+    }
+  ],
+  "terms": [
+    {
+      "term": "Core",
+      "definition": "Nhân xử lý vật lý bên trong CPU, có ALU, CU, thanh ghi và thường có L1/L2 cache riêng để tự thực thi luồng lệnh độc lập.",
+      "analogy": "Một đầu bếp độc lập trong nhà bếp.",
+      "confuseWith": "Đừng nhầm với cả con chip CPU (1 CPU chứa nhiều Core) hay Logical CPU (đếm cả SMT).",
+      "example": "CPU 8 core vật lý chạy song song thật sự tối đa 8 lệnh ở cùng một tích tắc.",
+      "topic": "cpu-core-register"
+    },
+    {
+      "term": "ALU",
+      "definition": "Arithmetic Logic Unit — khối mạch bên trong Core chuyên thực hiện phép toán số học (cộng, trừ, dịch bit) và logic (AND, OR, so sánh).",
+      "analogy": "Đôi tay trực tiếp cắt thái, cân đo nguyên liệu của đầu bếp.",
+      "confuseWith": "CU (Control Unit) chỉ điều phối và giải mã lệnh, không tự cộng trừ dữ liệu.",
+      "topic": "cpu-core-register"
+    },
+    {
+      "term": "Register",
+      "definition": "Ô nhớ siêu nhỏ và nhanh nhất nằm ngay trong lõi Core (thường 32–64 bit mỗi thanh ghi), giữ toán hạng và kết quả tức thời.",
+      "analogy": "Nguyên liệu đang cầm trực tiếp trên tay đầu bếp, lấy mất gần 0 thời gian.",
+      "confuseWith": "Nhanh hơn và nhỏ hơn L1 Cache rất nhiều; lập trình viên không cấp phát mảng lớn ở đây.",
+      "example": "RAX, RBX, RSP (stack pointer), RIP (instruction pointer) trên x86-64.",
+      "topic": "cpu-core-register"
+    },
+    {
+      "term": "Program Counter",
+      "definition": "Thanh ghi đặc biệt (còn gọi là Instruction Pointer — IP/RIP) lưu địa chỉ bộ nhớ của lệnh máy kế tiếp mà Core sẽ nạp và thực thi.",
+      "analogy": "Ngón tay chỉ đúng dòng đang đọc dở trong sách công thức.",
+      "confuseWith": "Không phải bộ đếm số vòng lặp hay số lượng chương trình đang chạy.",
+      "topic": "cpu-core-register"
+    },
+    {
+      "term": "IPC",
+      "definition": "Instructions Per Cycle — số lệnh máy trung bình một Core hoàn thành trong 1 chu kỳ xung nhịp; phản ánh hiệu quả kiến trúc CPU.",
+      "analogy": "Số động tác hữu ích đầu bếp hoàn tất trong mỗi nhịp đồng hồ.",
+      "confuseWith": "Khác hoàn toàn với IPC (Inter-Process Communication) ở môn Hệ điều hành — trùng viết tắt nhưng khác nghĩa!",
+      "topic": "cpu-core-register"
+    },
+    {
+      "term": "Hardware Thread (SMT)",
+      "definition": "Luồng phần cứng trên 1 Core vật lý (Intel gọi là Hyper-Threading): nhân đôi bộ thanh ghi/PC nhưng dùng chung ALU và cache để lấp khoảng trống chờ lệnh.",
+      "analogy": "1 đầu bếp làm luân phiên trên 2 tấm thớt khi nồi bên kia đang chờ sôi.",
+      "confuseWith": "KHÔNG phải OS/Software Thread; SMT chỉ tăng hiệu năng khoảng 15–30%, không gấp đôi.",
+      "example": "CPU ghi '8 core / 16 thread' nghĩa là 8 core vật lý, mỗi core có 2 SMT thread.",
+      "topic": "smt-hardware-thread"
+    },
+    {
+      "term": "Logical CPU",
+      "definition": "Đơn vị xử lý mà hệ điều hành nhìn thấy và xếp lịch chạy thread; thường bằng (số Core vật lý) × (số SMT thread trên mỗi Core).",
+      "analogy": "Tổng số tấm thớt mà quản lý bếp thấy có thể giao phiếu món.",
+      "confuseWith": "Task Manager báo 16 CPU nhưng thực chất có thể chỉ có 8 Core vật lý.",
+      "example": "Trên Linux, lệnh `nproc` in ra số Logical CPU.",
+      "topic": "smt-hardware-thread"
+    },
+    {
+      "term": "Pipeline Stall",
+      "definition": "Tình trạng dây chuyền thực thi lệnh bên trong Core bị khựng lại vì thiếu dữ liệu (cache miss) hoặc đoán sai nhánh (branch misprediction).",
+      "analogy": "Đầu bếp đứng khựng lại giữa chừng vì chưa có muối hoặc làm nhầm món phải bỏ đi làm lại.",
+      "confuseWith": "Không phải máy bị treo hệ điều hành; chỉ là phí mất vài đến hàng trăm chu kỳ CPU.",
+      "topic": "smt-hardware-thread"
+    },
+    {
+      "term": "OS Thread",
+      "definition": "Luồng phần mềm do hệ điều hành tạo và lập lịch (software thread); một máy 4 core vẫn có thể tạo và luân phiên chạy hàng nghìn OS Thread.",
+      "analogy": "Phiếu phân công công việc do quản lý bếp viết ra và xoay vòng trên số đầu bếp hiện có.",
+      "confuseWith": "Khác với Hardware Thread (SMT) bị cố định bởi phần cứng chip CPU.",
+      "topic": "smt-hardware-thread"
+    },
+    {
+      "term": "Clock Speed",
+      "definition": "Tần số xung nhịp (Hz/GHz) điều phối tốc độ chuyển trạng thái của mạch CPU trong một giây.",
+      "analogy": "Nhịp trống thúc đầu bếp làm việc mỗi giây.",
+      "confuseWith": "CPU 4.5 GHz đời cũ vẫn có thể chậm hơn CPU 3.5 GHz đời mới nếu IPC thấp hơn và cache nhỏ hơn.",
+      "topic": "smt-hardware-thread"
+    },
+    {
+      "term": "CPU Cache (L1/L2/L3)",
+      "definition": "Bộ nhớ SRAM siêu nhanh nằm ngay trên chip CPU để giữ bản sao dữ liệu hay dùng, giúp tránh phải đọc RAM chậm gấp hàng chục lần.",
+      "analogy": "Kệ gia vị trước mặt (L1/L2) và tủ lạnh chung trong bếp (L3).",
+      "confuseWith": "L1/L2 thường riêng cho từng Core, còn L3 thường dùng chung giữa nhiều Core.",
+      "topic": "cache-hierarchy"
+    },
+    {
+      "term": "Cache Line",
+      "definition": "Đơn vị dữ liệu tối thiểu được truyền giữa RAM và CPU Cache, thường cố định 64 byte trên CPU x86-64/ARM hiện đại.",
+      "analogy": "Mỗi lần ra kho phải bê cả thùng 64 kg, không bao giờ chỉ nhặt đúng 1 viên kẹo.",
+      "confuseWith": "Khác với Page (thường 4 KB) dùng giữa SSD và RAM trong bộ nhớ ảo.",
+      "example": "Một Cache Line 64 byte chứa được 16 số `int` (4 byte) nằm liền kề nhau.",
+      "topic": "cache-hierarchy"
+    },
+    {
+      "term": "Spatial Locality",
+      "definition": "Tính cục bộ không gian: nếu chương trình vừa đọc địa chỉ `X`, nhiều khả năng sắp tới sẽ đọc `X+1`, `X+2` nằm sát cạnh trong bộ nhớ.",
+      "analogy": "Mở cuốn sách trang 10 thì khả năng cao lát nữa sẽ đọc tiếp trang 11.",
+      "confuseWith": "Khác Temporal Locality (đọc đi đọc lại cùng một địa chỉ `X`).",
+      "example": "Mảng liền kề (array) thân thiện với Spatial Locality hơn danh sách liên kết (linked list).",
+      "topic": "cache-hierarchy"
+    },
+    {
+      "term": "Cache Miss",
+      "definition": "Xảy ra khi dữ liệu CPU cần không có trong cache, buộc Core phải đọc từ tầng thấp hơn (L2 → L3 → RAM), gây tốn hàng chục đến hàng trăm chu kỳ chờ.",
+      "analogy": "Tìm tiêu trên kệ trước mặt không có, phải dừng nấu chạy xuống kho cuối ngõ lấy.",
+      "confuseWith": "Khác Page Fault (không có trong RAM, phải nạp từ ổ đĩa — chậm hơn gấp nghìn lần).",
+      "topic": "cache-hierarchy"
+    },
+    {
+      "term": "False Sharing",
+      "definition": "Hiện tượng hiệu năng đa luồng sụt giảm nặng vì 2 Core sửa 2 biến khác nhau nhưng lại vô tình nằm chung 1 Cache Line 64 byte.",
+      "analogy": "Hai người viết 2 việc riêng nhưng dùng chung 1 tờ giấy nhớ, cứ sửa là phải giật qua giật lại.",
+      "confuseWith": "Không gây sai kết quả logic như Race Condition — chỉ làm chương trình chậm bất thường.",
+      "example": "Khắc phục bằng cách chèn padding hoặc căn lề `alignas(64)` cho biến hay ghi.",
+      "topic": "cache-hierarchy"
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "core-vs-smt",
+      "title": "`Core vật lý` vs `Hardware Thread (SMT)`",
+      "analogy": "Thuê thêm 1 đầu bếp mới khác với đặt thêm 1 tấm thớt thứ hai cho cùng 1 đầu bếp.",
+      "columns": ["`Core vật lý`", "`Hardware Thread (SMT)`"],
+      "rows": [
+        {
+          "aspect": "Thành phần phần cứng",
+          "a": "Đầy đủ ALU, FPU, CU, thanh ghi, L1/L2 cache riêng",
+          "b": "Chỉ nhân đôi PC và bộ thanh ghi; dùng chung ALU/cache của Core"
+        },
+        {
+          "aspect": "Tăng hiệu năng khi thêm 2x",
+          "a": "Gần như tăng gấp đôi cho tác vụ CPU song song",
+          "b": "Thường chỉ tăng ~15–30% nhờ lấp khoảng chờ pipeline"
+        },
+        {
+          "aspect": "Rủi ro tranh chấp",
+          "a": "Chỉ chia sẻ L3 cache và băng thông RAM",
+          "b": "Tranh trực tiếp ALU, L1/L2 cache trong cùng 1 Core"
+        },
+        {
+          "aspect": "Cách nhận biết",
+          "a": "Thông số 'Cores' (ví dụ: 8 Cores)",
+          "b": "Phần chênh lên trong 'Threads' (ví dụ: 16 Threads = 8 × 2)"
+        }
+      ]
+    },
+    {
+      "id": "cache-vs-ram",
+      "title": "`CPU Cache (L1–L3)` vs `RAM`",
+      "analogy": "Kệ gia vị trong tầm với khác kho chứa đồ lớn ở cuối ngõ.",
+      "columns": ["`CPU Cache (SRAM)`", "`RAM (DRAM)`"],
+      "rows": [
+        {
+          "aspect": "Tốc độ truy cập",
+          "a": "~1 ns (L1) đến ~15 ns (L3)",
+          "b": "~60–100 ns (chậm hơn L1 gần 100 lần)"
+        },
+        {
+          "aspect": "Dung lượng điển hình",
+          "a": "KB (L1/L2) đến vài chục MB (L3)",
+          "b": "Hàng GB đến hàng trăm GB"
+        },
+        {
+          "aspect": "Vị trí vật lý",
+          "a": "Nằm tích hợp ngay trên đế chip CPU",
+          "b": "Gắn ngoài bo mạch chủ qua bus bộ nhớ"
+        },
+        {
+          "aspect": "Ai quản lý",
+          "a": "Phần cứng CPU tự động nạp/loại bỏ theo Cache Line (64 B)",
+          "b": "Hệ điều hành quản lý theo Page (thường 4 KB)"
+        }
+      ]
+    },
+    {
+      "id": "array-vs-linked-list",
+      "title": "`Array` vs `Linked List` (góc nhìn Cache)",
+      "analogy": "Đọc các nhà sát vách trên cùng 1 con phố khác chạy theo bản đồ chỉ từng ngôi nhà rải rác khắp thành phố.",
+      "columns": [
+        "`Array (Mảng liền kề)`",
+        "`Linked List (Danh sách liên kết)`"
+      ],
+      "rows": [
+        {
+          "aspect": "Bố trí trong RAM",
+          "a": "Các phần tử nằm liên tiếp nhau theo địa chỉ tăng dần",
+          "b": "Mỗi node cấp phát rời rạc khắp Heap"
+        },
+        {
+          "aspect": "Spatial Locality",
+          "a": "Rất cao — 1 Cache Line nạp sẵn nhiều phần tử tiếp theo",
+          "b": "Rất thấp — mỗi con trỏ `next` dễ gây Cache Miss"
+        },
+        {
+          "aspect": "Tốc độ duyệt tuyến tính",
+          "a": "Rất nhanh nhờ CPU prefetcher đoán trước được",
+          "b": "Chậm hơn dù cùng độ phức tạp lý thuyết O(n)"
+        }
+      ]
+    },
+    {
+      "id": "false-sharing-vs-race",
+      "title": "`False Sharing` vs `Race Condition`",
+      "analogy": "Hai người giật chung 1 tờ giấy để viết việc riêng (chậm) khác hai người sửa đè lên cùng 1 con số (sai).",
+      "columns": ["`False Sharing`", "`Race Condition`"],
+      "rows": [
+        {
+          "aspect": "Dữ liệu liên quan",
+          "a": "2 biến ĐỘC LẬP nhưng tình cờ chung 1 Cache Line (64 B)",
+          "b": "Cùng 1 biến / tài nguyên dùng chung"
+        },
+        {
+          "aspect": "Hậu quả chính",
+          "a": "Sụt hiệu năng nặng do cache bounce, kết quả vẫn ĐÚNG",
+          "b": "Kết quả SAI ngẫu nhiên, dữ liệu hỏng khó tái hiện"
+        },
+        {
+          "aspect": "Cách khắc phục",
+          "a": "Tách cache line (padding / `alignas(64)`) hoặc biến cục bộ",
+          "b": "Mutex, Lock, Atomic/CAS hoặc cô lập dữ liệu"
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "question": "Trong mỗi Core vật lý, thanh ghi `Program Counter` (PC / RIP) có nhiệm vụ gì?",
+      "questionType": "single",
+      "options": [
+        "Lưu địa chỉ lệnh máy kế tiếp mà Core sẽ nạp và thực thi",
+        "Đếm tổng số tiến trình (process) đang hoạt động trên hệ điều hành",
+        "Lưu trữ tạm toàn bộ mã nguồn của hàm đang hiển thị trên màn hình",
+        "Ghi nhận số lần bộ nhớ RAM bị đầy kể từ khi máy tính khởi động"
+      ],
+      "correctIndices": [0],
+      "explanation": "`Program Counter` luôn trỏ tới địa chỉ lệnh máy kế tiếp trong chu kỳ Fetch → Decode → Execute. Khi đổi luồng, OS phải lưu lại giá trị này để lát quay lại chạy đúng chỗ. Chốt ngắn: \"PC là ngón tay chỉ dòng lệnh tiếp theo.\"",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "cpu-core-register",
+      "level": "recognize",
+      "hint": "Nghĩ tới việc CPU biết phải nhảy sang câu lệnh nào sau khi vừa tính xong phép cộng.",
+      "analogy": "Ngón tay đánh dấu đúng dòng đang đọc dở trong tờ công thức nấu ăn.",
+      "optionExplanations": {
+        "1": "Số tiến trình do bảng tiến trình của OS quản lý, không phải thanh ghi CPU.",
+        "2": "Mã máy nằm trong vùng Text của RAM/cache, thanh ghi PC chỉ chứa 1 địa chỉ.",
+        "3": "RAM đầy do cơ chế bộ nhớ ảo và OOM của OS theo dõi."
+      }
+    },
+    {
+      "question": "Những thành phần nào nằm trực tiếp bên trong 1 Core vật lý độc lập?",
+      "questionType": "multi",
+      "options": [
+        "ALU (khối tính toán số học và logic)",
+        "Bộ thanh ghi (Registers) và Program Counter",
+        "Ổ cứng NVMe SSD lưu dữ liệu lâu dài",
+        "CU (khối điều phối và giải mã lệnh)"
+      ],
+      "correctIndices": [0, 1, 3],
+      "explanation": "Mỗi Core có `ALU`, `CU`, bộ thanh ghi riêng (trong đó có `PC`) và thường có cache L1/L2 riêng. Ổ cứng NVMe là thiết bị lưu trữ gắn ngoài CPU qua bus PCIe. Chốt ngắn: \"Core = ALU + CU + Registers + PC (+ L1/L2).\"",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "cpu-core-register",
+      "level": "recognize",
+      "hint": "Loại trừ thiết bị lưu trữ lâu dài không bị mất dữ liệu khi tắt nguồn.",
+      "analogy": "Đầu bếp tự mang theo tay nghề (ALU), óc điều phối (CU) và ngón tay dò công thức (PC) — không ôm theo cả kho siêu thị.",
+      "optionExplanations": {
+        "2": "NVMe SSD nằm ngoài chip CPU, chậm hơn thanh ghi hàng trăm nghìn lần."
+      }
+    },
+    {
+      "question": "Hai CPU cùng có 8 Core: CPU A xung nhịp 4.2 GHz (IPC = 1.5), CPU B xung nhịp 3.5 GHz (IPC = 2.4). CPU nào có khả năng hoàn thành nhiều lệnh mỗi giây hơn?",
+      "questionType": "single",
+      "options": [
+        "CPU A vì tần số GHz cao hơn luôn quyết định toàn bộ tốc độ tính toán",
+        "Hai CPU bằng nhau hoàn toàn vì đều có đúng 8 Core vật lý như nhau",
+        "CPU B vì tích `Clock × IPC` lớn hơn (8.4 so với 6.3 lệnh/ns)",
+        "Không thể so sánh nếu chưa biết dung lượng ổ cứng NVMe SSD đang gắn"
+      ],
+      "correctIndices": [2],
+      "explanation": "Thông lượng thô ≈ `Clock × IPC`. CPU A đạt `4.2 × 1.5 = 6.3`, còn CPU B đạt `3.5 × 2.4 = 8.4` lệnh/ns mỗi Core. Vì thế không bao giờ chỉ nhìn GHz để đánh giá CPU. Chốt ngắn: \"Nhanh hay chậm = Xung nhịp × IPC.\"",
+      "points": 2,
+      "durationSeconds": 60,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "cpu-core-register",
+      "level": "understand",
+      "hint": "Thử nhân tần số (chu kỳ/giây) với số lệnh hoàn thành trong mỗi chu kỳ (IPC).",
+      "analogy": "Đầu bếp vung dao chậm hơn chút nhưng mỗi nhát cắt được 2.4 miếng sẽ xong trước người vung nhanh nhưng hay trượt.",
+      "optionExplanations": {
+        "0": "GHz chỉ đo số nhịp mỗi giây, không tính mỗi nhịp làm được bao nhiêu việc.",
+        "1": "Số Core giống nhau nhưng hiệu quả kiến trúc (IPC) mỗi Core khác nhau.",
+        "3": "Tốc độ tính toán thuần CPU không phụ thuộc dung lượng SSD."
+      }
+    },
+    {
+      "question": "Thứ tự đúng của chu kỳ lệnh cơ bản trong một Core CPU là gì?",
+      "questionType": "single",
+      "options": [
+        "Decode → Fetch → Execute → Update PC",
+        "Execute → Fetch → Decode → Update PC",
+        "Update PC → Decode → Fetch → Execute",
+        "Fetch → Decode → Execute → Update PC"
+      ],
+      "correctIndices": [3],
+      "explanation": "Core luôn phải lấy lệnh từ bộ nhớ trước (`Fetch`), rồi giải mã xem đó là lệnh gì (`Decode`), mới thực thi tính toán (`Execute`) và cập nhật `PC` sang lệnh tiếp theo. Chốt ngắn: \"Lấy → Hiểu → Làm → Sang dòng mới.\"",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "cpu-core-register",
+      "level": "recognize",
+      "hint": "Không thể hiểu hoặc làm một lệnh khi còn chưa đọc nó từ bộ nhớ.",
+      "analogy": "Nhìn dòng công thức (Fetch) → hiểu cần làm gì (Decode) → nấu (Execute) → trượt ngón tay xuống dòng kế (Update PC).",
+      "optionExplanations": {
+        "0": "Không thể giải mã lệnh trước khi nạp lệnh đó về.",
+        "1": "Không thể thực thi khi chưa biết lệnh cần chạy là gì.",
+        "2": "Cập nhật PC diễn ra sau khi lấy lệnh (hoặc nhảy nhánh khi thực thi)."
+      }
+    },
+    {
+      "question": "Chữ viết tắt `IPC` trong thông số kiến trúc CPU khác gì với `IPC` trong môn Hệ điều hành?",
+      "questionType": "single",
+      "options": [
+        "CPU: số lệnh/chu kỳ; OS: giao tiếp liên tiến trình",
+        "CPU: giao thức mạng nội bộ; OS: tốc độ băng thông bus RAM",
+        "Cả hai đều có cùng một nghĩa là số luồng tối đa của chip xử lý",
+        "CPU: bộ nhớ đệm L3 dùng chung; OS: mã định danh tiến trình (PID)"
+      ],
+      "correctIndices": [0],
+      "explanation": "Trùng viết tắt là bẫy rất phổ biến: ở phần cứng `IPC` = Instructions Per Cycle (hiệu suất Core), còn ở OS `IPC` = Inter-Process Communication (Pipe, Socket, Shared Memory). Chốt ngắn: \"Đọc ngữ cảnh để phân biệt 2 chữ IPC.\"",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "cpu-core-register",
+      "level": "understand",
+      "hint": "Từ 'Instruction' thuộc về CPU, còn 'Inter-Process' thuộc về hệ điều hành.",
+      "analogy": "Cùng 3 chữ cái nhưng ở nhà bếp là 'món/phút', còn ở tòa nhà là 'giao tiếp giữa các phòng'.",
+      "optionExplanations": {
+        "1": "Không liên quan tới giao thức mạng nội bộ hay bus RAM.",
+        "2": "Hai khái niệm hoàn toàn khác tầng trừu tượng.",
+        "3": "Mã định danh tiến trình là PID, không phải IPC."
+      }
+    },
+    {
+      "question": "Một chương trình chạy tính toán thuần trên 1 Core vật lý có chu kỳ lệnh ngắn nhưng liên tục gọi lệnh `if` khó đoán trước (random data). Yếu tố nào dễ làm chậm chương trình nhất?",
+      "questionType": "single",
+      "options": [
+        "Thanh ghi PC bị tràn dung lượng lưu trữ địa chỉ 64 bit do quá nhiều lệnh `if`",
+        "Đoán sai nhánh (branch misprediction) gây xả lại pipeline lệnh",
+        "Bị giới hạn số lượng ổ cứng tối đa có thể kết nối vào bo mạch chủ máy tính",
+        "Hệ điều hành tự động giảm số Core vật lý đang hoạt động xuống còn một nửa"
+      ],
+      "correctIndices": [1],
+      "explanation": "CPU hiện đại dùng pipeline và dự đoán nhánh (`branch predictor`). Khi dữ liệu ngẫu nhiên làm đoán sai nhánh liên tục, toàn bộ lệnh nạp sẵn phía sau bị hủy bỏ (`Pipeline Stall`), mất nhiều chu kỳ làm lại. Chốt ngắn: \"Dữ liệu ngẫu nhiên = branch predictor hay trượt = chậm pipeline.\"",
+      "points": 2,
+      "durationSeconds": 60,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "cpu-core-register",
+      "level": "apply",
+      "hint": "Liên hệ tới lý do vì sao mảng đã sắp xếp thường chạy vòng lặp có `if` nhanh hơn mảng lộn xộn.",
+      "analogy": "Người làm trước đoán khách gọi phở nên bắc nồi sẵn, khách đổi ý gọi bún thì phải đổ đi làm lại từ đầu.",
+      "optionExplanations": {
+        "0": "Thanh ghi PC 64 bit đánh địa chỉ khổng lồ, không tràn vì lệnh `if`.",
+        "2": "Tính toán thuần trên CPU không liên quan số lượng ổ cứng.",
+        "3": "OS không bao giờ thay đổi số Core vật lý trên chip."
+      }
+    },
+    {
+      "question": "Thông số laptop ghi '8 Core / 16 Thread'. Điều này mô tả chính xác điều gì?",
+      "questionType": "single",
+      "options": [
+        "Hệ điều hành chỉ được phép chạy tối đa đúng 16 phần mềm cùng một lúc",
+        "Máy có 16 nhân vật lý độc lập, mỗi nhân có thêm 8 bộ nhớ cache L1 riêng",
+        "8 nhân vật lý, mỗi nhân 2 luồng SMT (OS thấy 16 Logical CPU)",
+        "CPU sẽ chạy nhanh gấp đôi chính xác 200% so với CPU 8 Core không có SMT"
+      ],
+      "correctIndices": [2],
+      "explanation": "8 Core vật lý × 2 luồng phần cứng SMT = 16 Logical CPU hiện ra cho OS lập lịch. Vì 2 SMT thread vẫn dùng chung ALU và cache của 1 Core nên mức tăng thực tế thường ~15–30%, không bao giờ đủ 200%. Chốt ngắn: \"8C/16T = 8 đầu bếp, mỗi người 2 tấm thớt.\"",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "smt-hardware-thread",
+      "level": "recognize",
+      "hint": "Nhớ lại phép nhân giữa số Core vật lý và số luồng SMT trên mỗi Core.",
+      "analogy": "8 đầu bếp mỗi người có 2 tấm thớt làm xen kẽ, không phải 16 đầu bếp riêng biệt.",
+      "optionExplanations": {
+        "0": "Một máy vẫn mở hàng trăm process và hàng nghìn OS thread bình thường.",
+        "1": "Nhân vật lý chỉ có 8, không phải 16.",
+        "3": "SMT tận dụng thời gian chết của pipeline nên chỉ tăng khoảng 15–30%."
+      }
+    },
+    {
+      "question": "Trong 1 Core hỗ trợ 2-way SMT (Hyper-Threading), các thành phần nào được nhân đôi và thành phần nào dùng chung?",
+      "questionType": "multi",
+      "options": [
+        "Program Counter (PC) được nhân đôi cho mỗi Hardware Thread",
+        "Bộ thanh ghi kiến trúc được nhân đôi để giữ ngữ cảnh 2 luồng",
+        "Bộ thực thi ALU/FPU thường dùng chung bên trong Core",
+        "Hai nguồn điện riêng biệt và 2 quạt tản nhiệt gắn thẳng trong từng Core"
+      ],
+      "correctIndices": [0, 1, 2],
+      "explanation": "Thiết kế SMT nhân đôi phần trạng thái nhẹ (`PC` + bộ thanh ghi) để chuyển đổi không tốn phí, nhưng dùng chung tài nguyên đắt tiền (`ALU`, `FPU`, `L1/L2 cache`). Chốt ngắn: \"SMT = nhân đôi sổ tay, dùng chung bếp nấu.\"",
+      "points": 2,
+      "durationSeconds": 60,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "smt-hardware-thread",
+      "level": "understand",
+      "hint": "Chọn những phần giữ trạng thái lệnh được tách riêng và phần tính toán nặng được chia sẻ.",
+      "analogy": "Mỗi khay có 1 tờ ghi chú riêng nhưng cùng chia sẻ 1 cái bếp ga.",
+      "optionExplanations": {
+        "3": "CPU không có nguồn điện và quạt tản nhiệt riêng nằm trong từng Core."
+      }
+    },
+    {
+      "question": "Vì sao máy tính 4 Core / 8 Thread vẫn có thể chạy 2.000 OS Thread của các ứng dụng khác nhau cùng lúc?",
+      "questionType": "single",
+      "options": [
+        "Vì Hardware Thread tự nén dữ liệu 250 OS Thread thành 1 luồng phần cứng",
+        "Vì phần lớn thời gian, ứng dụng chỉ dùng ổ cứng thay vì sử dụng nhân CPU",
+        "Vì trình biên dịch tự gộp các OS Thread thành một vòng lặp lúc khởi động",
+        "Vì scheduler OS xoay vòng chia lát thời gian lên 8 Logical CPU"
+      ],
+      "correctIndices": [3],
+      "explanation": "Số `OS Thread` không bị giới hạn cứng bởi số `Hardware Thread`. OS dùng cơ chế lập lịch (preemptive scheduling) xoay vòng cấp lát thời gian vài mili giây trên các Logical CPU, tạo cảm giác tất cả chạy đồng thời. Chốt ngắn: \"OS Thread không bị khóa theo số nhân CPU.\"",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "smt-hardware-thread",
+      "level": "understand",
+      "hint": "Tư duy xem ai là người phân chia thời gian dùng 8 Logical CPU giữa hàng nghìn thread.",
+      "analogy": "Cả xấp 2.000 phiếu món ăn được quản lý bếp lần lượt xoay vòng giao cho 8 vị trí đứng bếp.",
+      "optionExplanations": {
+        "0": "Không có cơ chế nén 250 OS Thread thành 1 Hardware Thread.",
+        "1": "Chạy bằng cơ chế lập lịch CPU của OS, không phải chạy thẳng trên ổ cứng.",
+        "2": "Trình biên dịch không xóa các thread ứng dụng chủ động tạo ra."
+      }
+    },
+    {
+      "question": "Khi nào Hyper-Threading (SMT) mang lại lợi ích hiệu năng rõ rệt nhất?",
+      "questionType": "single",
+      "options": [
+        "Khi 1 luồng hay stall (chờ cache/RAM) để luồng kia dùng ALU rảnh",
+        "Khi cả 2 luồng đều ép 100% đơn vị tính toán SIMD/FPU cùng lúc không hề có khoảng nghỉ",
+        "Khi máy tính hoàn toàn rảnh rỗi chờ người dùng gõ văn bản trên màn hình",
+        "Khi chương trình chỉ tạo đúng 1 luồng duy nhất trên toàn bộ hệ thống"
+      ],
+      "correctIndices": [0],
+      "explanation": "Bản chất của SMT là lấp 'lỗ trống' khi luồng này đang đứng chờ dữ liệu hoặc branch misprediction. Nếu 2 luồng đều vắt kiệt cùng 1 ALU/FPU liên tục, chúng lại giành nhau và có thể không tăng (thậm chí hơi giảm) tốc độ. Chốt ngắn: \"SMT giúp tận dụng lúc rảnh, không tạo ra sức mạnh mới.\"",
+      "points": 2,
+      "durationSeconds": 60,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "smt-hardware-thread",
+      "level": "apply",
+      "hint": "Trường hợp nào 1 đầu bếp quay sang tấm thớt thứ 2 mà không bị kẹt tay?",
+      "analogy": "Rảnh tay lúc nồi A đang sôi mới nên thái rau nồi B; cả hai cùng đòi đảo chảo 1 lúc thì vẫn phải chờ.",
+      "optionExplanations": {
+        "1": "Hai luồng tranh nhau cùng 1 bộ thực thi sẽ gây tắc nghẽn thay vì tăng tốc.",
+        "2": "Chờ phím thì CPU gần như ngủ hẳn (idle), không cần tới SMT.",
+        "3": "Chạy 1 luồng duy nhất thì không có luồng thứ hai để lấp khoảng trống."
+      }
+    },
+    {
+      "question": "Trên server 4 Core vật lý / 8 Thread chạy tác vụ tính toán nặng (CPU-bound bão hòa ALU), bạn nên thử số worker tính toán từ mốc nào trước?",
+      "questionType": "single",
+      "options": [
+        "Luôn đặt 1.000 worker để phần cứng CPU tự động chia đều bài toán",
+        "Khoảng 4 đến 8 worker (bám sát số Core/Logical CPU) rồi đo",
+        "Đặt đúng 1 worker duy nhất vì đa luồng trên Linux không tăng tốc",
+        "Nhân đôi bộ nhớ RAM (ví dụ 32 GB thành 64 worker) để đủ chỗ chứa"
+      ],
+      "correctIndices": [1],
+      "explanation": "Với tác vụ CPU-bound, tạo quá nhiều worker vượt số Core/Logical CPU chỉ tăng chi phí context switch và làm nguội cache L1/L2. Bắt đầu từ số Core vật lý (4) đến số Logical CPU (8) rồi đo là thực hành chuẩn. Chốt ngắn: \"CPU-bound: bám sát số Core rồi đo.\"",
+      "points": 2,
+      "durationSeconds": 60,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "smt-hardware-thread",
+      "level": "apply",
+      "hint": "Quá nhiều đầu bếp chen nhau trong 4 vị trí đứng nấu sẽ gây ra chi phí gì?",
+      "analogy": "Có 4 cái bếp thì cử 4–8 người thay phiên hợp lý hơn là gọi 1.000 người đứng chen lấn.",
+      "optionExplanations": {
+        "0": "1.000 worker CPU-bound gây context switch liên tục, tụt hiệu năng nặng.",
+        "2": "Đa luồng tăng tốc rất tốt trên 4 Core vật lý cho bài toán CPU-bound.",
+        "3": "Số worker CPU-bound tỷ lệ với Core/Logical CPU, không tỷ lệ với GB RAM."
+      }
+    },
+    {
+      "question": "Phát biểu nào phân biệt ĐÚNG giữa `OS Thread` và `Hardware Thread (SMT)`?",
+      "questionType": "single",
+      "options": [
+        "OS Thread cố định bằng 2 lần số Core khi xuất xưởng khỏi nhà máy Intel/AMD",
+        "Hardware Thread chỉ tồn tại bên trong các ứng dụng viết bằng ngôn ngữ Java",
+        "Hardware Thread cố định trên chip; OS Thread do OS tạo linh hoạt",
+        "Hai khái niệm này thực chất chỉ là 2 tên gọi khác nhau của cùng 1 cấu trúc RAM"
+      ],
+      "correctIndices": [2],
+      "explanation": "Phần cứng định nghĩa số `Hardware Thread` trên chip (ví dụ 16), còn OS tạo bao nhiêu `OS Thread` tùy ứng dụng và bộ nhớ. Đừng bao giờ nhầm '16 thread' trên tờ cấu hình CPU với giới hạn thread trong code! Chốt ngắn: \"Hardware Thread cố định trên chip; OS Thread linh hoạt trong phần mềm.\"",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "smt-hardware-thread",
+      "level": "recognize",
+      "hint": "Cái nào nằm cố định trên silicon, cái nào do code và hệ điều hành tạo ra lúc chạy?",
+      "analogy": "Số tấm thớt mua sẵn của quán khác số phiếu đặt món viết ra mỗi ngày.",
+      "optionExplanations": {
+        "0": "Cố định theo chip là Hardware Thread, không phải OS Thread.",
+        "1": "Hardware Thread là tính năng của CPU, độc lập hoàn toàn với ngôn ngữ lập trình.",
+        "3": "Hai tầng hoàn toàn khác nhau: phần cứng CPU vs thực thể lập lịch của OS."
+      }
+    },
+    {
+      "question": "Độ trễ truy cập bộ nhớ xếp theo thứ tự TỪ NHANH NHẤT ĐẾN CHẬM NHẤT là gì?",
+      "questionType": "single",
+      "options": [
+        "Register → L1 Cache → L2 Cache → L3 Cache → RAM → NVMe SSD",
+        "L1 Cache → Register → RAM → L2 Cache → L3 Cache → NVMe SSD",
+        "Register → L3 Cache → L2 Cache → L1 Cache → NVMe SSD → RAM",
+        "RAM → Register → L1 Cache → L2 Cache → L3 Cache → NVMe SSD"
+      ],
+      "correctIndices": [0],
+      "explanation": "Càng gần ALU và càng nhỏ thì càng nhanh: `Register` (<1 ns) → `L1` (~1 ns) → `L2` (~4 ns) → `L3` (~15 ns) → `RAM` (~100 ns) → `NVMe SSD` (~100 µs). Chốt ngắn: \"Càng gần tay càng nhanh, càng xa càng to.\"",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "cache-hierarchy",
+      "level": "recognize",
+      "hint": "Dữ liệu trên tay (Register) luôn nhanh hơn kệ gần (L1), kệ gần nhanh hơn kho (RAM) và kho nhanh hơn siêu thị (SSD).",
+      "analogy": "Tay → kệ trước mặt → bàn bên cạnh → tủ lạnh chung → kho cuối ngõ → siêu thị.",
+      "optionExplanations": {
+        "1": "Register nhanh hơn L1 và RAM chậm hơn L2/L3.",
+        "2": "L1 nhỏ và nhanh nhất trong cache, RAM luôn nhanh hơn NVMe SSD.",
+        "3": "RAM chậm hơn Register và cache CPU hàng chục lần."
+      }
+    },
+    {
+      "question": "Kích thước phổ biến của 1 `Cache Line` trên CPU x86-64/ARM hiện đại là bao nhiêu?",
+      "questionType": "single",
+      "options": ["1 byte", "64 byte", "4096 byte", "1 megabyte"],
+      "correctIndices": [1],
+      "explanation": "CPU nạp và đồng bộ bộ nhớ cache theo từng khối cố định `Cache Line` = 64 byte (chứa được 16 số `int` 32-bit hoặc 8 số `long` 64-bit). Còn `4 KB` là kích thước 1 Page của bộ nhớ ảo! Chốt ngắn: \"Cache Line = 64 B; OS Page = 4 KB.\"",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "cache-hierarchy",
+      "level": "recognize",
+      "hint": "Nhỏ hơn nhiều so với 1 OS Page (4 KB) nhưng đủ chứa 8 số nguyên 64-bit liên tiếp.",
+      "analogy": "Mỗi thùng hàng bê từ kho vào bếp cố định chứa 64 kg, không lẻ từng byte.",
+      "optionExplanations": {
+        "0": "Nạp từng 1 byte quá lãng phí độ trễ bus và bỏ qua Spatial Locality.",
+        "2": "4 KB là kích thước phổ biến của Memory Page do OS/MMU quản lý.",
+        "3": "1 MB lớn bằng cả dung lượng L2/một phần L3 cache, không phải 1 dòng cache."
+      }
+    },
+    {
+      "question": "So sánh 2 vòng lặp cộng toàn bộ phần tử ma trận `int a[N][N]` dưới đây (lưu theo hàng — row-major). Vì sao Vòng lặp 1 chạy nhanh hơn rất nhiều?",
+      "questionType": "single",
+      "options": [
+        "Vì Vòng lặp 1 thực hiện ít phép cộng hơn một nửa so với Vòng lặp 2",
+        "Vì Vòng lặp 2 không được phép lưu biến `sum` bên trong thanh ghi CPU",
+        "Vì Vòng lặp 1 tận dụng tốt `Cache Line` và `Spatial Locality`",
+        "Vì biến chỉ mục `i` luôn chạy nhanh hơn biến chỉ mục `j` trong ngôn ngữ C"
+      ],
+      "correctIndices": [2],
+      "explanation": "Trong mảng 2D C (row-major), `a[i][0]`, `a[i][1]`, `a[i][2]` nằm liền kề nhau trên cùng 1 `Cache Line` 64 byte. Đọc `a[i][j]` theo hàng giúp hầu hết lần truy cập trúng L1 cache; đọc theo cột nhảy cách `N × 4` byte liên tục gây `Cache Miss`. Chốt ngắn: \"Cùng O(n²) nhưng thân thiện cache thì nhanh gấp nhiều lần.\"",
+      "points": 2,
+      "durationSeconds": 60,
+      "mediaType": "code",
+      "mediaContent": "// Vòng lặp 1 (theo hàng)\nfor (int i = 0; i < N; i++)\n  for (int j = 0; j < N; j++)\n    sum += a[i][j];\n\n// Vòng lặp 2 (theo cột)\nfor (int j = 0; j < N; j++)\n  for (int i = 0; i < N; i++)\n    sum += a[i][j];",
+      "topic": "cache-hierarchy",
+      "level": "apply",
+      "hint": "Trong C, phần tử kế tiếp trong RAM của `a[i][j]` là `a[i][j+1]` hay `a[i+1][j]`?",
+      "analogy": "Đọc sách từng dòng từ trái sang phải nhanh hơn nhiều so với đọc dọc từng cột chữ từ trên xuống dưới.",
+      "optionExplanations": {
+        "0": "Cả hai vòng lặp đều chạy đúng `N × N` phép cộng.",
+        "1": "Trình biên dịch vẫn giữ `sum` trong thanh ghi ở cả hai vòng lặp.",
+        "3": "Tên biến `i` hay `j` hoàn toàn không ảnh hưởng tốc độ máy."
+      },
+      "trace": [
+        {
+          "line": 3,
+          "note": "Tăng `j` -> đọc ô nhớ ngay sát cạnh (+4 byte), trúng Cache Line đã nạp."
+        },
+        {
+          "line": 8,
+          "note": "Tăng `i` -> nhảy xa `N × 4` byte sang hàng khác, dễ gây Cache Miss liên tục."
+        }
+      ]
+    },
+    {
+      "question": "Hai thread chạy trên 2 Core khác nhau liên tục tăng 2 biến ĐỘC LẬP `struct { int a; int b; } counters;`. Vì sao chạy 2 thread lại CHẬM hơn chạy 1 thread?",
+      "questionType": "single",
+      "options": [
+        "Do `Race Condition` khiến biến `a` và `b` ghi đè làm hỏng giá trị của nhau",
+        "Do hệ điều hành không cho phép 2 Core cùng truy cập vào cùng một struct C",
+        "Do thanh ghi ALU của 2 Core tự động đồng bộ toàn bộ mã nguồn qua RAM chính",
+        "Do `False Sharing`: 2 biến chung 1 Cache Line 64 byte"
+      ],
+      "correctIndices": [3],
+      "explanation": "Hai số `int` cạnh nhau chỉ tốn 8 byte, nằm chung 1 `Cache Line` 64 byte. Mỗi lần Core 1 ghi `a`, giao thức cache coherence (MESI) phải vô hiệu hóa Cache Line đó ở Core 2 (và ngược lại). Chốt ngắn: \"Gần nhau quá cũng hại nếu 2 Core cùng ghi — nhớ tách 64 byte!\"",
+      "points": 2,
+      "durationSeconds": 60,
+      "mediaType": "code",
+      "mediaContent": "struct Counters {\n  int a; // Core 1 tăng liên tục\n  int b; // Core 2 tăng liên tục\n}; // sizeof = 8 bytes -> chung 1 Cache Line 64 bytes!",
+      "topic": "cache-hierarchy",
+      "level": "apply",
+      "hint": "Kết quả tính toán vẫn đúng hoàn toàn, chỉ có tốc độ sụt giảm bất thường khi ghi trên 2 Core.",
+      "analogy": "Hai người cộng 2 sổ khác nhau nhưng lại viết chung trên 1 mảnh giấy nhớ duy nhất.",
+      "optionExplanations": {
+        "0": "Hai biến độc lập không làm sai giá trị của nhau như Race Condition.",
+        "1": "OS cho phép nhiều Core đọc/ghi cùng struct, vấn đề nằm ở tầng cache phần cứng.",
+        "2": "ALU không đồng bộ mã nguồn; vấn đề là vô hiệu hóa Cache Line dữ liệu."
+      },
+      "trace": [
+        {
+          "line": 2,
+          "note": "Core 1 ghi `a` -> vô hiệu hóa cả Cache Line 64 byte trên Core 2."
+        },
+        {
+          "line": 3,
+          "note": "Core 2 ghi `b` -> lại giật quyền sở hữu Cache Line đó về từ Core 1."
+        }
+      ]
+    },
+    {
+      "question": "Hai cách khắc phục đúng hiện tượng `False Sharing` là gì?",
+      "questionType": "multi",
+      "options": [
+        "Đệm padding hoặc căn lề `alignas(64)` để mỗi biến hay ghi nằm ở một Cache Line riêng",
+        "Mỗi thread cộng vào biến cục bộ riêng rồi mới ghi tổng ra ngoài khi xong vòng lặp",
+        "Đổi kiểu dữ liệu `int` thành `short` để 2 biến nằm sát nhau hơn nữa",
+        "Tăng dung lượng ổ cứng SSD từ 512 GB lên 2 TB"
+      ],
+      "correctIndices": [0, 1],
+      "explanation": "Muốn tránh cache bouncing, hoặc tách 2 biến sang 2 Cache Line khác nhau (`alignas(64)`), hoặc giảm tần suất ghi vào vùng chung bằng biến cục bộ trên stack/register của từng thread. Chốt ngắn: \"Tách xa 64 byte hoặc gom ghi cục bộ.\"",
+      "points": 2,
+      "durationSeconds": 60,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "cache-hierarchy",
+      "level": "apply",
+      "hint": "Mục tiêu là không để 2 Core cùng sửa 1 khối 64 byte liên tục.",
+      "analogy": "Phát cho mỗi người 1 tờ giấy riêng, hoặc nhẩm sẵn trong đầu rồi cuối giờ ghi đúng 1 lần.",
+      "optionExplanations": {
+        "2": "Làm biến nhỏ lại càng dễ nằm chung Cache Line và không giải quyết được vấn đề.",
+        "3": "False Sharing xảy ra giữa L1/L2 cache của CPU, không liên quan SSD."
+      }
+    },
+    {
+      "question": "Vì sao duyệt 10 triệu số nguyên trong `Array` thường nhanh hơn rất nhiều so với duyệt `Linked List` dù cả hai đều là `O(n)`?",
+      "questionType": "single",
+      "options": [
+        "Array nằm liền kề nên tối ưu `Spatial Locality`, ít `Cache Miss`",
+        "Linked List luôn phải lưu trữ dữ liệu trên ổ cứng thay vì nằm trong RAM",
+        "Array không cần chạy qua bộ giải mã lệnh CU bên trong nhân CPU hiện đại",
+        "Big-O của Array thực tế chỉ là O(1) đối với việc cộng toàn bộ phần tử"
+      ],
+      "correctIndices": [0],
+      "explanation": "Phân tích Big-O giả định mọi lần đọc RAM tốn thời gian bằng nhau, nhưng thực tế `L1 Cache Hit` nhanh hơn `RAM Miss` gần 100 lần. Node trong Linked List nằm rải rác làm CPU cứ phải chờ RAM. Chốt ngắn: \"Thực chiến: Cache locality thường thắng Big-O cùng bậc.\"",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "cache-hierarchy",
+      "level": "understand",
+      "hint": "Xét cách bố trí các phần tử trong RAM và hiệu quả nạp trước 64 byte của Cache Line.",
+      "analogy": "Gõ cửa 100 căn nhà nằm sát nhau trên 1 dãy phố nhanh hơn chạy theo mảnh giấy chỉ 100 địa chỉ rải rác.",
+      "optionExplanations": {
+        "1": "Linked List vẫn nằm trên Heap trong RAM, không phải trên ổ cứng.",
+        "2": "Mọi lệnh máy đều phải qua CU để giải mã.",
+        "3": "Cộng toàn bộ phần tử vẫn bắt buộc là O(n)."
+      }
+    }
+  ]
+}

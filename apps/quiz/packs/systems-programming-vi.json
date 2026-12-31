@@ -1,0 +1,744 @@
+{
+  "$schema": "./quiz-pack.schema.json",
+  "id": "systems-programming-vi",
+  "slug": "systems-programming-vi",
+  "title": "Lập trình hệ thống: IPC, I/O Models & Chẩn đoán OS",
+  "description": "Sổ cẩm nang cầm tay (Phần 4/4 lộ trình OS): làm chủ giao tiếp liên tiến trình (Pipe, Socket, Shared Memory/mmap), File Descriptor, mô hình I/O (Blocking vs Non-blocking, epoll/kqueue/IOCP, io_uring) và bộ công cụ chẩn đoán sự cố thực chiến (htop, vmstat, strace, pidstat, OOM). Gồm 3 bài học, 15 thẻ thuật ngữ, 4 bảng so sánh và 18 câu hỏi active-recall.",
+  "category": "backend",
+  "difficulty": "hard",
+  "language": "vi",
+  "published": true,
+  "tags": [
+    "systems",
+    "linux",
+    "ipc",
+    "epoll",
+    "io",
+    "debugging",
+    "os",
+    "handbook"
+  ],
+  "logo": "/logos/linux.svg",
+  "lessons": [
+    {
+      "id": "l-ipc-file-descriptor",
+      "topic": "ipc-file-descriptor",
+      "title": "Bài 1: IPC (Pipe, Socket, Shared Memory) & File Descriptor",
+      "summary": "Trên Linux/Unix, triết lý trung tâm là 'mọi thứ đều là file' thông qua con số nguyên gọi là `File Descriptor` (`fd`): `0` = stdin, `1` = stdout, `2` = stderr, và các số tiếp theo trỏ tới file, pipe hay TCP socket. Vì các Process bị OS cô lập bộ nhớ hoàn toàn, muốn trao đổi dữ liệu chúng phải dùng `IPC` (Inter-Process Communication). Các kênh phổ biến xếp theo tốc độ & phạm vi: `Pipe` (đường ống 1 chiều đơn giản giữa cha–con, như `ls | grep`), `Unix Domain Socket` (giao tiếp 2 chiều cục bộ nhanh hơn TCP vì bỏ qua tầng mạng), `TCP Socket` (chạy được xuyên nhiều máy), `Message Queue`, và nhanh nhất là `Shared Memory` (`mmap` / `shm_open` — 2 Process ánh xạ cùng 1 khung RAM vật lý, không phải copy qua kernel nhiều lần, nhưng bạn tự chịu trách nhiệm đồng bộ bằng Mutex/Semaphore!).",
+      "analogy": "Các căn bếp (`Process`) ngăn tường kín nên muốn chuyển đồ phải chọn kênh: `Pipe` là máng trượt 1 chiều đưa nguyên liệu từ bếp trên xuống bếp dưới; `Socket` là điện thoại gọi 2 chiều (Unix Socket gọi nội bộ, TCP gọi sang chi nhánh khác); `Shared Memory` là mở chung 1 ô cửa tủ đặt thẳng đĩa đồ vào — siêu nhanh không qua shipper, nhưng nhớ đặt khóa kẻo hai tay quơ trúng nhau!",
+      "code": "// Sơ đồ Pipe kết nối Process cha -> con (như shell: cmd1 | cmd2)\nint fd[2];\npipe(fd);            // fd[0] = đầu đọc, fd[1] = đầu ghi\nif (fork() == 0) {\n  close(fd[1]);      // con không ghi -> BẮT BUỘC đóng đầu ghi!\n  read(fd[0], buf, sizeof(buf)); // gặp EOF khi mọi đầu ghi đều đóng\n} else {\n  close(fd[0]);      // cha không đọc -> đóng đầu đọc\n  write(fd[1], \"hi\", 2);\n  close(fd[1]);      // đóng xong con mới nhận được EOF\n}",
+      "terms": [
+        "File Descriptor",
+        "IPC",
+        "Pipe",
+        "Unix Domain Socket",
+        "Shared Memory (mmap)"
+      ]
+    },
+    {
+      "id": "l-io-models-epoll",
+      "topic": "io-models-epoll",
+      "title": "Bài 2: Mô hình I/O & Bài toán C10K (epoll, kqueue, IOCP)",
+      "summary": "Khi server cần phục vụ 10.000+ kết nối cùng lúc (bài toán C10K), cách cổ điển '1 kết nối = 1 OS Thread blocking' sẽ vỡ trận vì mỗi thread ngốn vài MB Stack và gây bão Context Switch. Giải pháp hiện đại là `Non-blocking I/O` kết hợp `I/O Multiplexing`: chỉ dùng đúng 1 (hoặc ít) thread ngồi canh hàng chục nghìn socket và chỉ xử lý những `fd` thật sự đã có dữ liệu. Đời cũ `select()`/`poll()` phải quét lại toàn bộ danh sách O(n) mỗi lần và copy mảng `fd` giữa User ↔ Kernel. Đời mới `epoll` (Linux), `kqueue` (macOS/BSD) và `IOCP` (Windows) để kernel tự theo dõi danh sách và trả về đúng những `fd` đã sẵn sàng — chi phí xấp xỉ O(số sự kiện sẵn sàng). Thế hệ mới hơn trên Linux là `io_uring`, dùng vòng đệm chung giữa User và Kernel để cắt giảm mạnh cả số lần `syscall`.",
+      "analogy": "Phục vụ 1.000 bàn khách (`1.000 socket`): `Blocking I/O` là thuê 1.000 phục vụ đứng chôn chân canh từng bàn. `select/poll` là 1 phục vụ cứ 1 giây đi hỏi dạo hết cả 1.000 bàn xem bàn nào gọi món (mỏi chân dù chỉ 2 bàn gọi). `epoll`/`kqueue`/`IOCP` là lắp chuông bấm tại từng bàn: phục vụ đứng yên tại quầy, chuông bàn nào sáng đèn thì chạy đúng tới bàn đó!",
+      "code": "// Tư duy vòng lặp Event Loop với epoll (Linux):\nint ep = epoll_create1(0);\nepoll_ctl(ep, EPOLL_CTL_ADD, listen_fd, &ev);\nfor (;;) {\n  // Chỉ đánh thức và trả về `n` fd THẬT SỰ sẵn sàng (không quét cả 10k!)\n  int n = epoll_wait(ep, events, MAX_EVENTS, -1);\n  for (int i = 0; i < n; i++) {\n    handle_ready_fd(events[i].data.fd);\n  }\n}\n// Cảnh báo: tránh chạy tác vụ CPU nặng ngay trong handler -> chặn cả loop!",
+      "terms": [
+        "Blocking I/O",
+        "Non-blocking I/O",
+        "I/O Multiplexing",
+        "epoll",
+        "io_uring"
+      ]
+    },
+    {
+      "id": "l-os-observability-debug",
+      "topic": "os-observability-debug",
+      "title": "Bài 3: Quan sát & Chẩn đoán sự cố OS thực chiến",
+      "summary": "Học OS chỉ thực sự 'ngấm' khi bạn mở terminal đọc đúng triệu chứng. Ba cặp chỉ số phải nhớ nằm lòng: (1) `CPU%` chia nhỏ thành `%us` (code app ở User Space), `%sy` (syscall/kernel/khóa), `%wa` (CPU rảnh ngồi chờ I/O đĩa) và `%id` (rảnh hoàn toàn). (2) `Load Average` trên Linux đếm trung bình số tiến trình/luồng đang CHẠY hoặc CHỜ CPU/I/O không ngắt (`R` + `D`) — nên máy 4 Core có Load = 2.0 vẫn khỏe, còn Load = 12.0 là đang tắc hàng chờ (dù `%us` thấp nếu kẹt ở trạng thái `D` chờ đĩa!). (3) Bộ 3 công cụ bỏ túi: `vmstat 1` (soi `r`, `b`, `si`/`so` swap, `cs` context switch), `pidstat -w 1` (soi tiến trình nào gây bão context switch), và `strace -c` (đếm syscall nào chiếm thời gian nhất). Khi cạn RAM thật sự, `OOM Killer` sẽ chọn tiến trình ngốn điểm `oom_score` cao nhất để giết bằng `SIGKILL`.",
+      "analogy": "Đọc chỉ số OS giống khám bệnh bằng ống nghe: `%us` cao là bệnh nhân đang chạy marathon (nặng logic code), `%sy` cao là bận chạy giấy tờ qua phòng hành chính (quá nhiều syscall/lock), `%wa` cao là đứng xếp hàng chờ giao đồ ăn (nghẽn đĩa/I/O), còn `si`/`so` tăng là phòng quá chật phải liên tục khuân đồ ra kho ngoài (`swap`).",
+      "code": "# Bộ lệnh chẩn đoán 60 giây trên Linux:\nhtop                   # Nhìn nhanh CPU/RAM, Process (PID), Threads\nvmstat 1               # r=runnable, b=blocked I/O, si/so=swap, cs=ctx switch\npidstat -w 1           # Xem PID nào gây context switch tăng đột biến\nstrace -c -p <PID>     # Thống kê syscall tốn thời gian nhất của app\ndmesg -T | grep -i oom # Kiểm tra có phải OOM Killer vừa giết app không\n\n# Quy tắc chọn nhanh kiến trúc:\n# - CPU-bound     -> Pool cỡ ~ số Core (Process hoặc Thread)\n# - I/O-bound cao -> Async Event Loop (epoll/kqueue/IOCP) / Virtual Threads",
+      "terms": [
+        "Load Average",
+        "I/O Wait (%wa)",
+        "OOM Killer",
+        "Context Switch Storm",
+        "strace"
+      ]
+    }
+  ],
+  "terms": [
+    {
+      "term": "File Descriptor",
+      "definition": "Số nguyên không âm đại diện cho một tài nguyên I/O đang mở (file, pipe, socket) trong bảng riêng của mỗi Process trên Unix/Linux.",
+      "analogy": "Số vé gửi đồ: thay vì cầm cả cái áo, app chỉ giữ con số #3 để nhờ OS thao tác đúng vật đó.",
+      "confuseWith": "Mỗi Process có giới hạn số FD mở tối đa (`ulimit -n`); quên `close()` sẽ gây lỗi `Too many open files`.",
+      "example": "`0` = stdin, `1` = stdout, `2` = stderr; socket mới có thể là `3`, `4`...",
+      "topic": "ipc-file-descriptor"
+    },
+    {
+      "term": "IPC",
+      "definition": "Inter-Process Communication — tập các cơ chế OS cho phép các Process cách ly nhau trao đổi dữ liệu an toàn (Pipe, Socket, Message Queue, Shared Memory).",
+      "analogy": "Hệ thống ống thư, điện thoại và tủ trao đổi giữa các phòng kín trong tòa nhà.",
+      "confuseWith": "Khác `IPC` (Instructions Per Cycle) đo hiệu quả nhân CPU ở môn Kiến trúc máy tính.",
+      "topic": "ipc-file-descriptor"
+    },
+    {
+      "term": "Pipe",
+      "definition": "Kênh truyền byte 1 chiều (FIFO) nằm trong bộ đệm kernel, thường nối đầu ra `stdout` của tiến trình này sang `stdin` của tiến trình kia.",
+      "analogy": "Máng trượt một chiều đưa nguyên liệu từ bếp trên xuống bếp dưới.",
+      "confuseWith": "Người đọc chỉ nhận EOF khi TẤT CẢ đầu ghi đều đã được đóng (đừng quên `close(fd[1])` ở process con!).",
+      "example": "`cat access.log | grep 500 | wc -l`",
+      "topic": "ipc-file-descriptor"
+    },
+    {
+      "term": "Unix Domain Socket",
+      "definition": "Socket giao tiếp 2 chiều giữa 2 Process trên CÙNG một máy qua đường dẫn file (ví dụ `/var/run/docker.sock`), bỏ qua chi phí tầng mạng TCP/IP.",
+      "analogy": "Đường dây điện thoại nội bộ nối thẳng 2 phòng, không cần quay qua tổng đài nhà mạng ngoài phố.",
+      "confuseWith": "Nhanh hơn và hỗ trợ phân quyền file Unix hơn `localhost:PORT`, nhưng không gọi sang máy khác được.",
+      "topic": "ipc-file-descriptor"
+    },
+    {
+      "term": "Shared Memory (mmap)",
+      "definition": "Cơ chế IPC nhanh nhất: OS ánh xạ cùng 1 khung RAM vật lý vào không gian địa chỉ ảo của nhiều Process để đọc/ghi trực tiếp không phải copy qua kernel.",
+      "analogy": "Khoét một ô cửa chung giữa 2 bếp đặt thẳng đĩa lên — siêu tốc nhưng phải tự dùng khóa bảo vệ.",
+      "confuseWith": "Không tự có đồng bộ hóa sẵn; 2 Process vẫn dính Race Condition nếu thiếu Mutex/Semaphore/Atomic.",
+      "topic": "ipc-file-descriptor"
+    },
+    {
+      "term": "Blocking I/O",
+      "definition": "Lời gọi I/O (`read`, `recv`) khiến thread hiện tại bị OS đưa vào trạng thái ngủ (`Blocked`) cho tới khi dữ liệu sẵn sàng hoặc gặp lỗi.",
+      "analogy": "Đứng chờ ngay trước nồi nước đến khi sôi mới được quay đi làm việc khác.",
+      "confuseWith": "Code rất dễ đọc cho ít kết nối, nhưng ngốn quá nhiều thread/RAM khi gặp bài toán C10K.",
+      "topic": "io-models-epoll"
+    },
+    {
+      "term": "Non-blocking I/O",
+      "definition": "Lời gọi I/O trên `fd` gắn cờ `O_NONBLOCK`: nếu chưa có dữ liệu, kernel trả về ngay mã lỗi `EAGAIN`/`EWOULDBLOCK` thay vì bắt thread ngủ.",
+      "analogy": "Thò tay sờ nồi nước thấy nguội thì quay đi làm việc khác ngay thay vì đứng canh.",
+      "confuseWith": "Đừng gọi lặp liên tục trong vòng `while` (busy polling) — phải ghép với `epoll`/`kqueue`/`IOCP`.",
+      "topic": "io-models-epoll"
+    },
+    {
+      "term": "I/O Multiplexing",
+      "definition": "Kỹ thuật dùng 1 thread theo dõi đồng thời hàng nghìn File Descriptor và chỉ đánh thức khi ít nhất 1 `fd` sẵn sàng đọc/ghi.",
+      "analogy": "Bảng đèn chuông trung tâm tại quầy để 1 nhân viên canh cùng lúc 1.000 bàn.",
+      "confuseWith": "Giúp tối ưu I/O-bound, nhưng không tăng tốc tác vụ CPU-bound nặng trên 1 thread.",
+      "topic": "io-models-epoll"
+    },
+    {
+      "term": "epoll",
+      "definition": "Cơ chế I/O Multiplexing hiệu năng cao trên Linux: giữ danh sách `fd` ngay trong kernel và chỉ trả về đúng các `fd` đã có sự kiện thay vì quét O(n).",
+      "analogy": "Chuông bàn thông minh: bàn nào gọi mới sáng đèn đúng ô đó.",
+      "confuseWith": "Riêng của Linux; macOS/BSD dùng `kqueue`, còn Windows dùng `IOCP`.",
+      "topic": "io-models-epoll"
+    },
+    {
+      "term": "io_uring",
+      "definition": "Giao diện I/O bất đồng bộ thế hệ mới trên Linux: dùng 2 ring buffer chia sẻ giữa User và Kernel (submission & completion) để giảm mạnh số lần `syscall`.",
+      "analogy": "Hai băng chuyền đặt sẵn giữa khách và bếp: thả một loạt phiếu món vào và nhận món xong mà khỏi bấm chuông từng lần.",
+      "confuseWith": "Khác `epoll` (chủ yếu báo socket sẵn sàng — readiness); `io_uring` là completion-based thật sự cho cả file lẫn mạng.",
+      "topic": "io-models-epoll"
+    },
+    {
+      "term": "Load Average",
+      "definition": "Số trung bình (1, 5, 15 phút) các tác vụ đang CHẠY hoặc CHỜ CPU/I/O không ngắt (`R` và `D` trên Linux).",
+      "analogy": "Số lượng đơn hàng đang nằm trên bàn bếp cộng với số đơn xếp hàng ngay cửa.",
+      "confuseWith": "PHẢI so với số Logical CPU: Load = 4.0 trên máy 16 Core là rất nhàn, trên máy 2 Core là quá tải!",
+      "topic": "os-observability-debug"
+    },
+    {
+      "term": "I/O Wait (%wa)",
+      "definition": "Tỷ lệ thời gian CPU rảnh rỗi hoàn toàn trong khi có ít nhất 1 yêu cầu I/O ổ đĩa/thiết bị đang chờ hoàn tất.",
+      "analogy": "Đầu bếp đứng khoanh tay chờ shipper giao thịt tới mới nấu tiếp được.",
+      "confuseWith": "`%wa` cao chứng tỏ nghẽn ổ đĩa/storage chứ KHÔNG phải CPU tính không nổi.",
+      "topic": "os-observability-debug"
+    },
+    {
+      "term": "OOM Killer",
+      "definition": "Cơ chế tự vệ cuối cùng của nhân Linux khi RAM và swap cạn kiệt: chấm điểm `oom_score` và gửi `SIGKILL` giết tiến trình để cứu cả máy khỏi treo.",
+      "analogy": "Khi thang máy quá tải nghiêm trọng, hệ thống buộc phải mời người chiếm chỗ nhiều nhất ra ngoài để tránh đứt cáp.",
+      "confuseWith": "App bị giết đột ngột với exit code `137` (128 + 9 `SIGKILL`) trong container thường là do OOM Killer!",
+      "topic": "os-observability-debug"
+    },
+    {
+      "term": "Context Switch Storm",
+      "definition": "Tình trạng hệ thống phát sinh hàng trăm nghìn đến hàng triệu lần chuyển ngữ cảnh mỗi giây (cột `cs` trong `vmstat`), làm CPU bận đổi luồng hơn chạy logic.",
+      "analogy": "Quản lý bắt cả đội đổi nồi liên tục mỗi giây nên không món nào kịp chín.",
+      "confuseWith": "Thường do tạo quá nhiều thread CPU-bound, tranh chấp Mutex nặng hoặc time-slice/sleep ngắn.",
+      "topic": "os-observability-debug"
+    },
+    {
+      "term": "strace",
+      "definition": "Công cụ dòng lệnh Linux dùng để theo dõi và thống kê mọi `System Call` (`read`, `write`, `openat`, `futex`...) mà một Process đang gọi.",
+      "analogy": "Camera gắn ngay nút chuông giữa bàn khách và phòng kỹ thuật để xem khách bấm gọi gì nhiều nhất.",
+      "confuseWith": "`strace` gây overhead lớn khi gắn trực tiếp lên app siêu tải — trên production nóng nên dùng `strace -c` ngắn hoặc `perf`/eBPF.",
+      "topic": "os-observability-debug"
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "pipe-socket-vs-shm",
+      "title": "`Pipe / Socket` vs `Shared Memory (mmap)`",
+      "analogy": "Gửi đồ qua ống chuyển / shipper nội bộ khác với mở chung 1 ô tủ lạnh không qua trung gian.",
+      "columns": ["`Pipe / Socket`", "`Shared Memory (mmap)`"],
+      "rows": [
+        {
+          "aspect": "Tốc độ & copy dữ liệu",
+          "a": "Chậm hơn (thường copy dữ liệu User → Kernel → User)",
+          "b": "Nhanh nhất (đọc/ghi thẳng cùng khung RAM vật lý, zero-copy)"
+        },
+        {
+          "aspect": "Đồng bộ sẵn có",
+          "a": "Kernel tự lo xếp hàng, chặn khi đầy/rỗng",
+          "b": "Không — lập trình viên phải tự dùng Mutex/Semaphore/Atomic"
+        },
+        {
+          "aspect": "Phạm vi sử dụng",
+          "a": "TCP Socket giao tiếp được xuyên qua mạng giữa nhiều máy",
+          "b": "Chỉ dùng giữa các Process nằm trên CÙNG một máy vật lý"
+        }
+      ]
+    },
+    {
+      "id": "select-vs-epoll",
+      "title": "`select / poll` vs `epoll / kqueue / IOCP`",
+      "analogy": "Đi hỏi dạo từng bàn một trong 10.000 bàn khác ngồi chờ chuông bàn nào sáng thì ra phục vụ đúng bàn đó.",
+      "columns": ["`select / poll`", "`epoll / kqueue / IOCP`"],
+      "rows": [
+        {
+          "aspect": "Độ phức tạp mỗi lần chờ",
+          "a": "O(n) — phải duyệt lại toàn bộ tập FD đăng ký",
+          "b": "Xấp xỉ O(số FD thật sự sẵn sàng)"
+        },
+        {
+          "aspect": "Copy danh sách FD",
+          "a": "Copy lại toàn bộ mảng FD User → Kernel mỗi vòng lặp",
+          "b": "Đăng ký 1 lần và lưu giữ sẵn trạng thái ngay trong kernel"
+        },
+        {
+          "aspect": "Mở rộng C10K / C100K",
+          "a": "Chậm nhanh khi vượt vài nghìn kết nối (`select` giới hạn 1024 FD mặc định)",
+          "b": "Mở rộng tốt lên hàng chục/trăm nghìn kết nối đồng thời"
+        }
+      ]
+    },
+    {
+      "id": "us-vs-sy-vs-wa",
+      "title": "CPU `%sy` (Kernel) vs `%wa` (I/O Wait)",
+      "analogy": "Bận đứng viết giấy tờ ở phòng quản lý khác đứng khoanh tay chờ shipper giao hàng.",
+      "columns": ["`%sy` (System / Kernel)", "`%wa` (I/O Wait)"],
+      "rows": [
+        {
+          "aspect": "CPU đang làm gì?",
+          "a": "Đang BẬN chạy code của kernel (syscall, mạng, lock, ctx switch)",
+          "b": "Đang RẢNH, chỉ chờ thiết bị I/O (đĩa/storage) trả xong"
+        },
+        {
+          "aspect": "Thủ phạm phổ biến",
+          "a": "Gọi syscall lắt nhắt, bão context switch, tranh chấp `futex`/lock",
+          "b": "Ổ đĩa chậm, thiếu RAM gây swap/thrashing, ghi log đồng bộ nặng"
+        },
+        {
+          "aspect": "Công cụ soi tiếp",
+          "a": "`strace -c`, `pidstat -w 1`, `perf top`",
+          "b": "`iostat -xz 1`, `vmstat 1` (cột `b`, `si`/`so`, `bi`/`bo`)"
+        }
+      ]
+    },
+    {
+      "id": "unix-socket-vs-tcp",
+      "title": "`Unix Domain Socket` vs `TCP Loopback (127.0.0.1)`",
+      "analogy": "Nhắn tin thẳng sang phòng bên cạnh khác việc gọi điện ra tổng đài bưu điện rồi vòng về nhà mình.",
+      "columns": ["`Unix Domain Socket`", "`TCP Loopback`"],
+      "rows": [
+        {
+          "aspect": "Đi qua tầng mạng TCP/IP",
+          "a": "Không — kernel nối trực tiếp qua buffer cục bộ",
+          "b": "Có — vẫn đóng gói/kiểm tra header TCP, checksum, routing nội bộ"
+        },
+        {
+          "aspect": "Phân quyền bảo mật",
+          "a": "Dùng trực tiếp quyền file Unix (`chmod`, `chown`)",
+          "b": "Mở cổng mạng (bất kỳ user cục bộ nào cũng thử nối tới được)"
+        },
+        {
+          "aspect": "Mở rộng sang máy khác",
+          "a": "Không hỗ trợ",
+          "b": "Rất dễ — chỉ cần đổi địa chỉ IP đích"
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "question": "Trên Unix/Linux, 3 số `File Descriptor` chuẩn mặc định (`0`, `1`, `2`) lần lượt tương ứng với gì?",
+      "questionType": "single",
+      "options": [
+        "`0` = stdin, `1` = stdout, `2` = stderr",
+        "`0` = stderr, `1` = stdin, `2` = stdout",
+        "`0` = stdout, `1` = stderr, `2` = socket",
+        "`0` = kernel, `1` = root, `2` = pipe"
+      ],
+      "correctIndices": [0],
+      "explanation": "Mọi Process sinh ra đều kế thừa 3 luồng chuẩn: `0` đọc đầu vào (`stdin`), `1` in kết quả (`stdout`), `2` in lỗi (`stderr`). Nhờ vậy shell mới điều hướng được `cmd > out.txt 2>&1`. Chốt ngắn: \"0 vào, 1 ra, 2 lỗi.\"",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "ipc-file-descriptor",
+      "level": "recognize",
+      "hint": "Nhớ lại ý nghĩa của `2>&1` trong lệnh terminal Linux.",
+      "analogy": "Ba cửa mặc định của mỗi phòng: cửa nhận đơn (0), cửa giao món (1), cửa báo hỏng (2).",
+      "optionExplanations": {
+        "1": "Sai thứ tự: `0` luôn là đầu vào chuẩn `stdin`.",
+        "2": "Socket không chiếm số FD mặc định cố định là `2`.",
+        "3": "Không phải tên các FD chuẩn."
+      }
+    },
+    {
+      "question": "Trong đoạn code `pipe` + `fork` dưới đây, điều gì xảy ra nếu Process con QUÊN gọi `close(fd[1])`?",
+      "questionType": "single",
+      "options": [
+        "Kernel tự động xóa toàn bộ thư mục `/tmp` trên ổ đĩa cứng",
+        "`read(fd[0])` ở con có thể treo mãi do không nhận EOF",
+        "Process cha không thể ghi bất cứ byte nào vào `fd[1]` nữa",
+        "Chương trình báo lỗi cú pháp ngay lúc biên dịch bằng `gcc`"
+      ],
+      "correctIndices": [1],
+      "explanation": "Pipe chỉ phát `EOF` (read trả về `0`) khi TẤT CẢ bản sao của đầu ghi `fd[1]` đều đã đóng — tính cả bản sao được thừa kế bên trong Process con sau `fork()`! Chốt ngắn: \"Dùng Pipe sau fork(): đóng ngay đầu không xài.\"",
+      "points": 2,
+      "durationSeconds": 60,
+      "mediaType": "code",
+      "mediaContent": "int fd[2];\npipe(fd);\nif (fork() == 0) {\n  // QUÊN close(fd[1]); !!\n  while (read(fd[0], buf, sizeof(buf)) > 0) { /* xử lý */ }\n} else {\n  close(fd[0]);\n  write(fd[1], \"done\", 4);\n  close(fd[1]);\n}",
+      "topic": "ipc-file-descriptor",
+      "level": "apply",
+      "hint": "Sau `fork()`, cả cha lẫn con đều giữ 1 bản sao trỏ vào `fd[1]`.",
+      "analogy": "Ống thư chỉ coi là hết thư khi MỌI người cầm chìa cửa bỏ thư đều khóa chốt lại.",
+      "optionExplanations": {
+        "0": "Không hề đụng tới thư mục `/tmp`.",
+        "2": "Cha vẫn ghi bình thường; vấn đề là đầu đọc không biết khi nào hết dữ liệu.",
+        "3": "Lỗi rò rỉ FD hoàn toàn hợp lệ về cú pháp C."
+      },
+      "trace": [
+        {
+          "line": 3,
+          "note": "`fork()` nhân bản cả `fd[0]` và `fd[1]` sang cho Process con."
+        },
+        {
+          "line": 5,
+          "note": "Cha đã đóng `fd[1]` ở dòng 9, nhưng con vẫn tự mở `fd[1]` nên `read()` chờ mãi!"
+        }
+      ]
+    },
+    {
+      "question": "Cơ chế `IPC` nào có tốc độ truyền khối dữ liệu lớn NHANH NHẤT giữa 2 Process trên CÙNG 1 máy?",
+      "questionType": "single",
+      "options": [
+        "Gửi gói tin TCP loopback qua cổng mạng cục bộ `127.0.0.1`",
+        "Ghi vào file văn bản tạm trên ổ cứng rồi cho bên kia đọc lại",
+        "Truyền từng byte qua `Pipe` kèm gọi `fsync()` sau mỗi byte",
+        "`Shared Memory` (`mmap`) — dùng chung RAM, không copy qua kernel"
+      ],
+      "correctIndices": [3],
+      "explanation": "`Shared Memory` loại bỏ hoàn toàn bước copy User → Kernel → User. Tuy nhiên đánh đổi là bạn phải tự đồng bộ truy cập bằng Mutex/Semaphore/Atomic để tránh Race Condition! Chốt ngắn: \"Nhanh nhất = Shared Memory; nhưng phải tự lo khóa.\"",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "ipc-file-descriptor",
+      "level": "recognize",
+      "hint": "Tìm cơ chế duy nhất không phải copy dữ liệu đi vòng qua bộ đệm của kernel.",
+      "analogy": "Đặt chung 1 đĩa thức ăn lên cửa sổ thông giữa 2 bếp.",
+      "optionExplanations": {
+        "0": "TCP vẫn phải copy buffer và đi qua tầng giao thức mạng.",
+        "1": "Ghi/đọc qua file ổ cứng chậm hơn RAM rất nhiều.",
+        "2": "Gọi `fsync()` sau từng byte là cách chậm nhất có thể."
+      }
+    },
+    {
+      "question": "Khi nào nên ưu tiên `Unix Domain Socket` thay vì TCP `127.0.0.1` (ví dụ nối Nginx → app hoặc CLI → Docker daemon)?",
+      "questionType": "multi",
+      "options": [
+        "Hai tiến trình nằm trên CÙNG một máy và muốn giảm chi phí tầng mạng TCP/IP",
+        "Muốn tận dụng phân quyền truy cập file Unix (`chmod`, `chown`) cho socket",
+        "Cần giao tiếp hai chiều có tin cậy giữa hai tiến trình cục bộ",
+        "Cần nối ứng dụng ở Việt Nam với máy chủ đặt tại Singapore"
+      ],
+      "correctIndices": [0, 1, 2],
+      "explanation": "`Unix Domain Socket` bỏ qua gói header/checksum TCP/IP và kiểm soát truy cập ngay bằng quyền file hệ thống. Nếu phải gọi xuyên máy chủ thì bắt buộc quay về TCP/UDP. Chốt ngắn: \"Cùng máy -> Unix Socket; khác máy -> TCP.\"",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "ipc-file-descriptor",
+      "level": "understand",
+      "hint": "Loại trừ trường hợp giao tiếp giữa hai máy chủ ở xa nhau qua Internet.",
+      "analogy": "Dây điện thoại nội bộ trong tòa nhà dùng vừa nhanh vừa bảo mật, nhưng không gọi sang thành phố khác được.",
+      "optionExplanations": {
+        "3": "Unix Domain Socket chỉ hoạt động cục bộ trên cùng một kernel."
+      }
+    },
+    {
+      "question": "Server đột nhiên báo lỗi `EMFILE: Too many open files` dù ổ cứng còn trống 80%. Nguyên nhân gốc thường là gì?",
+      "questionType": "single",
+      "options": [
+        "CPU đã hết hoàn toàn thanh ghi lưu trữ biến kiểu `int`",
+        "Ổ cứng bị phân mảnh nên không thể tạo thêm file văn bản mới",
+        "Chạm trần `File Descriptor` (`ulimit -n`), thường do quên `close()`",
+        "Biến môi trường `PATH` trong shell bị viết sai chữ hoa thường"
+      ],
+      "correctIndices": [2],
+      "explanation": "Vì 'mọi thứ đều là file', cả kết nối mạng TCP lẫn pipe đều tiêu tốn 1 ô `File Descriptor`. Rò rỉ socket hoặc tải kết nối tăng vượt `ulimit -n` sẽ bắn `EMFILE` ngay lập tức. Chốt ngắn: \"Too many open files = hết hạn ngạch FD (cả socket lẫn file)!\"",
+      "points": 2,
+      "durationSeconds": 60,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "ipc-file-descriptor",
+      "level": "apply",
+      "hint": "Nhớ triết lý Unix: kết nối TCP đang mở có tốn `File Descriptor` không?",
+      "analogy": "Phát hết sạch 1.024 số vé giữ đồ thì dù kho còn rộng vẫn không nhận thêm khách mới được.",
+      "optionExplanations": {
+        "0": "Thanh ghi CPU không gây lỗi `EMFILE`.",
+        "1": "Phân mảnh ổ đĩa không tạo ra giới hạn FD mở.",
+        "3": "Biến `PATH` sai chỉ gây lỗi `command not found`."
+      }
+    },
+    {
+      "question": "Rủi ro lớn nhất lập trình viên hay quên khi dùng `Shared Memory` (`mmap`) làm IPC giữa 2 Process là gì?",
+      "questionType": "single",
+      "options": [
+        "Hai Process không thể lưu số nguyên lớn hơn 100 vào RAM chung",
+        "Phải tự đồng bộ (Mutex/Atomic), nếu không sẽ dính Race Condition",
+        "Dữ liệu tự động bị gửi công khai ra Internet mỗi khoảng 5 phút",
+        "Kernel chỉ cho phép chia sẻ tối đa đúng 1 byte RAM vật lý"
+      ],
+      "correctIndices": [1],
+      "explanation": "Vì cùng đọc/ghi thẳng trên 1 vùng RAM mà không có kernel xếp hàng hộ như `Pipe`, `Shared Memory` mang toàn bộ rủi ro đa luồng (`Race Condition`, `Memory Ordering`, thậm chí crash nếu 1 Process chết giữa lúc giữ khóa). Chốt ngắn: \"Bỏ lớp đệm kernel = tự gánh trách nhiệm đồng bộ.\"",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "ipc-file-descriptor",
+      "level": "understand",
+      "hint": "Cái gì `Pipe` làm tự động hộ bạn mà `Shared Memory` lại KHÔNG làm?",
+      "analogy": "Hai đầu bếp chung một đĩa đồ không có khóa thì dễ vồ trúng nhau làm đổ.",
+      "optionExplanations": {
+        "0": "Shared Memory lưu tùy ý mọi cấu trúc dữ liệu nhị phân.",
+        "2": "Shared Memory nằm hoàn toàn cục bộ trong RAM.",
+        "3": "Kích thước Shared Memory có thể lên tới hàng MB/GB."
+      }
+    },
+    {
+      "question": "Vì sao kiến trúc cổ điển '1 kết nối TCP = 1 OS Thread blocking' gặp khó ở bài toán C10K (10.000+ kết nối đồng thời)?",
+      "questionType": "multi",
+      "options": [
+        "10.000 thread tiêu tốn hàng chục GB bộ nhớ ảo/RAM chỉ riêng cho Stack (thường vài MB/thread)",
+        "Tăng mạnh chi phí `Context Switch` của scheduler và làm nguội cache/TLB",
+        "Phần lớn các thread chỉ đứng ngủ chờ mạng I/O thay vì làm việc CPU thực sự",
+        "TCP chỉ cho phép tối đa đúng 100 địa chỉ IP trên toàn thế giới"
+      ],
+      "correctIndices": [0, 1, 2],
+      "explanation": "Đó là lý do cả Nginx, Redis, Node.js và Netty đều chọn `Non-blocking I/O` + `I/O Multiplexing` (hoặc runtime green thread/virtual thread phía trên) để giữ số OS thread nhỏ gần bằng số Core. Chốt ngắn: \"10k socket blocking = đốt RAM Stack + bão Context Switch.\"",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "io-models-epoll",
+      "level": "understand",
+      "hint": "Tính thử: 10.000 thread × vài MB Stack + chi phí đổi qua lại của OS scheduler.",
+      "analogy": "Thuê 10.000 phục vụ đứng chôn chân canh 10.000 bàn chỉ để chờ 50 bàn gọi món.",
+      "optionExplanations": {
+        "3": "Không hề có giới hạn 100 địa chỉ IP."
+      }
+    },
+    {
+      "question": "Ưu điểm quyết định của `epoll` (Linux) so với `select()` / `poll()` khi theo dõi 50.000 kết nối mà chỉ khoảng 50 kết nối có dữ liệu mỗi giây là gì?",
+      "questionType": "single",
+      "options": [
+        "`epoll` tự động mã hóa toàn bộ gói tin mạng bằng chuẩn TLS 1.3",
+        "`epoll` biến các ổ cứng HDD chậm thành SSD tốc độ cao ngay lập tức",
+        "`epoll` chỉ trả về đúng các FD sẵn sàng thay vì quét đủ 50.000",
+        "`epoll` chỉ hoạt động trên máy chủ có tối thiểu 128 Core vật lý"
+      ],
+      "correctIndices": [2],
+      "explanation": "`select()`/`poll()` phải copy cả mảng 50.000 FD vào kernel rồi duyệt O(n) mỗi lần gọi. `epoll` duy trì ready list ngay trong kernel nên chi phí tỷ lệ với số sự kiện *thực sự sẵn sàng* (50), không phải tổng số kết nối (50.000). Chốt ngắn: \"`epoll` scale theo số bàn gọi món, không theo tổng số bàn.\"",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "io-models-epoll",
+      "level": "understand",
+      "hint": "So sánh O(tổng kết nối) với O(số kết nối sẵn sàng).",
+      "analogy": "Nhìn thẳng bóng đèn bàn sáng trên bảng thay vì đi gõ cửa từng bàn trong 50.000 bàn.",
+      "optionExplanations": {
+        "0": "`epoll` không làm nhiệm vụ mã hóa TLS.",
+        "1": "Không liên quan phần cứng HDD/SSD.",
+        "3": "`epoll` chạy cực mượt ngay cả trên máy 1 Core."
+      }
+    },
+    {
+      "question": "Trên 3 hệ điều hành phổ biến, cặp cơ chế I/O Multiplexing / Async hiệu năng cao tương ứng đúng là gì?",
+      "questionType": "single",
+      "options": [
+        "Linux: `epoll` | macOS/BSD: `kqueue` | Windows: `IOCP`",
+        "Linux: `IOCP` | macOS/BSD: `epoll` | Windows: `kqueue`",
+        "Linux: `kqueue` | macOS/BSD: `IOCP` | Windows: `epoll`",
+        "Cả ba hệ điều hành đều dùng độc quyền duy nhất lệnh `fork()`"
+      ],
+      "correctIndices": [0],
+      "explanation": "Thư viện cross-platform như `libuv` (Node.js), `tokio` (Rust), `Netty` (Java) bọc đúng 3 nền tảng này lại dưới 1 API chung để app của bạn chạy nhanh trên mọi OS. Chốt ngắn: \"Linux `epoll` — macOS `kqueue` — Windows `IOCP`.\"",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "io-models-epoll",
+      "level": "recognize",
+      "hint": "Windows gắn với chữ I/O Completion Ports (IOCP); Linux có chữ `e` phía trước `poll`.",
+      "analogy": "Cùng một nguyên lý bảng chuông bàn nhưng mỗi hãng đặt một tên thương hiệu riêng.",
+      "optionExplanations": {
+        "1": "Hoán đổi sai cả 3 hệ điều hành.",
+        "2": "`kqueue` thuộc BSD/macOS, không phải Linux.",
+        "3": "`fork()` dùng để tạo tiến trình con, không phải cơ chế I/O multiplexing."
+      }
+    },
+    {
+      "question": "Khi 1 `fd` được đặt sang chế độ `Non-blocking` (`O_NONBLOCK`) và ta gọi `read()` lúc chưa có dữ liệu mạng gửi tới, kết quả là gì?",
+      "questionType": "single",
+      "options": [
+        "Thread đi ngủ vĩnh viễn cho tới khi khởi động lại toàn bộ server",
+        "Trả về ngay `-1` kèm `EAGAIN`/`EWOULDBLOCK`, không chặn thread",
+        "Kernel tự động hủy bỏ kết nối TCP và đóng hẳn `fd` đó lại",
+        "Hệ điều hành in màn hình xanh lỗi phần cứng ngay lập tức"
+      ],
+      "correctIndices": [1],
+      "explanation": "`EAGAIN` / `EWOULDBLOCK` hoàn toàn không phải lỗi hỏng mạng! Nó chỉ báo: *'hiện chưa có byte nào, lát quay lại khi `epoll` báo sẵn sàng nhé'*. Chốt ngắn: \"Non-blocking chưa có hàng -> trả `EAGAIN` ngay.\"",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "io-models-epoll",
+      "level": "understand",
+      "hint": "Mục đích của `O_NONBLOCK` là không được phép bắt thread đứng ngủ chờ.",
+      "analogy": "Thò tay kiểm tra khay chưa có đồ thì nhận lời hẹn 'quay lại sau' rồi đi tiếp ngay.",
+      "optionExplanations": {
+        "0": "Đó là Blocking I/O (khi không có timeout), không phải Non-blocking.",
+        "2": "Chưa có dữ liệu khác hoàn toàn với đóng kết nối (EOF = `read` trả về `0`).",
+        "3": "Không bao giờ gây lỗi phần cứng."
+      }
+    },
+    {
+      "question": "Trong vòng lặp `epoll_wait` đơn luồng dưới đây, lỗi thiết kế NGUY HIỂM nhất là gì nếu `handle_ready_fd()` thực hiện mã hóa ảnh mất 2 giây?",
+      "questionType": "single",
+      "options": [
+        "Biến `ep` bị tự động đổi thành `stdin` sau mỗi vòng lặp chờ",
+        "Lệnh `epoll_wait` chỉ cho phép chạy tối đa đúng 5 lần rồi thoát",
+        "Nghẽn cả Event Loop: mọi socket khác phải đứng chờ 2 giây",
+        "Mã hóa ảnh tự động làm giảm dung lượng RAM của cả ổ cứng"
+      ],
+      "correctIndices": [2],
+      "explanation": "Sức mạnh của Event Loop đến từ việc mỗi callback phải trả về siêu nhanh (micro giây). Nếu nhét tác vụ CPU-bound hay blocking I/O vào thẳng loop, mọi kết nối khác sẽ bị đóng băng (`head-of-line blocking`). Hãy đẩy tác vụ nặng sang thread pool riêng! Chốt ngắn: \"Đừng chặn Event Loop bằng việc CPU nặng.\"",
+      "points": 2,
+      "durationSeconds": 60,
+      "mediaType": "code",
+      "mediaContent": "for (;;) {\n  int n = epoll_wait(ep, events, MAX_EVENTS, -1);\n  for (int i = 0; i < n; i++) {\n    // Chạy mã hóa ảnh mất 2 giây ngay ở đây!\n    handle_ready_fd(events[i].data.fd);\n  }\n}",
+      "topic": "io-models-epoll",
+      "level": "apply",
+      "hint": "Chỉ có đúng 1 thread chạy vòng `for` này phục vụ tất cả khách hàng.",
+      "analogy": "1 thu ngân duy nhất kiêm pha chế món cầu kỳ 2 phút khiến 100 khách phía sau đứng chờ thanh toán.",
+      "optionExplanations": {
+        "0": "Số FD của epoll cố định suốt vòng đời của nó.",
+        "1": "Vòng `for (;;)` chạy liên tục không giới hạn 5 lần.",
+        "3": "Không liên quan dung lượng RAM của ổ cứng."
+      },
+      "trace": [
+        {
+          "line": 2,
+          "note": "Một thread duy nhất nhận về tất cả FD sẵn sàng."
+        },
+        {
+          "line": 5,
+          "note": "Mất 2 giây ở đây -> không quay lại dòng 2 để phục vụ các kết nối khác kịp thời!"
+        }
+      ]
+    },
+    {
+      "question": "Điểm đột phá của `io_uring` trên Linux so với mô hình `epoll` truyền thống là gì?",
+      "questionType": "single",
+      "options": [
+        "Ring buffer chung User ↔ Kernel: ít `syscall`, async file I/O",
+        "Loại bỏ hoàn toàn khái niệm bộ nhớ RAM khỏi toàn bộ hệ điều hành",
+        "Bắt buộc mỗi socket phải chạy trên một máy chủ vật lý riêng biệt",
+        "Chỉ dùng riêng để biên dịch các chương trình viết bằng Python"
+      ],
+      "correctIndices": [0],
+      "explanation": "Với `epoll`, bạn vẫn phải gọi `syscall` `read()`/`write()` riêng cho từng `fd` sẵn sàng (và với disk file trên Linux, `epoll` không giúp non-blocking thật sự). `io_uring` cho phép gom cả lô lệnh I/O vào ring buffer dùng chung để xử lý đồng loạt. Chốt ngắn: \"`io_uring` = 2 băng chuyền chung User ↔ Kernel, ít syscall.\"",
+      "points": 2,
+      "durationSeconds": 60,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "io-models-epoll",
+      "level": "understand",
+      "hint": "Tưởng tượng gửi 100 yêu cầu I/O mà không phải gọi 100 lần `syscall` riêng lẻ.",
+      "analogy": "Thay vì bấm chuông 100 lần gọi món, khách thả luôn cả xấp phiếu lên băng chuyền chung.",
+      "optionExplanations": {
+        "1": "Không thể loại bỏ RAM; thậm chí ring buffer nằm trong RAM.",
+        "2": "Chạy ngay trên 1 máy chủ Linux bình thường (kernel 5.1+).",
+        "3": "Là giao diện tầng kernel Linux cho mọi ngôn ngữ."
+      }
+    },
+    {
+      "question": "Một server 16 Logical CPU có `Load Average = 4.0`, trong khi một server khác 2 Logical CPU cũng có `Load Average = 4.0`. Nhận định nào đúng?",
+      "questionType": "single",
+      "options": [
+        "Hai máy có mức độ quá tải y hệt nhau vì đều bằng đúng con số 4.0",
+        "Máy 16 Core dư tải (~25%), còn máy 2 Core đang quá tải (~200%)",
+        "Máy 16 Core đang sắp sập hoàn toàn vì Load Average lớn hơn 2.0",
+        "Load Average chỉ đo dung lượng ổ cứng đã dùng, không liên quan số Core"
+      ],
+      "correctIndices": [1],
+      "explanation": "`Load Average` là con số tuyệt đối (số task đang chạy + xếp hàng chờ CPU/I/O không ngắt). Quy tắc bỏ túi: luôn chia `Load Average / số Logical CPU` để biết máy đang nhàn hay ngộp! Chốt ngắn: \"Đọc Load Average bắt buộc phải nhìn kèm số Core.\"",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "os-observability-debug",
+      "level": "understand",
+      "hint": "4 đơn hàng đứng chờ chia cho 16 đầu bếp khác chia cho 2 đầu bếp.",
+      "analogy": "4 người xếp hàng ở siêu thị 16 quầy thì thông thoáng, nhưng ở quán có 2 quầy là bắt đầu nghẽn.",
+      "optionExplanations": {
+        "0": "Bỏ qua số Core là lỗi đọc chỉ số phổ biến nhất.",
+        "2": "Load 4.0 trên 16 Core còn rất nhẹ nhàng.",
+        "3": "Load Average đo hàng đợi tiến trình, không đo dung lượng đĩa."
+      }
+    },
+    {
+      "question": "Đọc output `vmstat 1` dưới đây trên máy 4 Core. Bạn chẩn đoán nút thắt cổ chai CHÍNH đang nằm ở đâu?",
+      "questionType": "single",
+      "options": [
+        "Cổ chai nặng ở CPU User Space (`%us`) do code thuật toán quá phức tạp",
+        "Thiếu RAM gây swap gắt (`si`/`so`) và nghẽn I/O (`%wa` 62%)",
+        "Hệ thống hoàn toàn khỏe mạnh, tất cả Core đều đang rảnh rỗi 100%",
+        "Lỗi cú pháp nghiêm trọng trong tệp CSS của giao diện web hiển thị"
+      ],
+      "correctIndices": [1],
+      "explanation": "Nhìn 4 tín hiệu đỏ cùng lúc: `b = 14` (14 tiến trình đang kẹt chờ I/O), `si = 8200` / `so = 6400` (đang hoán đổi RAM ↔ swap điên cuồng) và `wa = 62` (`%wa` chiếm 62% CPU chờ đĩa) trong khi `us = 11` rất thấp! Chốt ngắn: \"`b` cao + `si`/`so` cao + `wa` cao = Thrashing thiếu RAM.\"",
+      "points": 2,
+      "durationSeconds": 60,
+      "mediaType": "code",
+      "mediaContent": "procs -----------memory---------- ---swap-- -----io---- -system-- ------cpu-----\n r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st\n 2 14 210400  18420  10200 120400 8200 6400 19000 12000 9400 8100 11 14 13 62  0",
+      "topic": "os-observability-debug",
+      "level": "apply",
+      "hint": "Để ý các cột `b`, `si`, `so`, và `wa` so với cột `us`.",
+      "analogy": "Thấy cả đội đứng khoanh tay chờ (wa=62%) trong khi xe khuân đồ ra vào kho liên tục (si/so cao).",
+      "optionExplanations": {
+        "0": "Cột `us` chỉ có 11% nên hoàn toàn không phải do logic CPU nặng.",
+        "2": "Cột `id` chỉ 13% và `wa` tới 62%, máy đang nghẽn nặng.",
+        "3": "Output này cho thấy áp lực RAM/swap tầng OS."
+      },
+      "trace": [
+        {
+          "line": 3,
+          "note": "`b=14` (blocked I/O), `si=8200 / so=6400` (swap cực gắt), `wa=62%` (nghẽn đĩa nghiêm trọng)."
+        }
+      ]
+    },
+    {
+      "question": "Khi ứng dụng bỗng dưng bị tắt đột ngột với exit code `137` trong Docker/Kubernetes hoặc Linux, nguyên nhân nào bạn nên kiểm tra ĐẦU TIÊN?",
+      "questionType": "single",
+      "options": [
+        "Bị `OOM Killer` gửi `SIGKILL` (128 + 9 = 137) vì cạn RAM",
+        "Ứng dụng vừa hoàn thành thành công và trả mã thành công mới của Linux",
+        "Hết hạn giấy phép domain DNS của máy chủ trong mạng nội bộ",
+        "Chuột không dây trên máy lập trình viên đang bị cạn kiệt pin"
+      ],
+      "correctIndices": [0],
+      "explanation": "Trong chuẩn Unix, tiến trình bị giết bởi tín hiệu `N` thường trả exit code `128 + N`. Vì `SIGKILL = 9`, mã `137` hầu như luôn là dấu vết của `OOM Killer` (hoặc ai đó chạy `kill -9`). Kiểm tra nhanh bằng `dmesg -T | grep -i oom` hoặc cgroup events! Chốt ngắn: \"Exit code `137` = `SIGKILL` -> check OOM đầu tiên.\"",
+      "points": 1,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "os-observability-debug",
+      "level": "apply",
+      "hint": "Thử tính `137 - 128` xem ra số của tín hiệu Linux quen thuộc nào?",
+      "analogy": "Phát hiện bảng cháy nổ ghi mã số `9` (SIGKILL) vì thang máy quá tải trọng lượng RAM.",
+      "optionExplanations": {
+        "1": "Mã thoát thành công luôn là `0`.",
+        "2": "Lỗi DNS không trả exit code `137`.",
+        "3": "Không liên quan thiết bị ngoại vi máy dev."
+      }
+    },
+    {
+      "question": "Biểu đồ CPU cho thấy `%us` chỉ 15% nhưng `%sy` (Kernel Space) vọt lên 75%. Những thủ phạm hợp lý nhất bạn nên soi bằng `strace -c` và `pidstat -w 1` là gì?",
+      "questionType": "multi",
+      "options": [
+        "Ứng dụng gọi `syscall` lắt nhắt tần suất cực cao (như `write` từng 1 byte không buffer)",
+        "Xảy ra `Context Switch Storm` do quá nhiều thread tranh nhau CPU",
+        "Tranh chấp khóa nặng khiến hàng loạt thread liên tục gọi `futex` vào kernel để ngủ/đánh thức",
+        "Màn hình máy tính bị chỉnh độ sáng xuống mức thấp nhất"
+      ],
+      "correctIndices": [0, 1, 2],
+      "explanation": "`%sy` cao nghĩa là nhân OS đang phải làm việc quần quật hơn cả code ứng dụng! Ba nguyên nhân kinh điển nhất luôn là: syscall dày không gom buffer, bão context switch và lock contention (`futex`). Chốt ngắn: \"`%sy` cao = soi `syscall`, `ctx switch`, `futex`.\"",
+      "points": 2,
+      "durationSeconds": 60,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "os-observability-debug",
+      "level": "apply",
+      "hint": "Hỏi xem việc gì khiến app phải bấm chuông gọi phòng kỹ thuật Kernel liên tục?",
+      "analogy": "Khách ngồi không (15%) còn quản lý chạy bở hơi tai (75%) vì khách bấm chuông lắt nhắt và cãi nhau tranh chìa khóa.",
+      "optionExplanations": {
+        "3": "Độ sáng màn hình hoàn toàn không ảnh hưởng `%sy`."
+      }
+    },
+    {
+      "question": "Lưu ý quan trọng nào cần nhớ trước khi chạy lệnh `strace` gắn thẳng vào một Process production đang chịu tải rất cao?",
+      "questionType": "single",
+      "options": [
+        "`strace` luôn giúp ứng dụng chạy nhanh gấp đôi khi đang theo dõi",
+        "`strace` tự động sửa mọi lỗ hổng bảo mật trong bộ nhớ RAM vật lý",
+        "`strace` tự động tắt toàn bộ card mạng để ghi lại file log hệ thống",
+        "`strace` dừng app ở mỗi syscall (`ptrace`), dễ làm chậm prod nóng"
+      ],
+      "correctIndices": [3],
+      "explanation": "`strace` dùng cơ chế `ptrace` chuyển ngữ cảnh tới 2 lần cho mỗi syscall của tiến trình bị soi. Trên production nóng (hàng trăm nghìn RPS), hãy tránh trace full log kéo dài — ưu tiên công cụ nhẹ hơn như `perf` hoặc eBPF (`bpftrace`). Chốt ngắn: \"`strace` soi cực rõ, nhưng nặng tay trên prod nóng.\"",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "os-observability-debug",
+      "level": "understand",
+      "hint": "Giống việc mỗi lần khách bấm chuông lại có thanh tra chặn hỏi ghi chép 2 lần.",
+      "analogy": "Rất tuyệt khi khám phòng thí nghiệm, nhưng dễ gây ùn tắc nếu đứng chặn ngay cửa ra vào giờ cao điểm.",
+      "optionExplanations": {
+        "0": "Ngược lại, nó gây suy giảm thông lượng rõ rệt.",
+        "1": "`strace` là công cụ quan sát/gỡ lỗi, không phải bản vá bảo mật.",
+        "2": "Không cần tắt card mạng khi dùng `strace`."
+      }
+    },
+    {
+      "question": "Quy tắc chọn mô hình đồng thời hợp lý nhất cho 2 loại workload phổ biến là gì?",
+      "questionType": "single",
+      "options": [
+        "Cả CPU-bound lẫn I/O-bound đều luôn tạo đúng 10.000 OS Thread",
+        "Cả hai đều luôn chạy tốt nhất trên đúng 1 Thread blocking duy nhất",
+        "CPU-bound dùng `epoll` 1 luồng; I/O-bound dùng 1.000 Process tính toán",
+        "CPU-bound: pool sát Core; I/O-bound: event loop / virtual thread"
+      ],
+      "correctIndices": [3],
+      "explanation": "Khép lại toàn bộ lộ trình 4 phần: hiểu phần cứng (`Core`, `Cache`), hiểu `OS` (`Process`, `Thread`, `Virtual Memory`), hiểu đồng bộ (`Mutex`, `Deadlock`) và hiểu `I/O` (`epoll`/`io_uring`) là để chọn ĐÚNG công cụ cho từng workload! Chốt ngắn: \"CPU-bound → bám Core; I/O-bound → non-blocking / event loop.\"",
+      "points": 2,
+      "durationSeconds": 45,
+      "mediaType": "none",
+      "mediaContent": "",
+      "topic": "os-observability-debug",
+      "level": "apply",
+      "hint": "Ghép lại bài học về chi phí Context Switch (CPU-bound) và bài toán C10K (I/O-bound).",
+      "analogy": "Việc nặng tay cần đúng số đầu bếp đứng bếp; việc canh hàng nghìn nồi chờ sôi cần bảng chuông thông minh.",
+      "optionExplanations": {
+        "0": "10.000 OS Thread gây bão Context Switch cho CPU-bound và tốn hàng chục GB Stack.",
+        "1": "1 thread blocking không tận dụng được đa nhân và kẹt cứng ở bài toán C10K.",
+        "2": "Đảo ngược hoàn toàn điểm mạnh của hai kiến trúc."
+      }
+    }
+  ]
+}
