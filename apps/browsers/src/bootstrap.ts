@@ -3,9 +3,11 @@ import { createRouter, createWebHistory, RouterView } from 'vue-router';
 
 import { setupOperonVxeTable } from '@operon/common-ui';
 import {
+  consumeHashGatewayEnrollment,
   createMockKernel,
+  getActiveGatewayBaseUrl,
   KERNEL_INJECTION_KEY,
-  resolveWebGatewayToken,
+  resolveActiveGatewayToken,
   setGatewayAuthRequired,
 } from '@operon/kernel';
 import { initPreferences, preferences } from '@operon/preferences';
@@ -22,6 +24,7 @@ import { useBrowserNotificationStore } from './stores/notification';
 export async function bootstrap(
   namespace = import.meta.env.PROD ? 'operon-browser' : 'operon-browsers-dev',
 ) {
+  consumeHashGatewayEnrollment();
   await initPreferences({
     namespace,
   });
@@ -79,7 +82,8 @@ export async function bootstrap(
       onUnauthorized: () => {
         setGatewayAuthRequired(true);
       },
-      resolveToken: resolveWebGatewayToken,
+      resolveBaseUrl: getActiveGatewayBaseUrl,
+      resolveToken: resolveActiveGatewayToken,
     },
   );
   app.provide(KERNEL_INJECTION_KEY, mockKernel);

@@ -25,6 +25,8 @@ export interface KernelApiContext {
   ) => Promise<T>;
   /** Base URL / port of local gateway (default: 8765) */
   gatewayPort: number;
+  /** Optional explicit gateway origin URL (e.g. https://pc.ts.net) for multi-node standalone clients */
+  gatewayBaseUrl?: string;
 }
 
 export type NotificationPlatform = 'pwa' | 'tauri' | 'web';

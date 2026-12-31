@@ -42,6 +42,7 @@ import BrowserFormSheet from '../components/browsers/browser-form-sheet.vue';
 import CommandCenterHud from '../components/browsers/command-center-hud.vue';
 import ProfilesPanel from '../components/browsers/profiles-panel.vue';
 import SseMissionPanel from '../components/browsers/sse-mission-panel.vue';
+import GatewayNodeSwitcher from '../components/GatewayNodeSwitcher.vue';
 import { useBrowserActions } from '../composables/use-browser-actions';
 import { useBrowserDialogs } from '../composables/use-browser-dialogs';
 import { useBrowserLiveSync } from '../composables/use-browser-live-sync';
@@ -52,11 +53,13 @@ import { useBrowserEventsStore } from '../stores/browser-events';
 import { useBrowserSessionsStore } from '../stores/browser-sessions';
 import { useBrowserTrashStore } from '../stores/browser-trash';
 import { useBrowsersStore } from '../stores/browsers';
+import { useBrowserNotificationStore } from '../stores/notification';
 import { useProxiesStore } from '../stores/proxies';
 
 defineOptions({ name: 'BrowsersView' });
 
 const isStandalone = useIsStandalone();
+const notificationStore = isStandalone ? useBrowserNotificationStore() : null;
 
 function createAsyncPanel(loader: () => Promise<any>) {
   return defineAsyncComponent({
@@ -453,11 +456,22 @@ async function handleRefreshActive() {
           @open-settings="settingsOpen = true"
         />
 
+        <GatewayNodeSwitcher
+          v-if="isStandalone"
+          class="hidden sm:inline-flex"
+        />
+
         <StandaloneHeaderControls v-if="isStandalone" current-app-id="browser">
           <template #notification>
             <BrowserNotificationBell />
           </template>
           <template #mobile-actions>
+            <DropdownMenuItem
+              @select="notificationStore?.openGatewayDialog('nodes')"
+            >
+              <Server />
+              <span>{{ $t('browsers.nodes_manage_menu') }}</span>
+            </DropdownMenuItem>
             <DropdownMenuItem @select="batchOpen = true">
               <Layers />
               <span>{{ $t('browsers.batch_btn') }}</span>

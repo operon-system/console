@@ -4,6 +4,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue';
 
 import { createOperonClient } from '@operon/sdk';
 
+import { resolveGatewayBaseUrl } from './gateway-nodes';
 import { useKernel } from './tokens';
 
 export type GatewayStatus = 'checking' | 'healthy' | 'unreachable';
@@ -24,9 +25,7 @@ export function getGatewayInstallInfo(
     navigator.userAgent.toLowerCase().includes('windows');
   const base = `https://github.com/${repo}/releases/latest`;
   return {
-    command: isWindows
-      ? `irm ${base}/download/install.ps1 | iex`
-      : `curl -fsSL ${base}/download/install.sh | sh`,
+    command: isWindows ? `irm ${base}/download/install.ps1 | iex` : '',
     platform: isWindows ? 'windows' : 'unix',
     releasesUrl: base,
   };
@@ -35,6 +34,8 @@ export function getGatewayInstallInfo(
 export interface GatewayHeartbeatOptions {
   /** Start polling automatically on mount (default: true) */
   autoStart?: boolean;
+  /** Override gateway origin URL (e.g. https://pc.ts.net). Takes precedence over port. */
+  baseUrl?: string;
   /** Polling interval in milliseconds (default: 5000) */
   intervalMs?: number;
   /** Override gateway port (defaults to kernel.api.gatewayPort or 8765) */
@@ -45,9 +46,10 @@ export interface GatewayHeartbeatOptions {
 
 type GatewayMonitor = ReturnType<typeof createGatewayMonitor>;
 
-const gatewayMonitors = new Map<number, GatewayMonitor>();
+const gatewayMonitors = new Map<string, GatewayMonitor>();
 
 function createGatewayMonitor(
+  baseUrl: string,
   port: number,
   initialIntervalMs: number,
   initialTimeoutMs: number,
@@ -107,7 +109,7 @@ function createGatewayMonitor(
     const controller = new AbortController();
     activeController = controller;
     const sdk = createOperonClient({
-      baseUrl: `http://127.0.0.1:${port}`,
+      baseUrl,
       timeoutMs,
     });
 
@@ -200,11 +202,12 @@ function createGatewayMonitor(
     if (subscriberCount === 0) {
       detachWindowListeners();
       stop();
-      gatewayMonitors.delete(port);
+      gatewayMonitors.delete(baseUrl);
     }
   }
 
   return {
+    baseUrl,
     checkNow,
     configure,
     error: lastError,
@@ -237,30 +240,50 @@ export function isNetworkUnreachableError(err: unknown): boolean {
 }
 
 /**
- * Returns the latest cached status for the device-local Operon gateway monitor on `port`.
+ * Returns the latest cached status for the device-local or remote Operon gateway monitor.
  */
-export function getGatewayStatus(port = 8765): GatewayStatus {
-  return gatewayMonitors.get(port)?.status.value ?? 'checking';
+export function getGatewayStatus(
+  target: number | string = 8765,
+): GatewayStatus {
+  return (
+    gatewayMonitors.get(resolveGatewayBaseUrl(target))?.status.value ??
+    'checking'
+  );
 }
 
 /**
- * Polls the device-local Operon gateway (`GET /api/v1/health`) on loopback
+ * Polls the device-local or enrolled remote Operon gateway (`GET /api/v1/health`)
  * to determine whether the gateway is healthy and ready for UI interaction.
- * Shares a singleton monitor per gateway port so multiple UI surfaces stay in sync.
+ * Shares a singleton monitor per gateway origin so multiple UI surfaces stay in sync.
  */
 export function useGatewayHeartbeat(options: GatewayHeartbeatOptions = {}) {
   const kernel = useKernel();
-  const port = options.port ?? kernel.api.gatewayPort ?? 8765;
+  const baseUrl = resolveGatewayBaseUrl(
+    options.baseUrl ??
+      options.port ??
+      kernel.api.gatewayBaseUrl ??
+      kernel.api.gatewayPort ??
+      8765,
+  );
+  const parsedPort = (() => {
+    try {
+      const url = new URL(baseUrl);
+      if (url.port) return Number(url.port);
+      return url.protocol === 'https:' ? 443 : 80;
+    } catch {
+      return options.port ?? kernel.api.gatewayPort ?? 8765;
+    }
+  })();
   const intervalMs = options.intervalMs ?? 5000;
   const timeoutMs = options.timeoutMs ?? 2000;
   const autoStart = options.autoStart ?? true;
 
-  let monitor = gatewayMonitors.get(port);
+  let monitor = gatewayMonitors.get(baseUrl);
   if (monitor) {
     monitor.configure(options.intervalMs, options.timeoutMs);
   } else {
-    monitor = createGatewayMonitor(port, intervalMs, timeoutMs);
-    gatewayMonitors.set(port, monitor);
+    monitor = createGatewayMonitor(baseUrl, parsedPort, intervalMs, timeoutMs);
+    gatewayMonitors.set(baseUrl, monitor);
   }
 
   if (autoStart) {
@@ -269,6 +292,7 @@ export function useGatewayHeartbeat(options: GatewayHeartbeatOptions = {}) {
   }
 
   return {
+    baseUrl: monitor.baseUrl,
     checkNow: monitor.checkNow,
     error: monitor.error,
     health: monitor.health,

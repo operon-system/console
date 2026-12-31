@@ -11,6 +11,8 @@ import type { KernelApiContext } from './types';
 
 import { createGatewayEndpointFetch, createOperonClient } from '@operon/sdk';
 
+import { resolveGatewayBaseUrl } from './gateway-nodes';
+
 export type {
   ChatRecallMatch,
   SkillRecord,
@@ -24,10 +26,13 @@ export type {
  * loopback fetcher (`api.localGatewayFetch`).
  */
 export function createKernelGatewayClient(
-  api: Pick<KernelApiContext, 'gatewayPort' | 'localGatewayFetch'>,
+  api: Pick<
+    KernelApiContext,
+    'gatewayBaseUrl' | 'gatewayPort' | 'localGatewayFetch'
+  >,
 ): OperonClient {
   return createOperonClient({
-    baseUrl: `http://127.0.0.1:${api.gatewayPort}`,
+    baseUrl: resolveGatewayBaseUrl(api.gatewayBaseUrl ?? api.gatewayPort),
     fetch: createGatewayEndpointFetch(api.localGatewayFetch),
   });
 }

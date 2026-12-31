@@ -2,6 +2,7 @@ export * from './background-tasks';
 export * from './client';
 export * from './errors';
 export * from './gateway-events';
+export * from './gateway-nodes';
 export * from './heartbeat';
 export * from './mock';
 export * from './process-stream';

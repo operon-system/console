@@ -7,37 +7,32 @@ import type {
 import { computed, watch } from 'vue';
 import { RouterView } from 'vue-router';
 
-import { GatewayAuthDialog, GatewayConnectBanner } from '@operon/common-ui';
+import { GatewayAuthDialog } from '@operon/common-ui';
 import {
   gatewayAuthRequired,
+  getActiveGatewayNode,
   getGatewayInstallInfo,
   setGatewayAuthRequired,
-  setWebGatewayToken,
+  setGatewayNodeToken,
   useGatewayHeartbeat,
 } from '@operon/kernel';
 import { preferences } from '@operon/preferences';
 
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  toast,
-  Toaster,
-} from '@operon-core/shadcn-ui';
+import { toast, Toaster } from '@operon-core/shadcn-ui';
 
 import { $t } from '../locales';
 import {
   GATEWAY_STATUS_NOTIFICATION_ID,
   useBrowserNotificationStore,
 } from '../stores/notification';
+import GatewayNodesDialog from './GatewayNodesDialog.vue';
 
 defineOptions({ name: 'BrowserStandaloneShell' });
 
 const gateway = useGatewayHeartbeat({ intervalMs: 5000 });
 const notificationStore = useBrowserNotificationStore();
 const installInfo = getGatewayInstallInfo();
+const activeNode = getActiveGatewayNode();
 
 const isWindows = computed(() => installInfo.platform === 'windows');
 const isSafari = computed(() => {
@@ -96,25 +91,27 @@ watch(
     }
     if (authRequired) {
       notificationStore.push({
-        actionLabel: $t('browsers.standalone_auth_btn'),
-        body: $t('browsers.standalone_auth_desc'),
+        actionLabel: $t('browsers.empty_auth_cta'),
+        body: $t('browsers.empty_auth_desc'),
         channels: ['in-app'],
         id: GATEWAY_STATUS_NOTIFICATION_ID,
         severity: 'warning',
         state: { action: 'gateway-connect' },
-        title: $t('browsers.standalone_auth_title'),
+        title: $t('browsers.empty_auth_title', { name: activeNode.name }),
       });
       return;
     }
     if (status === 'unreachable') {
       notificationStore.push({
-        actionLabel: $t('browsers.standalone_pair_connect'),
-        body: $t('browsers.standalone_cli_desc'),
+        actionLabel: $t('browsers.empty_disconnected_cta'),
+        body: $t('browsers.empty_disconnected_desc'),
         channels: ['in-app'],
         id: GATEWAY_STATUS_NOTIFICATION_ID,
         severity: 'warning',
         state: { action: 'gateway-connect' },
-        title: $t('browsers.standalone_cli_title'),
+        title: $t('browsers.empty_disconnected_title', {
+          name: activeNode.name,
+        }),
       });
     }
   },
@@ -122,7 +119,7 @@ watch(
 );
 
 function handlePaired(token: string) {
-  setWebGatewayToken(token);
+  setGatewayNodeToken(activeNode.id, token);
   toast.success($t('browsers.standalone_pair_success'));
 }
 </script>
@@ -133,43 +130,26 @@ function handlePaired(token: string) {
       <RouterView />
     </main>
 
-    <Dialog v-model:open="notificationStore.gatewayDialogOpen">
-      <DialogContent class="sm:max-w-xl">
-        <DialogHeader>
-          <DialogTitle>
-            {{
-              gatewayAuthRequired
-                ? $t('browsers.standalone_auth_title')
-                : $t('browsers.standalone_cli_title')
-            }}
-          </DialogTitle>
-          <DialogDescription>
-            {{
-              gatewayAuthRequired
-                ? $t('browsers.standalone_auth_desc')
-                : $t('browsers.standalone_cli_desc')
-            }}
-          </DialogDescription>
-        </DialogHeader>
-        <GatewayConnectBanner
-          :auth-required="gatewayAuthRequired"
-          :install-command="installInfo.command"
-          :is-checking="gateway.isProbing.value"
-          :is-safari="isSafari"
-          :is-windows="isWindows"
-          :labels="bannerLabels"
-          :releases-url="installInfo.releasesUrl"
-          :status="gateway.status.value"
-          @open-pair="
-            notificationStore.gatewayDialogOpen = false;
-            setGatewayAuthRequired(true);
-          "
-          @retry="gateway.checkNow(true)"
-        />
-      </DialogContent>
-    </Dialog>
+    <GatewayNodesDialog
+      v-model:open="notificationStore.gatewayDialogOpen"
+      v-model:tab="notificationStore.gatewayDialogTab"
+      :auth-required="gatewayAuthRequired"
+      :banner-labels="bannerLabels"
+      :install-command="installInfo.command"
+      :is-checking="gateway.isProbing.value"
+      :is-safari="isSafari"
+      :is-windows="isWindows"
+      :releases-url="installInfo.releasesUrl"
+      :status="gateway.status.value"
+      @open-pair="
+        notificationStore.gatewayDialogOpen = false;
+        setGatewayAuthRequired(true);
+      "
+      @retry="gateway.checkNow(true)"
+    />
 
     <GatewayAuthDialog
+      :gateway-base-url="activeNode.baseUrl"
       :labels="authDialogLabels"
       :open="gatewayAuthRequired"
       reload-on-pair

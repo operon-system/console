@@ -18,6 +18,8 @@ import {
 } from '@operon/common-ui';
 import {
   gatewayAuthRequired,
+  getActiveGatewayNode,
+  setGatewayAuthRequired,
   useGatewayHeartbeat,
   useIsStandalone,
 } from '@operon/kernel';
@@ -45,6 +47,7 @@ import {
   Laptop,
   PanelRightOpen,
   Plug,
+  RefreshCw,
   Upload,
 } from '@lucide/vue';
 
@@ -106,11 +109,34 @@ const emit = defineEmits<{
 const isStandalone = useIsStandalone();
 const gateway = useGatewayHeartbeat({ autoStart: false });
 const notificationStore = isStandalone ? useBrowserNotificationStore() : null;
+const activeNodeName = computed(() =>
+  isStandalone ? getActiveGatewayNode().name : 'Local',
+);
 const showStandaloneConnect = computed(
   () =>
     isStandalone &&
     (gateway.status.value === 'unreachable' || gatewayAuthRequired.value),
 );
+const emptyTitle = computed(() => {
+  if (showStandaloneConnect.value && !isFiltered.value) {
+    return gatewayAuthRequired.value
+      ? $t('browsers.empty_auth_title', { name: activeNodeName.value })
+      : $t('browsers.empty_disconnected_title', { name: activeNodeName.value });
+  }
+  return isFiltered.value
+    ? $t('browsers.empty_filtered_title')
+    : $t('browsers.empty_title');
+});
+const emptyDescription = computed(() => {
+  if (showStandaloneConnect.value && !isFiltered.value) {
+    return gatewayAuthRequired.value
+      ? $t('browsers.empty_auth_desc')
+      : $t('browsers.empty_disconnected_desc');
+  }
+  return isFiltered.value
+    ? $t('browsers.empty_filtered_desc')
+    : $t('browsers.empty_description');
+});
 
 const store = useBrowsersStore();
 const driversStore = useBrowserDriversStore();
@@ -1001,33 +1027,48 @@ async function handleCancelDriverLaunch(version: string) {
       <template #empty>
         <EmptyState
           class="min-h-[200px]"
-          :description="
-            isFiltered
-              ? $t('browsers.empty_filtered_desc')
-              : $t('browsers.empty_description')
-          "
-          :title="
-            isFiltered
-              ? $t('browsers.empty_filtered_title')
-              : $t('browsers.empty_title')
-          "
+          :description="emptyDescription"
+          :title="emptyTitle"
         >
-          <Button
+          <div
             v-if="showStandaloneConnect && !isFiltered"
-            size="sm"
-            variant="outline"
-            data-testid="standalone-empty-connect"
-            @click="notificationStore?.openGatewayDialog()"
+            class="flex flex-wrap items-center justify-center gap-2"
           >
-            <Plug data-icon="inline-start" />
-            <span>
-              {{
-                gatewayAuthRequired
-                  ? $t('browsers.standalone_auth_btn')
-                  : $t('browsers.standalone_pair_connect')
-              }}
-            </span>
-          </Button>
+            <Button
+              v-if="gatewayAuthRequired"
+              size="sm"
+              variant="default"
+              data-testid="standalone-empty-auth"
+              @click="setGatewayAuthRequired(true)"
+            >
+              <Plug data-icon="inline-start" />
+              <span>{{ $t('browsers.empty_auth_cta') }}</span>
+            </Button>
+            <template v-else>
+              <Button
+                size="sm"
+                variant="default"
+                data-testid="standalone-empty-connect"
+                @click="notificationStore?.openGatewayDialog('nodes')"
+              >
+                <Plug data-icon="inline-start" />
+                <span>{{ $t('browsers.empty_disconnected_cta') }}</span>
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                :disabled="gateway.isProbing.value"
+                data-testid="standalone-empty-retry"
+                @click="gateway.checkNow(true)"
+              >
+                <RefreshCw
+                  data-icon="inline-start"
+                  :class="gateway.isProbing.value && 'animate-spin'"
+                />
+                <span>{{ $t('browsers.standalone_retry_btn') }}</span>
+              </Button>
+            </template>
+          </div>
         </EmptyState>
       </template>
 

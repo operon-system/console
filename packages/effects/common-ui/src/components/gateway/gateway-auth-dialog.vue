@@ -41,12 +41,14 @@ defineOptions({ name: 'GatewayAuthDialog' });
 
 const props = withDefaults(
   defineProps<{
+    gatewayBaseUrl?: string;
     gatewayPort?: number;
     labels?: GatewayAuthDialogLabels;
     open: boolean;
     reloadOnPair?: boolean;
   }>(),
   {
+    gatewayBaseUrl: undefined,
     gatewayPort: 8765,
     labels: undefined,
     reloadOnPair: false,
@@ -62,6 +64,12 @@ const tokenInput = ref('');
 const errorMessage = ref('');
 const submitting = ref(false);
 const copied = ref(false);
+
+const targetBaseUrl = computed(
+  () =>
+    props.gatewayBaseUrl?.trim().replace(/\/+$/, '') ||
+    `http://127.0.0.1:${props.gatewayPort}`,
+);
 
 const readTokenCommand = computed(() => {
   if (typeof navigator !== 'undefined' && /Win/i.test(navigator.platform)) {
@@ -95,7 +103,7 @@ const copy = computed(() => ({
     props.labels?.tokenPlaceholder ?? 'opn_tok_... or gateway.token',
   unreachable:
     props.labels?.unreachable ??
-    'Local gateway is unreachable on 127.0.0.1:8765.',
+    `Gateway is unreachable on ${targetBaseUrl.value}.`,
 }));
 
 watch(
@@ -127,16 +135,13 @@ async function handleConnect() {
   errorMessage.value = '';
 
   try {
-    const res = await fetch(
-      `http://127.0.0.1:${props.gatewayPort}/api/v1/system/info`,
-      {
-        cache: 'no-store',
-        headers: {
-          Authorization: `Bearer ${clean}`,
-        },
-        method: 'GET',
+    const res = await fetch(`${targetBaseUrl.value}/api/v1/system/info`, {
+      cache: 'no-store',
+      headers: {
+        Authorization: `Bearer ${clean}`,
       },
-    );
+      method: 'GET',
+    });
 
     if (res.status === 401) {
       errorMessage.value = copy.value.invalidToken;

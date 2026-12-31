@@ -2,6 +2,8 @@ import type { AuthTokenProvider, OperonEvent } from '@operon/sdk';
 
 import { subscribeOperonEvents } from '@operon/sdk';
 
+import { resolveGatewayBaseUrl } from './gateway-nodes';
+
 export type GatewaySseStatus = 'connecting' | 'error' | 'open';
 
 export interface GatewayEventListener {
@@ -28,26 +30,26 @@ export function registerGatewayTokenResolver(
   cachedTokenResolver = resolver;
 }
 
-const gatewaySseHubs = new Map<number, GatewaySseHub>();
+const gatewaySseHubs = new Map<string, GatewaySseHub>();
 
-function getOrCreateHub(port: number): GatewaySseHub {
-  let hub = gatewaySseHubs.get(port);
+function getOrCreateHub(baseUrl: string): GatewaySseHub {
+  let hub = gatewaySseHubs.get(baseUrl);
   if (!hub) {
     hub = {
       listeners: new Set(),
       status: 'connecting',
       stop: null,
     };
-    gatewaySseHubs.set(port, hub);
+    gatewaySseHubs.set(baseUrl, hub);
   }
   return hub;
 }
 
-function ensureHubSource(port: number, hub: GatewaySseHub) {
+function ensureHubSource(baseUrl: string, hub: GatewaySseHub) {
   if (typeof fetch === 'undefined' || hub.stop) return;
   hub.status = 'connecting';
   hub.stop = subscribeOperonEvents({
-    baseUrl: `http://127.0.0.1:${port}`,
+    baseUrl,
     token: () =>
       typeof cachedTokenResolver === 'function'
         ? cachedTokenResolver()
@@ -88,16 +90,17 @@ function ensureHubSource(port: number, hub: GatewaySseHub) {
 }
 
 /**
- * Subscribe to the device-local gateway SSE stream via a single multiplexed
- * authenticated fetch stream per port. Avoids browser HTTP/1.1 connection exhaustion.
+ * Subscribe to the device-local or enrolled remote gateway SSE stream via a
+ * single multiplexed authenticated fetch stream per origin.
  */
 export function subscribeGatewayEvents(
-  port: number,
+  target: number | string,
   listener: GatewayEventListener,
 ): () => void {
-  const hub = getOrCreateHub(port);
+  const baseUrl = resolveGatewayBaseUrl(target);
+  const hub = getOrCreateHub(baseUrl);
   hub.listeners.add(listener);
-  ensureHubSource(port, hub);
+  ensureHubSource(baseUrl, hub);
 
   if (hub.stop && hub.status === 'open') {
     listener.onOpen?.();
@@ -109,7 +112,7 @@ export function subscribeGatewayEvents(
       hub.stop?.();
       hub.stop = null;
       hub.status = 'connecting';
-      gatewaySseHubs.delete(port);
+      gatewaySseHubs.delete(baseUrl);
     }
   };
 }

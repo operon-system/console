@@ -82,21 +82,24 @@ export const useBrowserEventsStore = defineStore('browsers:events', () => {
   function subscribeEvents() {
     if (unsubscribeSse) return;
     sseStatus.value = 'connecting';
-    unsubscribeSse = subscribeGatewayEvents(kernel.api.gatewayPort, {
-      onError: (nextStatus) => {
-        sseStatus.value = nextStatus;
+    unsubscribeSse = subscribeGatewayEvents(
+      kernel.api.gatewayBaseUrl ?? kernel.api.gatewayPort,
+      {
+        onError: (nextStatus) => {
+          sseStatus.value = nextStatus;
+        },
+        onEvent: (event) => {
+          const data = event as Record<string, any>;
+          sseStatus.value = 'open';
+          for (const listener of listeners) {
+            listener(data);
+          }
+        },
+        onOpen: () => {
+          sseStatus.value = 'open';
+        },
       },
-      onEvent: (event) => {
-        const data = event as Record<string, any>;
-        sseStatus.value = 'open';
-        for (const listener of listeners) {
-          listener(data);
-        }
-      },
-      onOpen: () => {
-        sseStatus.value = 'open';
-      },
-    });
+    );
   }
 
   function unsubscribeEvents() {

@@ -4,11 +4,14 @@ import { reactive } from 'vue';
 
 import { KernelApiError } from './errors';
 import { registerGatewayTokenResolver } from './gateway-events';
+import { isLoopbackBaseUrl, resolveGatewayBaseUrl } from './gateway-nodes';
 import { isLoopbackHost } from './web-gateway-token';
 
 export interface MockKernelOptions {
   /** Called when the local gateway returns HTTP 401 so web UIs can trigger token pairing. */
   onUnauthorized?: () => void;
+  /** Optional dynamic gateway origin provider (e.g. active node in multi-device web clients). */
+  resolveBaseUrl?: () => string;
   /** Custom token provider (e.g. web sessionStorage token store on standalone remote apps). */
   resolveToken?: () => Promise<string | undefined> | string | undefined;
   /** Skip the eager workspace refresh on creation (useful for offline-only apps like Quiz). */
@@ -24,9 +27,18 @@ export function createMockKernel(
   options?: MockKernelOptions,
 ): KernelContext {
   const defaultGatewayPort = 8765;
+  const resolveTargetBaseUrl = () =>
+    resolveGatewayBaseUrl(
+      options?.resolveBaseUrl?.() ??
+        overrides?.api?.gatewayBaseUrl ??
+        overrides?.api?.gatewayPort ??
+        defaultGatewayPort,
+    );
   let devTokenPromise: null | Promise<null | string> = null;
 
-  async function resolveDevToken(): Promise<null | string> {
+  async function resolveDevToken(
+    targetBaseUrl?: string,
+  ): Promise<null | string> {
     if (options?.resolveToken) {
       const rawToken = await options.resolveToken();
       const provided = rawToken?.trim();
@@ -35,7 +47,12 @@ export function createMockKernel(
     if (overrides?.auth?.accessToken) {
       return overrides.auth.accessToken;
     }
-    if (typeof window === 'undefined' || !isLoopbackHost()) {
+    const effectiveTarget = targetBaseUrl ?? resolveTargetBaseUrl();
+    if (
+      typeof window === 'undefined' ||
+      !isLoopbackHost() ||
+      !isLoopbackBaseUrl(effectiveTarget)
+    ) {
       return null;
     }
     if (!devTokenPromise) {
@@ -64,12 +81,13 @@ export function createMockKernel(
     fetchOptions?: RequestInit & { silent?: boolean },
   ) => {
     const method = fetchOptions?.method || 'GET';
+    const targetBaseUrl = resolveTargetBaseUrl();
     const url = endpoint.startsWith('http')
       ? endpoint
-      : `http://127.0.0.1:${defaultGatewayPort}${endpoint}`;
+      : `${targetBaseUrl}${endpoint}`;
     const headers = new Headers(fetchOptions?.headers);
     if (!headers.has('Authorization')) {
-      const token = await resolveDevToken();
+      const token = await resolveDevToken(targetBaseUrl);
       if (token) {
         headers.set('Authorization', `Bearer ${token}`);
       }
@@ -249,6 +267,7 @@ export function createMockKernel(
     account,
     auth,
     api: {
+      gatewayBaseUrl: resolveTargetBaseUrl(),
       gatewayPort: defaultGatewayPort,
       localGatewayFetch,
       ...overrides?.api,
