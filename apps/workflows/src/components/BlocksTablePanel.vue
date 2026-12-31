@@ -185,10 +185,7 @@ watch(
             {{ $t('workflows.versionBadge', { ver: row.activeVersion }) }}
           </Badge>
           <template v-if="row.candidateVersion && row.candidateSteps">
-            <Badge
-              class="border-amber-500/40 bg-amber-500/10 text-amber-500"
-              variant="outline"
-            >
+            <Badge variant="warning">
               <Sparkles class="mr-1 size-3" />
               v{{ row.candidateVersion }}
             </Badge>

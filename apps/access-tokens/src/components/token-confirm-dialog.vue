@@ -3,18 +3,7 @@ import type { AccessTokenRecord } from '@operon/sdk';
 
 import { computed, watch } from 'vue';
 
-import { useAsyncAction } from '@operon/common-ui';
-
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@operon-core/shadcn-ui';
+import { ConfirmActionDialog, useAsyncAction } from '@operon/common-ui';
 
 import { $t } from '../locales';
 import { useAccessTokensStore } from '../stores/access-tokens';
@@ -33,7 +22,7 @@ const emit = defineEmits<{
 const open = defineModel<boolean>('open', { default: false });
 
 const store = useAccessTokensStore();
-const { clearError, execute, isLoading } = useAsyncAction();
+const { clearError, error, execute, isLoading } = useAsyncAction();
 
 const isRevoke = computed(() => props.action === 'revoke');
 
@@ -78,49 +67,35 @@ async function handleConfirm() {
 </script>
 
 <template>
-  <AlertDialog v-model:open="open">
-    <AlertDialogContent>
-      <AlertDialogHeader>
-        <AlertDialogTitle>
-          {{
-            isRevoke
-              ? $t('access-tokens.revoke_title')
-              : $t('access-tokens.delete_title')
-          }}
-        </AlertDialogTitle>
-        <AlertDialogDescription>
-          {{
-            isRevoke
-              ? $t('access-tokens.revoke_desc', { name: target?.name ?? '' })
-              : $t('access-tokens.delete_desc', { name: target?.name ?? '' })
-          }}
-        </AlertDialogDescription>
-      </AlertDialogHeader>
-
-      <div
-        v-if="target"
-        class="border-border bg-muted/40 flex items-center justify-between rounded-md border px-3 py-2 text-xs"
+  <ConfirmActionDialog
+    v-model:open="open"
+    :cancel-text="$t('common.cancel')"
+    :confirm-text="
+      isRevoke ? $t('access-tokens.action_revoke') : $t('common.delete')
+    "
+    :description="
+      isRevoke
+        ? $t('access-tokens.revoke_desc', { name: target?.name ?? '' })
+        : $t('access-tokens.delete_desc', { name: target?.name ?? '' })
+    "
+    :disabled="!target"
+    :error="error?.message"
+    :loading="isLoading"
+    :title="
+      isRevoke
+        ? $t('access-tokens.revoke_title')
+        : $t('access-tokens.delete_title')
+    "
+    @confirm="handleConfirm"
+  >
+    <div
+      v-if="target"
+      class="border-border bg-muted/40 flex items-center justify-between rounded-md border px-3 py-2 text-xs"
+    >
+      <span class="font-medium">{{ target.name }}</span>
+      <code class="text-muted-foreground font-mono"
+        >{{ target.tokenPrefix }}...</code
       >
-        <span class="font-medium">{{ target.name }}</span>
-        <code class="text-muted-foreground font-mono"
-          >{{ target.tokenPrefix }}...</code
-        >
-      </div>
-
-      <AlertDialogFooter>
-        <AlertDialogCancel :disabled="isLoading" @click="open = false">
-          {{ $t('common.cancel') }}
-        </AlertDialogCancel>
-        <AlertDialogAction
-          variant="destructive"
-          :disabled="isLoading || !target"
-          @click.prevent="handleConfirm"
-        >
-          {{
-            isRevoke ? $t('access-tokens.action_revoke') : $t('common.delete')
-          }}
-        </AlertDialogAction>
-      </AlertDialogFooter>
-    </AlertDialogContent>
-  </AlertDialog>
+    </div>
+  </ConfirmActionDialog>
 </template>

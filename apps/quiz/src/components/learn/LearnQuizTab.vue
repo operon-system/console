@@ -403,7 +403,7 @@ usePlayShortcuts({
               })
             }}
           </span>
-          <span class="font-medium text-emerald-600 dark:text-emerald-400">
+          <span class="font-medium text-success">
             {{ $t('quiz.learnCorrectCount', { ok: summary.ok }) }}
           </span>
         </div>

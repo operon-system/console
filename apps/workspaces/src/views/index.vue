@@ -13,6 +13,7 @@ import {
   downloadCsv,
   EmptyState,
   isInteractiveVxeCellTarget,
+  OperonVxeCard,
   OperonVxeGrid,
   OperonVxePagination,
   OperonVxeToolbar,
@@ -23,7 +24,14 @@ import {
 } from '@operon/common-ui';
 import { useKernel } from '@operon/kernel';
 
-import { Badge, Button, Card, Skeleton } from '@operon-core/shadcn-ui';
+import {
+  Badge,
+  Button,
+  Card,
+  CardDescription,
+  CardTitle,
+  Skeleton,
+} from '@operon-core/shadcn-ui';
 
 import {
   Building2,
@@ -31,7 +39,6 @@ import {
   Copy,
   Download,
   Plus,
-  RefreshCw,
   Shield,
   Trash2,
 } from '@lucide/vue';
@@ -181,6 +188,7 @@ const {
   hasExtraFilters,
   infiniteScroll,
   isFiltered,
+  isRowSelected,
   loadedCount,
   loadingMore,
   maximized,
@@ -197,6 +205,7 @@ const {
   setDensity,
   setPageSize,
   setSearchQuery,
+  setViewMode,
   silentRefresh,
   toggleColumn,
   toggleColumnFixed,
@@ -204,6 +213,7 @@ const {
   toggleFilter,
   toggleInfiniteScroll,
   toggleMaximize,
+  toggleRowSelection,
   toolbarColumns,
   totalRows,
 } = useOperonVxeTable<WorkspaceRecord>({
@@ -320,20 +330,7 @@ function handleCellDblclick(
     </template>
 
     <template #header-right>
-      <Button
-        variant="outline"
-        size="sm"
-        class="h-8 shadow-none"
-        :disabled="workspacesStore.isLoading"
-        @click="workspacesStore.fetchWorkspaces(true)"
-      >
-        <RefreshCw
-          data-icon="inline-start"
-          :class="{ 'animate-spin': workspacesStore.isLoading }"
-        />
-        <span>{{ $t('common.refresh') }}</span>
-      </Button>
-      <Button size="sm" class="h-8 shadow-2xs" @click="openCreateModal">
+      <Button size="sm" @click="openCreateModal">
         <Plus data-icon="inline-start" />
         <span>{{ $t('common.create') }}</span>
       </Button>
@@ -360,14 +357,16 @@ function handleCellDblclick(
       v-else
       ref="gridRef"
       class="min-h-0 flex-1"
+      :is-row-selected="isRowSelected"
       :maximized="maximized"
+      :on-toggle-row-selection="toggleRowSelection"
       :options="gridOptions"
       @cell-dblclick="handleCellDblclick"
       @checkbox-change="onCheckboxChange"
       @scroll-boundary="onScrollBoundary"
       @sort-change="onSortChange"
     >
-      <template #toolbar>
+      <template #toolbar="{ viewMode: currentViewMode }">
         <OperonVxeToolbar
           :bulk-actions="bulkActions"
           :bulk-label="$t('common.actions')"
@@ -387,6 +386,7 @@ function handleCellDblclick(
           :on-toggle-context-menu="toggleContextMenu"
           :on-toggle-infinite-scroll="toggleInfiniteScroll"
           :on-toggle-maximize="toggleMaximize"
+          :on-update-view-mode="setViewMode"
           :search-placeholder="$t('workspaces.search_placeholder')"
           :search-value="searchQuery"
           :selected-count="selectedRows.length"
@@ -394,6 +394,7 @@ function handleCellDblclick(
           :selected-label="
             $t('workspaces.selected_count', { count: selectedRows.length })
           "
+          :view-mode="currentViewMode"
           @clear-all-filters="clearAllFilters"
           @clear-filter-field="clearFilterField"
           @reorder-columns="reorderColumns"
@@ -404,6 +405,100 @@ function handleCellDblclick(
           @update:density="setDensity"
           @update:search-value="setSearchQuery"
         />
+      </template>
+
+      <template #card-item="{ row, selected, toggleSelect }">
+        <OperonVxeCard
+          interactive
+          :on-toggle-select="toggleSelect"
+          :select-label="row.name"
+          :selected="selected"
+          @click="navigateToDetail(row)"
+        >
+          <template #header>
+            <div class="flex min-w-0 items-center gap-2.5">
+              <div
+                class="bg-muted text-muted-foreground flex size-9 shrink-0 items-center justify-center rounded-lg"
+              >
+                <Building2 class="size-4" />
+              </div>
+              <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+                <CardTitle class="truncate text-sm font-semibold">
+                  {{ row.name }}
+                </CardTitle>
+                <CardDescription class="truncate font-mono text-xs">
+                  {{ row.slug }}
+                </CardDescription>
+              </div>
+            </div>
+          </template>
+
+          <template #content>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <Badge
+                as="button"
+                type="button"
+                :variant="
+                  WORKSPACE_STATUS_MAP.get(row.status)?.badgeVariant ??
+                  'outline'
+                "
+                class="cursor-pointer gap-1 font-normal capitalize"
+                @click.stop="toggleFilter('status', row.status)"
+              >
+                <component
+                  :is="WORKSPACE_STATUS_MAP.get(row.status)?.icon"
+                  v-if="WORKSPACE_STATUS_MAP.get(row.status)?.icon"
+                  class="size-3"
+                />
+                <span>
+                  {{
+                    WORKSPACE_STATUS_MAP.get(row.status)?.labelKey
+                      ? $t(WORKSPACE_STATUS_MAP.get(row.status)?.labelKey ?? '')
+                      : row.status
+                  }}
+                </span>
+              </Badge>
+              <Badge
+                v-if="row.id === workspacesStore.activeWorkspaceId"
+                variant="success"
+              >
+                {{ $t('common.active') }}
+              </Badge>
+            </div>
+          </template>
+
+          <template #footer>
+            <Button
+              size="icon-sm"
+              variant="outline"
+              class="shrink-0 touch-manipulation"
+              :aria-label="$t('workspaces.copy_workspace_id')"
+              :title="$t('workspaces.copy_workspace_id')"
+              @click.stop="copyWorkspaceId(row)"
+            >
+              <Check v-if="copiedId === row.id" class="text-success" />
+              <Copy v-else />
+            </Button>
+            <Button
+              v-if="row.id !== workspacesStore.activeWorkspaceId"
+              size="sm"
+              variant="outline"
+              class="ml-auto touch-manipulation"
+              :disabled="row.status !== 'active'"
+              @click.stop="handleSwitchWorkspace(row)"
+            >
+              {{ $t('common.activate') }}
+            </Button>
+            <Button
+              v-else
+              size="sm"
+              class="ml-auto touch-manipulation"
+              @click.stop="navigateToDetail(row)"
+            >
+              {{ $t('common.view') }}
+            </Button>
+          </template>
+        </OperonVxeCard>
       </template>
 
       <template #name="{ row }">

@@ -412,9 +412,7 @@ usePlayShortcuts({
                   class="mr-1 flex items-center gap-1.5 text-xs font-medium tabular-nums"
                   data-testid="quiz-live-score"
                 >
-                  <span
-                    class="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400"
-                  >
+                  <span class="inline-flex items-center gap-1 text-success">
                     <CheckCircle2 class="size-3.5" />{{
                       session.liveScore.value.correct
                     }}
@@ -506,7 +504,7 @@ usePlayShortcuts({
                   class="size-8"
                   :class="
                     session.flaggedMap.value[session.currentQuestion.value.id]
-                      ? 'text-amber-500'
+                      ? 'text-warning'
                       : 'text-muted-foreground'
                   "
                   :aria-label="$t('quiz.flagQuestion')"

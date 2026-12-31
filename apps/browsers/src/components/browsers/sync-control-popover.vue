@@ -162,7 +162,21 @@ async function handleStopSync() {
         type="button"
         size="sm"
         variant="outline"
-        class="h-8 gap-1.5 px-2.5 text-xs font-normal shadow-none"
+        class="shrink-0 gap-1.5 px-2.5 text-xs font-normal shadow-none"
+        :aria-label="
+          store.syncState.active
+            ? $t('browsers.sync_active_badge', {
+                count: store.syncState.slaveIds.length,
+              })
+            : $t('browsers.sync_trigger')
+        "
+        :title="
+          store.syncState.active
+            ? $t('browsers.sync_active_badge', {
+                count: store.syncState.slaveIds.length,
+              })
+            : $t('browsers.sync_trigger')
+        "
         data-testid="sync-control-trigger"
       >
         <Radio
@@ -170,7 +184,7 @@ async function handleStopSync() {
           class="text-success size-3.5 animate-pulse"
         />
         <Repeat v-else class="size-3.5" />
-        <span>
+        <span class="hidden sm:inline">
           {{
             store.syncState.active
               ? $t('browsers.sync_active_badge', {

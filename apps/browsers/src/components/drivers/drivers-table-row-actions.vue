@@ -3,18 +3,7 @@ import type { DriverReleaseItem } from '../../api/browsers';
 
 import { computed } from 'vue';
 
-import {
-  Button,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-  Spinner,
-} from '@operon-core/shadcn-ui';
-
-import { Ellipsis } from '@lucide/vue';
+import { TableRowActions } from '@operon/common-ui';
 
 import { $t } from '../../locales';
 import { createDriverRowActionGroups } from './columns';
@@ -43,41 +32,10 @@ const actionGroups = computed(() =>
 </script>
 
 <template>
-  <div class="flex items-center justify-end" @click.stop>
-    <DropdownMenu>
-      <DropdownMenuTrigger as-child>
-        <Button
-          size="icon-sm"
-          variant="ghost"
-          class="size-7"
-          :disabled="busy"
-          :aria-label="$t('common.actions')"
-        >
-          <Spinner v-if="busy" />
-          <Ellipsis v-else />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" class="w-40">
-        <template v-for="(group, index) in actionGroups" :key="group.id">
-          <DropdownMenuSeparator v-if="index > 0" />
-          <DropdownMenuGroup>
-            <DropdownMenuItem
-              v-for="item in group.items"
-              :key="item.id"
-              :class="
-                item.destructive
-                  ? 'text-destructive focus:text-destructive'
-                  : undefined
-              "
-              :disabled="item.disabled"
-              @select="item.onSelect?.()"
-            >
-              <component :is="item.icon" v-if="item.icon" />
-              <span>{{ item.label }}</span>
-            </DropdownMenuItem>
-          </DropdownMenuGroup>
-        </template>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  </div>
+  <TableRowActions
+    :busy="busy"
+    :groups="actionGroups"
+    :trigger-label="$t('common.actions')"
+    justify="end"
+  />
 </template>

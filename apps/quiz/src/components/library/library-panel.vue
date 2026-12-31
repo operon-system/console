@@ -358,7 +358,7 @@ onMounted(() => {
             class="gap-1.5 font-normal tabular-nums"
             data-testid="quiz-streak-badge"
           >
-            <Flame class="size-3.5 text-amber-500" />
+            <Flame class="size-3.5 text-warning" />
             <span>
               {{
                 $t('quiz.streakBadge', {
@@ -376,7 +376,7 @@ onMounted(() => {
             class="h-8 gap-1.5 text-xs tabular-nums"
             @click="playDueToday"
           >
-            <Clock class="size-3.5 text-amber-500" />
+            <Clock class="size-3.5 text-warning" />
             <span>{{ $t('quiz.dueTodayBtn', { count: store.dueTotal }) }}</span>
           </Button>
           <Button
@@ -446,7 +446,7 @@ onMounted(() => {
               data-testid="quiz-due-today-btn"
               @click="playDueToday"
             >
-              <Clock class="size-3.5 text-amber-500" />
+              <Clock class="size-3.5 text-warning" />
               <span>{{
                 $t('quiz.dueTodayBtn', { count: store.dueTotal })
               }}</span>

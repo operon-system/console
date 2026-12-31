@@ -22,6 +22,7 @@ import {
   ScrollArea,
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -486,9 +487,11 @@ async function removeMemory(id: string) {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="fact">fact</SelectItem>
-                  <SelectItem value="preference">preference</SelectItem>
-                  <SelectItem value="rule">rule</SelectItem>
+                  <SelectGroup>
+                    <SelectItem value="fact">fact</SelectItem>
+                    <SelectItem value="preference">preference</SelectItem>
+                    <SelectItem value="rule">rule</SelectItem>
+                  </SelectGroup>
                 </SelectContent>
               </Select>
 

@@ -63,8 +63,7 @@ const cells = computed<GridCell[]>(() => {
       }
       if (isOk) {
         status = 'correct';
-        stateClass =
-          'border-emerald-500/60 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300';
+        stateClass = 'border-success/60 bg-success/15 text-success';
       } else {
         status = 'wrong';
         stateClass = 'bg-destructive/15 border-destructive/60 text-destructive';
@@ -87,7 +86,7 @@ const cells = computed<GridCell[]>(() => {
         'relative flex h-8 min-w-8 items-center justify-center gap-0.5 rounded-md border px-1.5 text-xs font-medium tabular-nums transition-colors',
         isActive && 'ring-offset-background ring-primary ring-2 ring-offset-1',
         stateClass,
-        isFlagged && 'border-amber-500/80',
+        isFlagged && 'border-warning/80',
       ),
       id: qid,
       index: idx,
@@ -129,7 +128,7 @@ const cells = computed<GridCell[]>(() => {
       <Flag
         v-if="cell.isFlagged"
         aria-hidden="true"
-        class="absolute -top-1.5 -right-1.5 size-2.5 fill-amber-500 text-amber-600 dark:text-amber-400"
+        class="absolute -top-1.5 -right-1.5 size-2.5 fill-warning text-warning"
       />
     </button>
   </div>

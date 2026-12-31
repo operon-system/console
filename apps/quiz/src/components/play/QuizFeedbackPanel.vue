@@ -68,12 +68,8 @@ const wrongOptionNotes = computed(() => {
   <div aria-live="polite" class="flex flex-col">
     <Alert
       v-if="isChecked"
-      :variant="isCurrentCorrect ? 'default' : 'destructive'"
-      :class="
-        isCurrentCorrect
-          ? 'mt-3.5 border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200 *:data-[slot=alert-description]:text-emerald-800/90 dark:*:data-[slot=alert-description]:text-emerald-200/90 sm:mt-4'
-          : 'mt-3.5 sm:mt-4'
-      "
+      :variant="isCurrentCorrect ? 'success' : 'destructive'"
+      class="mt-3.5 sm:mt-4"
     >
       <CheckCircle2 v-if="isCurrentCorrect" />
       <XCircle v-else />

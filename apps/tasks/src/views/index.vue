@@ -7,8 +7,10 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 import {
   ActionUndoBar,
+  ConfirmActionDialog,
   EmptyState,
   isInteractiveVxeCellTarget,
+  OperonVxeCard,
   OperonVxeGrid,
   OperonVxePagination,
   OperonVxeToolbar,
@@ -18,18 +20,12 @@ import {
 import { useGatewayHeartbeat } from '@operon/kernel';
 
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
   Avatar,
   AvatarFallback,
   Badge,
   Button,
+  CardDescription,
+  CardTitle,
   Progress,
 } from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
@@ -140,6 +136,7 @@ const {
   hasExtraFilters,
   infiniteScroll,
   isFiltered,
+  isRowSelected,
   loadedCount,
   loadingMore,
   maximized,
@@ -156,6 +153,7 @@ const {
   setDensity,
   setPageSize,
   setSearchQuery,
+  setViewMode,
   silentRefresh,
   toggleColumn,
   toggleColumnFixed,
@@ -163,6 +161,7 @@ const {
   toggleFilter,
   toggleInfiniteScroll,
   toggleMaximize,
+  toggleRowSelection,
   toolbarColumns,
   totalRows,
 } = useOperonVxeTable<Task>({
@@ -220,11 +219,7 @@ function handleCellDblclick(
 <template>
   <Page content-class="flex min-h-0 flex-1 flex-col gap-3.5">
     <template #header-right>
-      <Button
-        size="sm"
-        class="h-8 gap-1.5 text-xs font-medium shadow-2xs"
-        @click="openCreateSheet"
-      >
+      <Button size="sm" @click="openCreateSheet">
         <Plus data-icon="inline-start" />
         <span>{{ $t('tasks.new_task') }}</span>
       </Button>
@@ -233,14 +228,16 @@ function handleCellDblclick(
     <OperonVxeGrid
       ref="gridRef"
       class="min-h-0 flex-1"
+      :is-row-selected="isRowSelected"
       :maximized="maximized"
+      :on-toggle-row-selection="toggleRowSelection"
       :options="gridOptions"
       @cell-dblclick="handleCellDblclick"
       @checkbox-change="onCheckboxChange"
       @scroll-boundary="onScrollBoundary"
       @sort-change="onSortChange"
     >
-      <template #toolbar>
+      <template #toolbar="{ viewMode: currentViewMode }">
         <OperonVxeToolbar
           :bulk-actions="bulkActions"
           :bulk-label="$t('common.actions')"
@@ -260,11 +257,13 @@ function handleCellDblclick(
           :on-toggle-context-menu="toggleContextMenu"
           :on-toggle-infinite-scroll="toggleInfiniteScroll"
           :on-toggle-maximize="toggleMaximize"
+          :on-update-view-mode="setViewMode"
           :search-placeholder="$t('tasks.filter_placeholder')"
           :search-value="searchQuery"
           :selected-count="selectedRows.length"
           :selected-filters="selectedFilters"
           :selected-label="$t('tasks.bulk_selected')"
+          :view-mode="currentViewMode"
           @clear-all-filters="handleClearAllFilters"
           @clear-filter-field="clearFilterField"
           @reorder-columns="reorderColumns"
@@ -281,7 +280,7 @@ function handleCellDblclick(
               size="sm"
               :class="
                 cn(
-                  'h-8 border-dashed text-xs font-normal transition-colors',
+                  'border-dashed text-xs font-normal transition-colors',
                   favoritesOnly
                     ? 'border-warning/40 bg-warning/10 font-medium text-warning'
                     : 'border-border/80 text-muted-foreground hover:text-foreground',
@@ -299,6 +298,119 @@ function handleCellDblclick(
             </Button>
           </template>
         </OperonVxeToolbar>
+      </template>
+
+      <template #card-item="{ row, selected, toggleSelect }">
+        <OperonVxeCard
+          interactive
+          :on-toggle-select="toggleSelect"
+          :select-label="row.title"
+          :selected="selected"
+          @click="openInspectSheet(row)"
+        >
+          <template #header>
+            <div class="flex min-w-0 flex-col gap-0.5">
+              <CardTitle class="line-clamp-2 text-sm font-semibold">
+                {{ row.title }}
+              </CardTitle>
+              <CardDescription class="truncate font-mono text-xs">
+                {{ row.id }}
+              </CardDescription>
+            </div>
+          </template>
+
+          <template #content>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <Badge
+                v-if="TASK_STATUS_MAP.get(row.status)"
+                as="button"
+                type="button"
+                variant="outline"
+                :class="
+                  cn(
+                    'cursor-pointer',
+                    TASK_STATUS_MAP.get(row.status)?.pillClass,
+                  )
+                "
+                @click.stop="toggleFilter('status', row.status)"
+              >
+                <component
+                  :is="TASK_STATUS_MAP.get(row.status)?.icon"
+                  v-if="TASK_STATUS_MAP.get(row.status)?.icon"
+                  class="size-3"
+                />
+                <span>{{
+                  TASK_STATUS_MAP.get(row.status)?.label ?? row.status
+                }}</span>
+              </Badge>
+              <Badge
+                v-if="TASK_PRIORITY_MAP.get(row.priority)"
+                as="button"
+                type="button"
+                variant="secondary"
+                :class="
+                  cn(
+                    'cursor-pointer font-normal',
+                    TASK_PRIORITY_MAP.get(row.priority)?.textClass,
+                  )
+                "
+                @click.stop="toggleFilter('priority', row.priority)"
+              >
+                {{ TASK_PRIORITY_MAP.get(row.priority)?.label ?? row.priority }}
+              </Badge>
+              <Badge
+                v-if="TASK_LABEL_MAP.get(row.label)"
+                as="button"
+                type="button"
+                variant="outline"
+                :class="
+                  cn(
+                    'cursor-pointer font-normal',
+                    TASK_LABEL_MAP.get(row.label)?.badgeClass,
+                  )
+                "
+                @click.stop="toggleFilter('label', row.label)"
+              >
+                {{ TASK_LABEL_MAP.get(row.label)?.label ?? row.label }}
+              </Badge>
+            </div>
+          </template>
+
+          <template #footer>
+            <Button
+              size="icon-sm"
+              variant="outline"
+              class="shrink-0 touch-manipulation"
+              :aria-label="
+                row.favorite
+                  ? $t('tasks.unpin_favorite')
+                  : $t('tasks.pin_favorite')
+              "
+              @click.stop="rowActions.onToggleFavorite(row.id)"
+            >
+              <Star :class="cn(row.favorite && 'fill-warning text-warning')" />
+            </Button>
+            <Button
+              v-if="row.status !== 'done'"
+              size="sm"
+              variant="outline"
+              class="ml-auto touch-manipulation"
+              @click.stop="rowActions.onQuickUpdate(row.id, { status: 'done' })"
+            >
+              <Check data-icon="inline-start" />
+              <span>{{ $t('tasks.action_mark_done') }}</span>
+            </Button>
+            <Button
+              v-else
+              size="sm"
+              variant="secondary"
+              class="ml-auto touch-manipulation"
+              @click.stop="openInspectSheet(row)"
+            >
+              {{ $t('tasks.action_inspect_edit') }}
+            </Button>
+          </template>
+        </OperonVxeCard>
       </template>
 
       <template #id="{ row }">
@@ -566,44 +678,29 @@ function handleCellDblclick(
       @delete="handleDeleteSingle"
     />
 
-    <AlertDialog
+    <ConfirmActionDialog
       :open="deleteDialogOpen"
+      :cancel-text="$t('tasks.cancel_btn')"
+      :confirm-text="$t('tasks.delete_btn')"
+      :description="
+        pendingDelete
+          ? pendingDelete.ids.length === 1
+            ? $t('tasks.delete_confirm_single', {
+                id: pendingDelete.ids[0] ?? '',
+              })
+            : $t('tasks.delete_confirm_bulk', {
+                count: pendingDelete.ids.length,
+              })
+          : undefined
+      "
+      :loading="deleting"
+      :title="$t('tasks.delete_confirm_title')"
+      @confirm="confirmDeleteTasks"
       @update:open="
         (open: boolean) => {
           if (!deleting) deleteDialogOpen = open;
         }
       "
-    >
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>
-            {{ $t('tasks.delete_confirm_title') }}
-          </AlertDialogTitle>
-          <AlertDialogDescription v-if="pendingDelete">
-            {{
-              pendingDelete.ids.length === 1
-                ? $t('tasks.delete_confirm_single', {
-                    id: pendingDelete.ids[0] ?? '',
-                  })
-                : $t('tasks.delete_confirm_bulk', {
-                    count: pendingDelete.ids.length,
-                  })
-            }}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel :disabled="deleting">
-            {{ $t('tasks.cancel_btn') }}
-          </AlertDialogCancel>
-          <AlertDialogAction
-            variant="destructive"
-            :disabled="deleting"
-            @click.prevent="confirmDeleteTasks"
-          >
-            {{ $t('tasks.delete_btn') }}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    />
   </Page>
 </template>

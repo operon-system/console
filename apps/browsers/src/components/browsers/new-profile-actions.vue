@@ -1,13 +1,17 @@
 <script setup lang="ts">
 import {
   Button,
+  ButtonGroup,
+  ButtonGroupSeparator,
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@operon-core/shadcn-ui';
 
-import { ChevronDown, Layers, Plus } from '@lucide/vue';
+import { ChevronDown, Layers, Plus, Settings2 } from '@lucide/vue';
 
 import { $t } from '../../locales';
 
@@ -20,38 +24,59 @@ defineProps<{
 const emit = defineEmits<{
   create: [];
   openBatch: [];
+  openSettings: [];
 }>();
 </script>
 
 <template>
-  <DropdownMenu>
-    <DropdownMenuTrigger as-child>
-      <Button
-        size="sm"
-        class="h-8 shrink-0 whitespace-nowrap text-xs font-medium shadow-2xs"
-        :disabled="disabled"
-        data-testid="browsers-create-menu-btn"
-      >
-        <Plus data-icon="inline-start" />
-        <span>{{ $t('browsers.new_profile') }}</span>
-        <ChevronDown data-icon="inline-end" class="opacity-70" />
-      </Button>
-    </DropdownMenuTrigger>
-    <DropdownMenuContent align="end" class="w-44">
-      <DropdownMenuItem
-        data-testid="browsers-new-profile-btn"
-        @select="emit('create')"
-      >
-        <Plus class="size-3.5" />
-        <span>{{ $t('browsers.new_profile') }}</span>
-      </DropdownMenuItem>
-      <DropdownMenuItem
-        data-testid="browsers-batch-open"
-        @select="emit('openBatch')"
-      >
-        <Layers class="size-3.5" />
-        <span>{{ $t('browsers.batch_btn') }}</span>
-      </DropdownMenuItem>
-    </DropdownMenuContent>
-  </DropdownMenu>
+  <ButtonGroup class="shrink-0">
+    <Button
+      size="sm"
+      class="shrink-0 whitespace-nowrap"
+      :disabled="disabled"
+      :aria-label="$t('browsers.new_profile')"
+      :title="$t('browsers.new_profile')"
+      data-testid="browsers-new-profile-btn"
+      @click="emit('create')"
+    >
+      <Plus data-icon="inline-start" />
+      <span class="hidden sm:inline">{{ $t('browsers.new_profile') }}</span>
+    </Button>
+    <ButtonGroupSeparator class="bg-primary-foreground/25" />
+    <DropdownMenu>
+      <DropdownMenuTrigger as-child>
+        <Button
+          size="icon-sm"
+          :disabled="disabled"
+          :aria-label="$t('common.actions')"
+          :title="$t('common.actions')"
+          data-testid="browsers-create-menu-btn"
+        >
+          <ChevronDown />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" class="w-48">
+        <DropdownMenuGroup>
+          <DropdownMenuItem @select="emit('create')">
+            <Plus />
+            <span>{{ $t('browsers.new_profile') }}</span>
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            data-testid="browsers-batch-open"
+            @select="emit('openBatch')"
+          >
+            <Layers />
+            <span>{{ $t('browsers.batch_btn') }}</span>
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator class="sm:hidden" />
+        <DropdownMenuGroup class="sm:hidden">
+          <DropdownMenuItem @select="emit('openSettings')">
+            <Settings2 />
+            <span>{{ $t('browsers.settings_btn') }}</span>
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  </ButtonGroup>
 </template>

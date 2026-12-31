@@ -15,6 +15,7 @@ import {
   Input,
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -215,21 +216,23 @@ async function handleSubmit() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="7">
-                {{ $t('access-tokens.exp_7d') }}
-              </SelectItem>
-              <SelectItem value="30">
-                {{ $t('access-tokens.exp_30d') }}
-              </SelectItem>
-              <SelectItem value="90">
-                {{ $t('access-tokens.exp_90d') }}
-              </SelectItem>
-              <SelectItem value="365">
-                {{ $t('access-tokens.exp_365d') }}
-              </SelectItem>
-              <SelectItem value="never">
-                {{ $t('access-tokens.exp_never') }}
-              </SelectItem>
+              <SelectGroup>
+                <SelectItem value="7">
+                  {{ $t('access-tokens.exp_7d') }}
+                </SelectItem>
+                <SelectItem value="30">
+                  {{ $t('access-tokens.exp_30d') }}
+                </SelectItem>
+                <SelectItem value="90">
+                  {{ $t('access-tokens.exp_90d') }}
+                </SelectItem>
+                <SelectItem value="365">
+                  {{ $t('access-tokens.exp_365d') }}
+                </SelectItem>
+                <SelectItem value="never">
+                  {{ $t('access-tokens.exp_never') }}
+                </SelectItem>
+              </SelectGroup>
             </SelectContent>
           </Select>
           <FieldError v-if="displayedError">{{ displayedError }}</FieldError>

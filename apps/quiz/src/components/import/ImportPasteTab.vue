@@ -172,8 +172,8 @@ function handleTargetChange(val: unknown) {
         <div class="flex flex-wrap items-center justify-between gap-2">
           <Badge
             v-if="!props.preview.error && props.preview.count > 0"
-            variant="outline"
-            class="gap-1.5 border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+            variant="success"
+            class="gap-1.5"
           >
             <CheckCircle2 class="size-3.5 shrink-0" />
             <span>

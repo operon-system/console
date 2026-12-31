@@ -8,6 +8,7 @@ import {
   Button,
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuTrigger,
   Spinner,
@@ -75,16 +76,18 @@ withDefaults(
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" class="w-48">
-        <DropdownMenuItem
-          @select="void actions.toggleRun(profile, { headless: true })"
-        >
-          <EyeOff class="size-3.5" />
-          <span>{{ $t('browsers.action_run_headless') }}</span>
-        </DropdownMenuItem>
-        <DropdownMenuItem @select="actions.requestLaunchWithUrl(profile)">
-          <Globe class="size-3.5" />
-          <span>{{ $t('browsers.action_run_with_url') }}</span>
-        </DropdownMenuItem>
+        <DropdownMenuGroup>
+          <DropdownMenuItem
+            @select="void actions.toggleRun(profile, { headless: true })"
+          >
+            <EyeOff />
+            <span>{{ $t('browsers.action_run_headless') }}</span>
+          </DropdownMenuItem>
+          <DropdownMenuItem @select="actions.requestLaunchWithUrl(profile)">
+            <Globe />
+            <span>{{ $t('browsers.action_run_with_url') }}</span>
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>
   </div>

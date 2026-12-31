@@ -865,7 +865,7 @@ function handleCellDblclick(
                   size="icon"
                   variant="outline"
                   disabled
-                  class="size-8 shrink-0 border-emerald-500/40 text-emerald-600 opacity-90 dark:text-emerald-400"
+                  class="size-8 shrink-0 border-success/40 text-success opacity-90"
                   :aria-label="$t('quiz.hubInstalled')"
                   :title="$t('quiz.hubInstalled')"
                   data-testid="hub-card-installed"

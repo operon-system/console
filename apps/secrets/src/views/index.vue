@@ -10,6 +10,7 @@ import {
   confirm,
   createClientVxeFetcher,
   EmptyState,
+  OperonVxeCard,
   OperonVxeFooterMetrics,
   OperonVxeGrid,
   OperonVxePagination,
@@ -21,7 +22,13 @@ import {
 } from '@operon/common-ui';
 import { useKernel } from '@operon/kernel';
 
-import { Alert, AlertDescription, Button } from '@operon-core/shadcn-ui';
+import {
+  Alert,
+  AlertDescription,
+  Button,
+  CardDescription,
+  CardTitle,
+} from '@operon-core/shadcn-ui';
 
 import {
   AlertTriangle,
@@ -127,6 +134,7 @@ const {
   hasExtraFilters,
   infiniteScroll,
   isFiltered,
+  isRowSelected,
   loadedCount,
   loadingMore,
   maximized,
@@ -143,6 +151,7 @@ const {
   setDensity,
   setPageSize,
   setSearchQuery,
+  setViewMode,
   silentRefresh,
   toggleColumn,
   toggleColumnFixed,
@@ -150,6 +159,7 @@ const {
   toggleFilter,
   toggleInfiniteScroll,
   toggleMaximize,
+  toggleRowSelection,
   toolbarColumns,
   totalRows,
 } = useOperonVxeTable<SecretRow>({
@@ -227,8 +237,8 @@ onMounted(() => {
 
 <template>
   <Page content-class="flex min-h-0 flex-1 flex-col gap-3.5">
-    <template #header-actions>
-      <Button size="sm" class="h-8" @click="openCreateSheet">
+    <template #header-right>
+      <Button size="sm" @click="openCreateSheet">
         <Plus data-icon="inline-start" />
         <span>{{ $t('secrets.add_btn') }}</span>
       </Button>
@@ -252,13 +262,15 @@ onMounted(() => {
     <OperonVxeGrid
       ref="gridRef"
       class="min-h-0 flex-1"
+      :is-row-selected="isRowSelected"
       :maximized="maximized"
+      :on-toggle-row-selection="toggleRowSelection"
       :options="gridOptions"
       @checkbox-change="onCheckboxChange"
       @scroll-boundary="onScrollBoundary"
       @sort-change="onSortChange"
     >
-      <template #toolbar>
+      <template #toolbar="{ viewMode: currentViewMode }">
         <OperonVxeToolbar
           :bulk-actions="bulkActions"
           :bulk-label="$t('common.actions')"
@@ -276,10 +288,12 @@ onMounted(() => {
           :on-toggle-context-menu="toggleContextMenu"
           :on-toggle-infinite-scroll="toggleInfiniteScroll"
           :on-toggle-maximize="toggleMaximize"
+          :on-update-view-mode="setViewMode"
           :search-placeholder="$t('secrets.search_placeholder')"
           :search-value="searchQuery"
           :selected-count="selectedRows.length"
           :selected-filters="selectedFilters"
+          :view-mode="currentViewMode"
           @clear-all-filters="clearAllFilters"
           @clear-filter-field="clearFilterField"
           @reorder-columns="reorderColumns"
@@ -290,6 +304,55 @@ onMounted(() => {
           @update:density="setDensity"
           @update:search-value="setSearchQuery"
         />
+      </template>
+
+      <template #card-item="{ row, selected, toggleSelect }">
+        <OperonVxeCard
+          :on-toggle-select="toggleSelect"
+          :select-label="row.name"
+          :selected="selected"
+        >
+          <template #header>
+            <div class="flex min-w-0 items-center gap-2.5">
+              <div
+                class="bg-muted text-muted-foreground flex size-9 shrink-0 items-center justify-center rounded-lg"
+              >
+                <KeyRound class="size-4" />
+              </div>
+              <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+                <CardTitle class="truncate font-mono text-sm font-semibold">
+                  {{ row.name }}
+                </CardTitle>
+                <CardDescription class="font-mono text-xs tracking-wider">
+                  ••••••••
+                </CardDescription>
+              </div>
+            </div>
+          </template>
+
+          <template #footer>
+            <Button
+              size="icon-sm"
+              variant="outline"
+              class="shrink-0 touch-manipulation"
+              :aria-label="$t('secrets.action_copy_name')"
+              :title="$t('secrets.action_copy_name')"
+              @click.stop="copySecretName(row)"
+            >
+              <Check
+                v-if="copiedField === `name:${row.name}`"
+                class="text-success"
+              />
+              <Copy v-else />
+            </Button>
+            <div class="ml-auto flex shrink-0 items-center" @click.stop>
+              <TableRowActions
+                :groups="createSecretRowActionGroups(row, rowActions)"
+                justify="end"
+              />
+            </div>
+          </template>
+        </OperonVxeCard>
       </template>
 
       <template #name="{ row }">

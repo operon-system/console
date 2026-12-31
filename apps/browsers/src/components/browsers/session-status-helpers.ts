@@ -16,33 +16,29 @@ export function sessionStatusTone(statusCode: number): {
 } {
   if (statusCode === 200) {
     return {
-      badgeClass:
-        'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
-      dotClass: 'bg-emerald-500',
+      badgeClass: 'border-success/35 bg-success/10 text-success',
+      dotClass: 'bg-success',
       labelKey: 'browsers.session_status_live',
     };
   }
   if (statusCode === 403) {
     return {
-      badgeClass:
-        'border-amber-500/35 bg-amber-500/10 text-amber-700 dark:text-amber-300',
-      dotClass: 'bg-amber-500',
+      badgeClass: 'border-warning/35 bg-warning/10 text-warning',
+      dotClass: 'bg-warning',
       labelKey: 'browsers.session_status_checkpoint',
     };
   }
   if (statusCode === 401) {
     return {
-      badgeClass:
-        'border-rose-500/35 bg-rose-500/10 text-rose-700 dark:text-rose-300',
-      dotClass: 'bg-rose-500',
+      badgeClass: 'border-destructive/35 bg-destructive/10 text-destructive',
+      dotClass: 'bg-destructive',
       labelKey: 'browsers.session_status_logged_out',
     };
   }
   if (statusCode === 100) {
     return {
-      badgeClass:
-        'border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300',
-      dotClass: 'bg-sky-500',
+      badgeClass: 'border-primary/30 bg-primary/10 text-primary',
+      dotClass: 'bg-primary',
       labelKey: 'browsers.session_status_unverified',
     };
   }

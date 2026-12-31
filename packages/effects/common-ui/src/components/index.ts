@@ -1,3 +1,4 @@
+export * from './confirm-dialog';
 export * from './csv';
 export * from './empty-state';
 export * from './gateway';

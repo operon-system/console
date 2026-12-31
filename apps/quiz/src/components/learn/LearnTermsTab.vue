@@ -299,11 +299,12 @@ function markKnown() {
           </Alert>
           <Alert
             v-if="currentTerm.confuseWith"
-            class="max-w-[65ch] border-amber-500/50 bg-amber-500/10 py-2 text-left"
+            variant="warning"
+            class="max-w-[65ch] py-2 text-left"
             data-testid="learn-term-confuse"
           >
             <AlertDescription class="text-xs leading-relaxed text-foreground">
-              <span class="font-semibold text-amber-700 dark:text-amber-300">
+              <span class="font-semibold text-warning">
                 {{ $t('quiz.learnConfuseLabel') }}:
               </span>
               <InlineCodeText :text="currentTerm.confuseWith" />
@@ -380,7 +381,7 @@ function markKnown() {
             idx === termIndex && 'border-primary text-foreground font-medium',
             knownSet.has(entry.key) &&
               idx !== termIndex &&
-              'border-emerald-500/50 text-emerald-700 dark:text-emerald-300',
+              'border-success/50 text-success',
           ]"
           :aria-current="idx === termIndex ? 'true' : undefined"
           @click="gotoTerm(idx)"

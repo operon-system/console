@@ -49,7 +49,7 @@ describe('system screen routing', () => {
     app.use(router);
     app.mount(host);
     expect(host.textContent).toContain('System Overview & Diagnostics');
-    expect(host.textContent).toContain('@operon/system');
+    expect(host.textContent).toContain('Local Runtime');
     expect(host.textContent).toContain('local-default');
     expect(host.textContent).not.toContain('User Management');
     expect(host.textContent).not.toContain('system.');

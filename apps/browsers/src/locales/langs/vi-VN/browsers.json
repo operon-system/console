@@ -738,7 +738,7 @@
   "standalone_lang_aria": "Đổi ngôn ngữ (VI / EN)",
   "standalone_lang_en": "English",
   "standalone_lang_vi": "Tiếng Việt",
-  "standalone_non_windows_hint": "Bản phát hành CLI đóng gói sẵn hiện hỗ trợ Windows x64. Trên macOS/Linux hãy chạy `opn gateway start` từ bản build source hoặc dùng `opn web`.",
+  "standalone_non_windows_hint": "Bản phát hành CLI đóng gói sẵn hiện hỗ trợ Windows x64. Trên macOS/Linux hãy chạy opn gateway start từ bản build source hoặc dùng opn web.",
   "standalone_pair_cancel": "Hủy",
   "standalone_pair_cmd_label": "Lệnh đọc token local",
   "standalone_pair_connect": "Kết nối",
@@ -754,6 +754,6 @@
   "standalone_pair_unreachable": "Không thể kết nối tới 127.0.0.1:8765.",
   "standalone_retry_btn": "Thử lại",
   "standalone_safari_hint": "Safari chặn kết nối HTTPS tới http://127.0.0.1. Hãy mở Operon Desktop (Tauri) hoặc chạy `opn web`.",
-  "standalone_start_hint": "Đã cài đặt? Chạy `opn gateway start` (cập nhật CLI bản mới nhất nếu trình duyệt chặn CORS).",
+  "standalone_start_hint": "Đã cài đặt? Chạy opn gateway start (cập nhật CLI bản mới nhất nếu trình duyệt chặn CORS).",
   "standalone_theme_aria": "Đổi giao diện Sáng / Tối"
 }

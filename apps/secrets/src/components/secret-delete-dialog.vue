@@ -1,18 +1,7 @@
 <script lang="ts" setup>
 import { watch } from 'vue';
 
-import { useAsyncAction } from '@operon/common-ui';
-
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@operon-core/shadcn-ui';
+import { ConfirmActionDialog, useAsyncAction } from '@operon/common-ui';
 
 import { $t } from '../locales';
 import { useSecretsStore } from '../stores/secrets';
@@ -30,7 +19,7 @@ const emit = defineEmits<{
 const open = defineModel<boolean>('open', { default: false });
 
 const store = useSecretsStore();
-const { clearError, execute, isLoading } = useAsyncAction();
+const { clearError, error, execute, isLoading } = useAsyncAction();
 
 watch(
   [open, () => props.targetName],
@@ -59,36 +48,22 @@ async function handleConfirm() {
 </script>
 
 <template>
-  <AlertDialog v-model:open="open">
-    <AlertDialogContent>
-      <AlertDialogHeader>
-        <AlertDialogTitle>
-          {{ $t('secrets.delete_title') }}
-        </AlertDialogTitle>
-        <AlertDialogDescription>
-          {{ $t('secrets.delete_desc', { name: targetName || '' }) }}
-        </AlertDialogDescription>
-      </AlertDialogHeader>
-
-      <div
-        v-if="targetName"
-        class="border-border bg-muted/40 rounded-md border px-3 py-2 font-mono text-xs"
-      >
-        {{ targetName }}
-      </div>
-
-      <AlertDialogFooter>
-        <AlertDialogCancel :disabled="isLoading" @click="open = false">
-          {{ $t('common.cancel') }}
-        </AlertDialogCancel>
-        <AlertDialogAction
-          variant="destructive"
-          :disabled="isLoading || !targetName"
-          @click.prevent="handleConfirm"
-        >
-          {{ $t('common.delete') }}
-        </AlertDialogAction>
-      </AlertDialogFooter>
-    </AlertDialogContent>
-  </AlertDialog>
+  <ConfirmActionDialog
+    v-model:open="open"
+    :cancel-text="$t('common.cancel')"
+    :confirm-text="$t('common.delete')"
+    :description="$t('secrets.delete_desc', { name: targetName || '' })"
+    :disabled="!targetName"
+    :error="error?.message"
+    :loading="isLoading"
+    :title="$t('secrets.delete_title')"
+    @confirm="handleConfirm"
+  >
+    <div
+      v-if="targetName"
+      class="border-border bg-muted/40 rounded-md border px-3 py-2 font-mono text-xs"
+    >
+      {{ targetName }}
+    </div>
+  </ConfirmActionDialog>
 </template>

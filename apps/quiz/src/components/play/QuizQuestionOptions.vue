@@ -51,7 +51,7 @@ const renderedOptions = computed(() => {
     let stateButtonClass = '';
     if (isCorrectRevealed) {
       stateButtonClass =
-        'cursor-default border-emerald-500 bg-emerald-500/10 text-foreground ring-1 ring-emerald-500/30 hover:bg-emerald-500/10';
+        'cursor-default border-success bg-success/10 text-foreground ring-1 ring-success/30 hover:bg-success/10';
     } else if (isWrongSelected) {
       stateButtonClass =
         'cursor-default border-destructive bg-destructive/10 text-foreground ring-1 ring-destructive/30 hover:bg-destructive/10';
@@ -64,7 +64,7 @@ const renderedOptions = computed(() => {
 
     let stateBadgeClass = '';
     if (isCorrectRevealed) {
-      stateBadgeClass = 'border-emerald-600 bg-emerald-600 text-white';
+      stateBadgeClass = 'border-success bg-success text-success-foreground';
     } else if (isWrongSelected) {
       stateBadgeClass = 'border-destructive bg-destructive text-white';
     } else if (isSelected && !checked) {
@@ -148,7 +148,7 @@ const useTwoColumns = computed(() => {
           </span>
           <span
             v-if="opt.isCorrectRevealed"
-            class="shrink-0 text-xs font-medium text-emerald-700 dark:text-emerald-300"
+            class="shrink-0 text-xs font-medium text-success"
           >
             {{ $t('quiz.correctAnswerLabel') }}
           </span>

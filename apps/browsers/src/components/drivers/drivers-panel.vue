@@ -9,6 +9,7 @@ import {
   createClientVxeFetcher,
   EmptyState,
   isInteractiveVxeCellTarget,
+  OperonVxeCard,
   OperonVxeGrid,
   OperonVxePagination,
   OperonVxeToolbar,
@@ -17,7 +18,13 @@ import {
 } from '@operon/common-ui';
 import { useGatewayHeartbeat, useKernel } from '@operon/kernel';
 
-import { Badge, Button, Spinner } from '@operon-core/shadcn-ui';
+import {
+  Badge,
+  Button,
+  CardDescription,
+  CardTitle,
+  Spinner,
+} from '@operon-core/shadcn-ui';
 import { cn } from '@operon-core/shared/utils';
 
 import { Check, Cpu, Download, SearchX, Trash2 } from '@lucide/vue';
@@ -198,6 +205,7 @@ const {
   gridOptions,
   hasCustomColumnOrder,
   infiniteScroll,
+  isRowSelected,
   loadedCount,
   loadingMore,
   maximized,
@@ -214,6 +222,7 @@ const {
   setDensity,
   setPageSize,
   setSearchQuery,
+  setViewMode,
   silentRefresh,
   toggleColumn,
   toggleColumnFixed,
@@ -221,6 +230,7 @@ const {
   toggleFilter,
   toggleInfiniteScroll,
   toggleMaximize,
+  toggleRowSelection,
   toolbarColumns,
   totalRows,
 } = useOperonVxeTable<DriverReleaseItem>({
@@ -347,14 +357,16 @@ watch(
       ref="gridRef"
       class="min-h-0 flex-1"
       :initial-loading="driversStore.initialLoading"
+      :is-row-selected="isRowSelected"
       :maximized="maximized"
+      :on-toggle-row-selection="toggleRowSelection"
       :options="gridOptions"
       @cell-dblclick="handleCellDblclick"
       @checkbox-change="onCheckboxChange"
       @scroll-boundary="onScrollBoundary"
       @sort-change="onSortChange"
     >
-      <template #toolbar>
+      <template #toolbar="{ viewMode: currentViewMode }">
         <OperonVxeToolbar
           :bulk-actions="bulkActions"
           :bulk-label="$t('common.actions')"
@@ -372,6 +384,7 @@ watch(
           :on-toggle-context-menu="toggleContextMenu"
           :on-toggle-infinite-scroll="toggleInfiniteScroll"
           :on-toggle-maximize="toggleMaximize"
+          :on-update-view-mode="setViewMode"
           :search-placeholder="$t('browsers.drivers_filter_placeholder')"
           :search-value="searchQuery"
           :selected-count="selectedRows.length"
@@ -379,6 +392,7 @@ watch(
           :selected-label="
             $t('common.table.selectedCount', { count: selectedRows.length })
           "
+          :view-mode="currentViewMode"
           @clear-all-filters="clearAllFilters"
           @clear-filter-field="clearFilterField"
           @reorder-columns="reorderColumns"
@@ -389,6 +403,122 @@ watch(
           @update:density="setDensity"
           @update:search-value="setSearchQuery"
         />
+      </template>
+
+      <template #card-item="{ row: item, selected, toggleSelect }">
+        <OperonVxeCard
+          interactive
+          :on-toggle-select="toggleSelect"
+          :select-label="`v${item.version}`"
+          :selected="selected"
+          @click="openDriverDetail(item)"
+        >
+          <template #header>
+            <div class="flex min-w-0 items-center gap-2.5">
+              <div
+                class="bg-muted text-muted-foreground flex size-9 shrink-0 items-center justify-center rounded-lg"
+              >
+                <Cpu class="size-4" />
+              </div>
+              <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+                <CardTitle class="truncate font-mono text-sm font-semibold">
+                  v{{ item.version }}
+                </CardTitle>
+                <CardDescription v-if="item.notes" class="line-clamp-2 text-xs">
+                  {{ item.notes }}
+                </CardDescription>
+              </div>
+            </div>
+          </template>
+
+          <template #content>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <Badge variant="outline" class="uppercase">
+                {{ item.channel }}
+              </Badge>
+              <Badge :variant="releaseStatusVariant(item.status)">
+                {{ item.status }}
+              </Badge>
+              <Badge
+                v-if="
+                  driversStore.driverProgress[item.version] &&
+                  isActiveProgressStage(
+                    driversStore.driverProgress[item.version]?.stage,
+                  )
+                "
+                variant="secondary"
+                class="gap-1 tabular-nums"
+              >
+                <Spinner class="size-3 shrink-0" />
+                <span>
+                  {{
+                    driversStore.driverProgress[item.version]?.stage ===
+                    'extracting'
+                      ? $t('browsers.driver_stage_extracting_short')
+                      : `${driversStore.driverProgress[item.version]?.percent}%`
+                  }}
+                </span>
+              </Badge>
+              <Badge v-else-if="item.isActive" variant="default" class="gap-1">
+                <Check class="size-3" />
+                <span>{{ $t('browsers.driver_selected') }}</span>
+              </Badge>
+              <Badge v-else-if="item.installed" variant="secondary">
+                {{ $t('browsers.drivers_state_installed') }}
+              </Badge>
+              <Badge v-else variant="outline" class="text-muted-foreground">
+                {{ $t('browsers.drivers_state_available') }}
+              </Badge>
+            </div>
+            <div
+              class="text-muted-foreground flex items-center gap-3 text-xs tabular-nums"
+            >
+              <span>{{
+                item.sizeMb ? `${item.sizeMb.toFixed(0)} MB` : '—'
+              }}</span>
+            </div>
+          </template>
+
+          <template #footer>
+            <DriversTableRowActions
+              :actions="rowActions"
+              :busy="busyVersion === item.version"
+              :driver="item"
+              :has-running-sessions="hasRunningSessions"
+              :installing="
+                isActiveProgressStage(
+                  driversStore.driverProgress[item.version]?.stage,
+                )
+              "
+            />
+            <Button
+              v-if="!item.installed"
+              size="sm"
+              class="ml-auto touch-manipulation"
+              :disabled="
+                busyVersion === item.version ||
+                isActiveProgressStage(
+                  driversStore.driverProgress[item.version]?.stage,
+                )
+              "
+              @click.stop="handleInstall(item.version)"
+            >
+              <Download data-icon="inline-start" />
+              <span>{{ $t('browsers.driver_install_btn') }}</span>
+            </Button>
+            <Button
+              v-else-if="!item.isActive"
+              size="sm"
+              variant="outline"
+              class="ml-auto touch-manipulation"
+              :disabled="busyVersion === item.version"
+              @click.stop="handleSelect(item.version)"
+            >
+              <Check data-icon="inline-start" />
+              <span>{{ $t('browsers.driver_select_btn') }}</span>
+            </Button>
+          </template>
+        </OperonVxeCard>
       </template>
 
       <template #version="{ row: item }">

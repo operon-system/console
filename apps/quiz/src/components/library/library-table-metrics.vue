@@ -4,10 +4,11 @@ import type { QuizSummaryRecord } from '@operon/quiz-core';
 
 import { computed } from 'vue';
 
+import { OperonVxeFooterMetrics } from '@operon/common-ui';
+
 import { BookOpenCheck, Clock, ListChecks, RotateCcw } from '@lucide/vue';
 
 import { $t } from '../../locales';
-import QuizTableMetrics from '../table/QuizTableMetrics.vue';
 import { quizLibraryStatus } from './columns';
 
 const props = withDefaults(
@@ -86,7 +87,7 @@ const items = computed<FooterMetricItem[]>(() => [
 </script>
 
 <template>
-  <QuizTableMetrics
+  <OperonVxeFooterMetrics
     :initial-loading="initialLoading"
     :items="items"
     :loaded="loaded"

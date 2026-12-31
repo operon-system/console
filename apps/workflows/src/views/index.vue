@@ -111,8 +111,8 @@ onMounted(() => {
       <template #header-right>
         <div class="flex items-center gap-2">
           <Button size="sm" variant="outline" @click="store.openAgentChat()">
-            <MessageSquare class="mr-1.5 size-3.5" />
-            {{ $t('workflows.openChatAction') }}
+            <MessageSquare data-icon="inline-start" />
+            <span>{{ $t('workflows.openChatAction') }}</span>
           </Button>
           <Button
             v-if="activeTab === 'builder'"
@@ -121,8 +121,8 @@ onMounted(() => {
             variant="outline"
             @click="store.loadAll()"
           >
-            <RefreshCw class="mr-1.5 size-3.5" />
-            {{ $t('workflows.refresh') }}
+            <RefreshCw data-icon="inline-start" />
+            <span>{{ $t('workflows.refresh') }}</span>
           </Button>
         </div>
       </template>

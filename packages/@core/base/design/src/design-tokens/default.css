@@ -63,13 +63,13 @@
 
   /* Used for success actions such as <message> */
 
-  --success: 144 57% 58%;
-  --success-foreground: 0 0% 9%;
+  --success: 152 69% 31%;
+  --success-foreground: 0 0% 98%;
 
   /* Used for warning actions such as <message> */
 
-  --warning: 42 84% 61%;
-  --warning-foreground: 0 0% 9%;
+  --warning: 32 95% 34%;
+  --warning-foreground: 0 0% 98%;
 
   /* Secondary colors for <Button /> */
 

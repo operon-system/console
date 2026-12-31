@@ -371,11 +371,13 @@ const STEPPERS = computed(() => [
         type="button"
         variant="outline"
         size="sm"
-        class="border-border/80 text-muted-foreground hover:text-foreground h-8 shrink-0 gap-1.5 whitespace-nowrap border text-xs font-normal"
+        class="border-border/80 text-muted-foreground hover:text-foreground shrink-0 gap-1.5 whitespace-nowrap border text-xs font-normal"
+        :aria-label="triggerLabel"
+        :title="triggerLabel"
         data-testid="grid-teleport-trigger"
       >
         <LayoutGrid data-icon="inline-start" />
-        <span>{{ triggerLabel }}</span>
+        <span class="hidden sm:inline">{{ triggerLabel }}</span>
         <Badge
           v-if="runningCount > 0"
           variant="secondary"

@@ -51,7 +51,7 @@ function handleKillAllClick() {
 
 <template>
   <div
-    class="scrollbar-none flex w-full max-w-full flex-nowrap items-center gap-1.5 overflow-x-auto sm:w-auto sm:flex-wrap sm:gap-2 sm:overflow-visible"
+    class="scrollbar-none flex w-auto max-w-full flex-nowrap items-center gap-1.5 overflow-x-auto sm:flex-wrap sm:gap-2 sm:overflow-visible"
   >
     <Button
       v-if="queuedCount > 0"
@@ -95,7 +95,7 @@ function handleKillAllClick() {
     <Button
       variant="outline"
       size="sm"
-      class="h-8 shrink-0 whitespace-nowrap text-xs font-normal shadow-none"
+      class="hidden shrink-0 whitespace-nowrap font-normal shadow-none sm:inline-flex"
       data-testid="browsers-settings-btn"
       @click="emit('openSettings')"
     >
@@ -106,6 +106,7 @@ function handleKillAllClick() {
     <NewProfileActions
       @create="emit('newProfile')"
       @open-batch="emit('openBatch')"
+      @open-settings="emit('openSettings')"
     />
   </div>
 </template>

@@ -6,6 +6,8 @@ import type { HubDownloadPeriod, HubPackSummary } from '../../quiz-repo';
 
 import { computed } from 'vue';
 
+import { OperonVxeFooterMetrics } from '@operon/common-ui';
+
 import {
   CheckCircle2,
   CloudDownload,
@@ -15,7 +17,6 @@ import {
 } from '@lucide/vue';
 
 import { $t } from '../../locales';
-import QuizTableMetrics from '../table/QuizTableMetrics.vue';
 import {
   formatDownloadCount,
   getPackDownloads,
@@ -118,7 +119,7 @@ const items = computed<FooterMetricItem[]>(() => {
 </script>
 
 <template>
-  <QuizTableMetrics
+  <OperonVxeFooterMetrics
     :initial-loading="initialLoading"
     :items="items"
     :loaded="loaded"

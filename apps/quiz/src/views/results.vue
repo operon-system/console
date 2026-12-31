@@ -659,7 +659,7 @@ onBeforeUnmount(() => {
           :open="isCardOpen(item)"
           :class="
             item.isCorrect
-              ? 'rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200'
+              ? 'rounded-lg border border-success/40 bg-success/10 text-success'
               : 'rounded-lg border border-destructive/40 bg-destructive/5 text-destructive'
           "
           data-testid="quiz-result-card"

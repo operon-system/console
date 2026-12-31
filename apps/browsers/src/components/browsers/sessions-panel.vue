@@ -1,5 +1,9 @@
 <script lang="ts" setup>
-import type { OperonVxeGridExpose, VxeGridProps } from '@operon/common-ui';
+import type {
+  OperonVxeGridExpose,
+  TableFilterField,
+  VxeGridProps,
+} from '@operon/common-ui';
 
 import type { BrowserSessionRow } from '../../api/browsers';
 
@@ -8,6 +12,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import {
   createClientVxeFetcher,
   EmptyState,
+  OperonVxeCard,
   OperonVxeGrid,
   OperonVxePagination,
   OperonVxeToolbar,
@@ -18,11 +23,8 @@ import { useKernel } from '@operon/kernel';
 import {
   Badge,
   Button,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
+  CardDescription,
+  CardTitle,
 } from '@operon-core/shadcn-ui';
 
 import { Copy, Play, RefreshCw, ShieldCheck } from '@lucide/vue';
@@ -45,42 +47,55 @@ const browsersStore = useBrowsersStore();
 type BrowserSessionGridRow = BrowserSessionRow & { rowId: string };
 
 const gridRef = ref<null | OperonVxeGridExpose<BrowserSessionGridRow>>(null);
-const domainFilter = ref('__all__');
-const statusFilter = ref('__all__');
-const platformFilter = ref('__all__');
 
-const filteredRows = computed<BrowserSessionGridRow[]>(() => {
-  return sessionsStore.rows
-    .filter((row) => {
-      if (
-        domainFilter.value !== '__all__' &&
-        row.domain !== domainFilter.value
-      ) {
-        return false;
-      }
-      if (
-        statusFilter.value !== '__all__' &&
-        String(row.statusCode) !== statusFilter.value
-      ) {
-        return false;
-      }
-      if (
-        platformFilter.value !== '__all__' &&
-        row.platformCode !== platformFilter.value
-      ) {
-        return false;
-      }
-      return true;
-    })
-    .map((row) => ({ ...row, rowId: `${row.browserId}:${row.domain}` }));
-});
+const allRows = computed<BrowserSessionGridRow[]>(() =>
+  sessionsStore.rows.map((row) => ({
+    ...row,
+    rowId: `${row.browserId}:${row.domain}`,
+  })),
+);
 
-const domainOptions = computed(() =>
-  [...new Set(sessionsStore.rows.map((r) => r.domain))].toSorted(),
-);
-const platformOptions = computed(() =>
-  [...new Set(sessionsStore.rows.map((r) => r.platformCode))].toSorted(),
-);
+const statusFacetOptions = computed(() => [
+  { label: `200 · ${$t('browsers.session_status_live')}`, value: '200' },
+  {
+    label: `403 · ${$t('browsers.session_status_checkpoint')}`,
+    value: '403',
+  },
+  {
+    label: `401 · ${$t('browsers.session_status_logged_out')}`,
+    value: '401',
+  },
+  {
+    label: `100 · ${$t('browsers.session_status_unverified')}`,
+    value: '100',
+  },
+  {
+    label: `404 · ${$t('browsers.session_status_no_session')}`,
+    value: '404',
+  },
+]);
+
+const filterFields = computed<TableFilterField[]>(() => [
+  {
+    columnId: 'domain',
+    options: [...new Set(sessionsStore.rows.map((r) => r.domain))]
+      .toSorted()
+      .map((d) => ({ label: d, value: d })),
+    title: $t('browsers.col_domain'),
+  },
+  {
+    columnId: 'statusCode',
+    options: statusFacetOptions.value,
+    title: $t('browsers.col_status_code'),
+  },
+  {
+    columnId: 'platformCode',
+    options: [...new Set(sessionsStore.rows.map((r) => r.platformCode))]
+      .toSorted()
+      .map((p) => ({ label: p, value: p })),
+    title: $t('browsers.col_platform_code'),
+  },
+]);
 
 function createSessionsGridOptions(ctx: {
   data: BrowserSessionGridRow[];
@@ -153,7 +168,12 @@ function createSessionsGridOptions(ctx: {
 }
 
 const fetchPage = createClientVxeFetcher<BrowserSessionGridRow>({
-  getSource: () => filteredRows.value,
+  facetExtractors: {
+    domain: (row) => row.domain,
+    platformCode: (row) => row.platformCode,
+    statusCode: (row) => String(row.statusCode),
+  },
+  getSource: () => allRows.value,
   matchesKeyword: (row, q) =>
     row.browserName.toLowerCase().includes(q) ||
     row.domain.toLowerCase().includes(q) ||
@@ -174,23 +194,30 @@ const sessionToggleColumns = computed(() => [
 ]);
 
 const {
+  clearAllFilters,
+  clearFilterField,
   currentPage,
   density,
+  facetCounts,
   gridOptions,
   onSortChange,
   pageSize,
   searchQuery,
+  selectedFilters,
   setCurrentPage,
   setDensity,
   setPageSize,
   setSearchQuery,
+  setViewMode,
   silentRefresh,
+  toggleFilter,
   totalRows,
 } = useOperonVxeTable<BrowserSessionGridRow>({
   columns: sessionToggleColumns,
   createGridOptions: createSessionsGridOptions,
   defaultPageSize: 50,
   fetchPage,
+  filterFields,
   gridRef,
   rowKey: 'rowId',
   storageKey: 'operon:browsers:sessions:v1',
@@ -202,12 +229,7 @@ const mergedGridOptions = computed(() => ({
 }));
 
 watch(
-  () => [
-    sessionsStore.rows,
-    domainFilter.value,
-    statusFilter.value,
-    platformFilter.value,
-  ],
+  () => sessionsStore.rows,
   () => {
     void silentRefresh();
   },
@@ -262,66 +284,98 @@ function openProfileBrowser(browserId: string) {
       :options="mergedGridOptions"
       @sort-change="onSortChange"
     >
-      <template #toolbar>
+      <template #toolbar="{ viewMode: currentViewMode }">
         <OperonVxeToolbar
           :density="density"
+          :facet-counts="facetCounts"
+          :filter-fields="filterFields"
           :loading="sessionsStore.loading"
           :on-refresh="() => void sessionsStore.fetchSessions()"
+          :on-update-view-mode="setViewMode"
           :search-placeholder="$t('browsers.sessions_search_placeholder')"
           :search-value="searchQuery"
+          :selected-filters="selectedFilters"
+          :view-mode="currentViewMode"
+          @clear-all-filters="clearAllFilters"
+          @clear-filter-field="clearFilterField"
+          @toggle-filter="toggleFilter"
           @update:density="setDensity"
           @update:search-value="setSearchQuery"
-        >
-          <template #extra-actions>
-            <div class="flex flex-wrap items-center gap-2">
-              <Select v-model="domainFilter">
-                <SelectTrigger class="h-8 w-[140px] text-xs">
-                  <SelectValue :placeholder="$t('browsers.col_domain')" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="__all__">
-                    {{ $t('browsers.filter_all_domains') }}
-                  </SelectItem>
-                  <SelectItem v-for="d in domainOptions" :key="d" :value="d">
-                    {{ d }}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
+        />
+      </template>
 
-              <Select v-model="statusFilter">
-                <SelectTrigger class="h-8 w-[150px] text-xs">
-                  <SelectValue :placeholder="$t('browsers.col_status_code')" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="__all__">
-                    {{ $t('browsers.filter_all_statuses') }}
-                  </SelectItem>
-                  <SelectItem value="200">200 · Live</SelectItem>
-                  <SelectItem value="403">403 · Checkpoint</SelectItem>
-                  <SelectItem value="401">401 · Logged out</SelectItem>
-                  <SelectItem value="100">100 · Unverified</SelectItem>
-                  <SelectItem value="404">404 · No session</SelectItem>
-                </SelectContent>
-              </Select>
-
-              <Select v-model="platformFilter">
-                <SelectTrigger class="h-8 w-[150px] text-xs">
-                  <SelectValue
-                    :placeholder="$t('browsers.col_platform_code')"
-                  />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="__all__">
-                    {{ $t('browsers.filter_all_platform_codes') }}
-                  </SelectItem>
-                  <SelectItem v-for="p in platformOptions" :key="p" :value="p">
-                    {{ p }}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
+      <template #card-item="{ row }">
+        <OperonVxeCard>
+          <template #header>
+            <div class="flex min-w-0 flex-col gap-0.5">
+              <CardTitle class="truncate text-sm font-semibold">
+                {{ row.browserName }}
+              </CardTitle>
+              <CardDescription class="truncate font-mono text-xs">
+                {{ row.domain }}
+              </CardDescription>
             </div>
           </template>
-        </OperonVxeToolbar>
+
+          <template #content>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <Badge
+                as="button"
+                type="button"
+                :class="sessionStatusTone(row.statusCode).badgeClass"
+                class="cursor-pointer gap-1.5 border font-mono text-[11px]"
+                variant="outline"
+                @click.stop="toggleFilter('statusCode', String(row.statusCode))"
+              >
+                <span
+                  :class="sessionStatusTone(row.statusCode).dotClass"
+                  class="size-1.5 rounded-full"
+                ></span>
+                {{ row.statusCode }} ·
+                {{ $t(sessionStatusTone(row.statusCode).labelKey) }}
+              </Badge>
+              <Badge
+                as="button"
+                type="button"
+                variant="secondary"
+                class="cursor-pointer font-mono text-[11px] font-normal"
+                @click.stop="toggleFilter('platformCode', row.platformCode)"
+              >
+                {{ row.platformCode }}
+              </Badge>
+            </div>
+            <div
+              class="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-xs tabular-nums"
+            >
+              <span v-if="row.accountHint" class="font-mono">
+                {{ row.accountHint }}
+              </span>
+              <span>{{ formatCheckedAt(row.checkedAt) }}</span>
+            </div>
+          </template>
+
+          <template #footer>
+            <Button
+              size="icon-sm"
+              variant="outline"
+              class="shrink-0 touch-manipulation"
+              :disabled="sessionsStore.checking"
+              :aria-label="$t('browsers.live_check_recheck')"
+              :title="$t('browsers.live_check_recheck')"
+              @click="recheckRow(row)"
+            >
+              <RefreshCw />
+            </Button>
+            <Button
+              size="sm"
+              class="ml-auto touch-manipulation"
+              @click="openProfileBrowser(row.browserId)"
+            >
+              <Play data-icon="inline-start" />
+              <span>{{ $t('browsers.action_run') }}</span>
+            </Button>
+          </template>
+        </OperonVxeCard>
       </template>
 
       <template #empty>

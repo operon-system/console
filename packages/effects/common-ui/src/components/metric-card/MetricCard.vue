@@ -4,12 +4,12 @@ import type { Component } from 'vue';
 import { cn } from '@operon-core/shared/utils';
 
 export type MetricCardTone =
-  | 'amber'
-  | 'emerald'
+  | 'destructive'
+  | 'info'
   | 'neutral'
   | 'primary'
-  | 'rose'
-  | 'sky';
+  | 'success'
+  | 'warning';
 
 export interface MetricCardProps {
   active?: boolean;
@@ -34,12 +34,12 @@ const props = withDefaults(defineProps<MetricCardProps>(), {
 });
 
 const ACTIVE_TONES: Record<MetricCardTone, string> = {
-  amber: 'border-warning/40 bg-accent/15 shadow-2xs',
-  emerald: 'border-success/40 bg-accent/15 shadow-2xs',
+  destructive: 'border-destructive/40 bg-accent/15 shadow-2xs',
+  info: 'border-primary/40 bg-accent/15 shadow-2xs',
   neutral: 'border-foreground/25 bg-accent/15 shadow-2xs',
   primary: 'border-primary/40 bg-accent/15 shadow-2xs',
-  rose: 'border-destructive/40 bg-accent/15 shadow-2xs',
-  sky: 'border-primary/40 bg-accent/15 shadow-2xs',
+  success: 'border-success/40 bg-accent/15 shadow-2xs',
+  warning: 'border-warning/40 bg-accent/15 shadow-2xs',
 };
 </script>
 

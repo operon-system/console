@@ -10,6 +10,7 @@ import {
   confirm,
   createClientVxeFetcher,
   EmptyState,
+  OperonVxeCard,
   OperonVxeFooterMetrics,
   OperonVxeGrid,
   OperonVxePagination,
@@ -21,7 +22,14 @@ import {
 } from '@operon/common-ui';
 import { useKernel } from '@operon/kernel';
 
-import { Badge, Button } from '@operon-core/shadcn-ui';
+import {
+  Alert,
+  AlertDescription,
+  Badge,
+  Button,
+  CardDescription,
+  CardTitle,
+} from '@operon-core/shadcn-ui';
 
 import {
   AlertTriangle,
@@ -31,7 +39,6 @@ import {
   Copy,
   Key,
   Plus,
-  RefreshCw,
 } from '@lucide/vue';
 
 import {
@@ -147,6 +154,7 @@ const {
   hasExtraFilters,
   infiniteScroll,
   isFiltered,
+  isRowSelected,
   loadedCount,
   loadingMore,
   maximized,
@@ -163,6 +171,7 @@ const {
   setDensity,
   setPageSize,
   setSearchQuery,
+  setViewMode,
   silentRefresh,
   toggleColumn,
   toggleColumnFixed,
@@ -170,6 +179,7 @@ const {
   toggleFilter,
   toggleInfiniteScroll,
   toggleMaximize,
+  toggleRowSelection,
   toolbarColumns,
   totalRows,
 } = useOperonVxeTable<AccessTokenRecord>({
@@ -321,49 +331,40 @@ onMounted(() => {
       </Badge>
     </template>
 
-    <template #header-actions>
-      <Button
-        variant="outline"
-        size="sm"
-        class="h-8 shadow-none"
-        :disabled="store.loading"
-        @click="refreshAll"
-      >
-        <RefreshCw
-          data-icon="inline-start"
-          :class="{ 'animate-spin': store.loading }"
-        />
-        <span>{{ $t('common.refresh') }}</span>
-      </Button>
-      <Button size="sm" class="h-8 shadow-2xs" @click="createOpen = true">
+    <template #header-right>
+      <Button size="sm" @click="createOpen = true">
         <Plus data-icon="inline-start" />
         <span>{{ $t('access-tokens.generate_btn') }}</span>
       </Button>
     </template>
 
-    <div
-      v-if="store.error"
-      class="border-destructive/40 bg-destructive/10 text-destructive flex items-center justify-between gap-3 rounded-lg border px-4 py-3 text-sm"
-    >
-      <div class="flex items-center gap-2">
-        <AlertTriangle class="size-4 shrink-0" />
-        <span>{{ store.error }}</span>
-      </div>
-      <Button variant="outline" size="sm" @click="refreshAll">
-        {{ $t('common.refresh') }}
-      </Button>
-    </div>
+    <Alert v-if="store.error" variant="destructive" aria-live="polite">
+      <AlertTriangle />
+      <AlertDescription class="flex items-center justify-between gap-3">
+        <span class="min-w-0 break-words">{{ store.error }}</span>
+        <Button
+          variant="outline"
+          size="sm"
+          class="shrink-0"
+          @click="refreshAll"
+        >
+          {{ $t('common.refresh') }}
+        </Button>
+      </AlertDescription>
+    </Alert>
 
     <OperonVxeGrid
       ref="gridRef"
       class="min-h-0 flex-1"
+      :is-row-selected="isRowSelected"
       :maximized="maximized"
+      :on-toggle-row-selection="toggleRowSelection"
       :options="gridOptions"
       @checkbox-change="onCheckboxChange"
       @scroll-boundary="onScrollBoundary"
       @sort-change="onSortChange"
     >
-      <template #toolbar>
+      <template #toolbar="{ viewMode: currentViewMode }">
         <OperonVxeToolbar
           :bulk-actions="bulkActions"
           :bulk-label="$t('common.actions')"
@@ -381,10 +382,12 @@ onMounted(() => {
           :on-toggle-context-menu="toggleContextMenu"
           :on-toggle-infinite-scroll="toggleInfiniteScroll"
           :on-toggle-maximize="toggleMaximize"
+          :on-update-view-mode="setViewMode"
           :search-placeholder="$t('access-tokens.search_placeholder')"
           :search-value="searchQuery"
           :selected-count="selectedRows.length"
           :selected-filters="selectedFilters"
+          :view-mode="currentViewMode"
           @clear-all-filters="clearAllFilters"
           @clear-filter-field="clearFilterField"
           @reorder-columns="reorderColumns"
@@ -395,6 +398,86 @@ onMounted(() => {
           @update:density="setDensity"
           @update:search-value="setSearchQuery"
         />
+      </template>
+
+      <template #card-item="{ row, selected, toggleSelect }">
+        <OperonVxeCard
+          :on-toggle-select="toggleSelect"
+          :select-label="row.name"
+          :selected="selected"
+        >
+          <template #header>
+            <div class="flex min-w-0 flex-col gap-0.5">
+              <CardTitle class="truncate text-sm font-semibold">
+                {{ row.name }}
+              </CardTitle>
+              <CardDescription class="truncate font-mono text-xs">
+                {{ row.tokenPrefix }}...
+              </CardDescription>
+            </div>
+          </template>
+
+          <template #content>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <Badge
+                as="button"
+                type="button"
+                :variant="
+                  TOKEN_STATUS_MAP.get(row.status)?.badgeVariant ?? 'outline'
+                "
+                class="cursor-pointer gap-1 font-normal"
+                @click.stop="toggleFilter('status', row.status)"
+              >
+                <component
+                  :is="TOKEN_STATUS_MAP.get(row.status)?.icon"
+                  v-if="TOKEN_STATUS_MAP.get(row.status)?.icon"
+                  class="size-3"
+                />
+                <span>
+                  {{
+                    TOKEN_STATUS_MAP.get(row.status)?.labelKey
+                      ? $t(TOKEN_STATUS_MAP.get(row.status)?.labelKey ?? '')
+                      : row.status
+                  }}
+                </span>
+              </Badge>
+            </div>
+            <div
+              class="text-muted-foreground flex flex-wrap items-center gap-x-3 text-xs tabular-nums"
+            >
+              <span>
+                {{
+                  row.expiresAt
+                    ? formatDate(row.expiresAt)
+                    : $t('access-tokens.exp_never')
+                }}
+              </span>
+            </div>
+          </template>
+
+          <template #footer>
+            <Button
+              size="icon-sm"
+              variant="outline"
+              class="shrink-0 touch-manipulation"
+              :aria-label="$t('access-tokens.action_copy_prefix')"
+              :title="$t('access-tokens.action_copy_prefix')"
+              @click.stop="copyPrefix(row)"
+            >
+              <Check
+                v-if="copiedField === `prefix:${row.id}`"
+                class="text-success"
+              />
+              <Copy v-else />
+            </Button>
+            <div class="ml-auto flex shrink-0 items-center" @click.stop>
+              <TableRowActions
+                :groups="createAccessTokenRowActionGroups(row, rowActions)"
+                justify="end"
+              />
+            </div>
+          </template>
+        </OperonVxeCard>
       </template>
 
       <template #name="{ row }">

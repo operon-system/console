@@ -14,6 +14,7 @@ import {
   confirm,
   createClientVxeFetcher,
   EmptyState,
+  OperonVxeCard,
   OperonVxeFooterMetrics,
   OperonVxeGrid,
   OperonVxePagination,
@@ -24,7 +25,13 @@ import {
 } from '@operon/common-ui';
 import { useKernel } from '@operon/kernel';
 
-import { Badge, Button, Spinner } from '@operon-core/shadcn-ui';
+import {
+  Badge,
+  Button,
+  CardDescription,
+  CardTitle,
+  Spinner,
+} from '@operon-core/shadcn-ui';
 
 import { RotateCcw, Trash2 } from '@lucide/vue';
 
@@ -150,6 +157,7 @@ const {
   gridOptions,
   hasCustomColumnOrder,
   infiniteScroll,
+  isRowSelected,
   loadedCount,
   loadingMore,
   maximized,
@@ -165,12 +173,14 @@ const {
   setDensity,
   setPageSize,
   setSearchQuery,
+  setViewMode,
   silentRefresh,
   toggleColumn,
   toggleColumnFixed,
   toggleContextMenu,
   toggleInfiniteScroll,
   toggleMaximize,
+  toggleRowSelection,
   toolbarColumns,
   totalRows,
 } = useOperonVxeTable<BrowserProfileRecord>({
@@ -315,13 +325,15 @@ async function handleBulkPurge(targets: BrowserProfileRecord[]) {
       ref="gridRef"
       class="min-h-0 flex-1"
       :initial-loading="store.initialLoading"
+      :is-row-selected="isRowSelected"
       :maximized="maximized"
+      :on-toggle-row-selection="toggleRowSelection"
       :options="mergedGridOptions"
       @checkbox-change="onCheckboxChange"
       @scroll-boundary="onScrollBoundary"
       @sort-change="onSortChange"
     >
-      <template #toolbar>
+      <template #toolbar="{ viewMode: currentViewMode }">
         <OperonVxeToolbar
           :bulk-actions="bulkActions"
           :bulk-label="$t('common.actions')"
@@ -337,12 +349,14 @@ async function handleBulkPurge(targets: BrowserProfileRecord[]) {
           :on-toggle-context-menu="toggleContextMenu"
           :on-toggle-infinite-scroll="toggleInfiniteScroll"
           :on-toggle-maximize="toggleMaximize"
+          :on-update-view-mode="setViewMode"
           :search-placeholder="$t('common.search')"
           :search-value="searchQuery"
           :selected-count="selectedRows.length"
           :selected-label="
             $t('common.table.selectedCount', { count: selectedRows.length })
           "
+          :view-mode="currentViewMode"
           @reorder-columns="reorderColumns"
           @reset-columns="resetColumns"
           @toggle-column="toggleColumn"
@@ -350,6 +364,67 @@ async function handleBulkPurge(targets: BrowserProfileRecord[]) {
           @update:density="setDensity"
           @update:search-value="setSearchQuery"
         />
+      </template>
+
+      <template #card-item="{ row: item, selected, toggleSelect }">
+        <OperonVxeCard
+          :on-toggle-select="toggleSelect"
+          :select-label="item.name"
+          :selected="selected"
+        >
+          <template #header>
+            <div class="flex min-w-0 flex-col gap-0.5">
+              <CardTitle class="truncate text-sm font-semibold">
+                {{ item.name }}
+              </CardTitle>
+              <CardDescription class="truncate font-mono text-xs">
+                {{ item.id }}
+              </CardDescription>
+            </div>
+          </template>
+
+          <template #content>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <Badge variant="outline" class="font-mono text-xs">
+                {{
+                  resolveProfileProxyLabel(item, proxiesStore.items) ||
+                  $t('browsers.direct_badge')
+                }}
+              </Badge>
+            </div>
+            <div class="text-muted-foreground font-mono text-xs tabular-nums">
+              {{ item.deletedAt || '—' }}
+            </div>
+          </template>
+
+          <template #footer>
+            <Button
+              size="sm"
+              variant="outline"
+              class="flex-1 touch-manipulation"
+              :disabled="store.isMutating(item.id)"
+              @click="handleRestore(item.id, item.name)"
+            >
+              <Spinner
+                v-if="store.isMutating(item.id)"
+                data-icon="inline-start"
+              />
+              <RotateCcw v-else data-icon="inline-start" />
+              <span>{{ $t('browsers.trash_restore_btn') }}</span>
+            </Button>
+            <Button
+              size="icon-sm"
+              variant="ghost"
+              class="text-destructive shrink-0 touch-manipulation"
+              :aria-label="$t('browsers.trash_purge_btn')"
+              :title="$t('browsers.trash_purge_btn')"
+              :disabled="store.isMutating(item.id)"
+              @click="requestPurge({ id: item.id, name: item.name })"
+            >
+              <Trash2 />
+            </Button>
+          </template>
+        </OperonVxeCard>
       </template>
 
       <template #empty>

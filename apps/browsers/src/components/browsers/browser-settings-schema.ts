@@ -91,7 +91,7 @@ export function buildBrowserSettingsSchema(
                   })
                 : '';
             },
-            descriptionClass: 'text-amber-600 dark:text-amber-400',
+            descriptionClass: 'text-warning',
             help: () => $t('browsers.settings_max_sessions_help'),
             id: 'bs-max-sessions',
             label: () => $t('browsers.settings_max_sessions'),
@@ -161,7 +161,7 @@ export function buildBrowserSettingsSchema(
               form.webrtcMode === 'default'
                 ? $t('browsers.warn_webrtc_leak')
                 : '',
-            descriptionClass: 'text-amber-600 dark:text-amber-400',
+            descriptionClass: 'text-warning',
             help: () => $t('browsers.settings_webrtc_mode_help'),
             id: 'bs-webrtc-mode',
             label: () => $t('browsers.settings_webrtc_mode'),
@@ -207,7 +207,7 @@ export function buildBrowserSettingsSchema(
                   })
                 : '';
             },
-            descriptionClass: 'text-amber-600 dark:text-amber-400',
+            descriptionClass: 'text-warning',
             help: () => {
               const { recommendedThreads } = deps.getCapacity();
               return `${$t('browsers.settings_cpu_threads_help')} (${$t(
@@ -278,7 +278,7 @@ export function buildBrowserSettingsSchema(
               String(form.userAgent ?? '').trim()
                 ? $t('browsers.settings_user_agent_warn')
                 : '',
-            descriptionClass: 'text-amber-600 dark:text-amber-400',
+            descriptionClass: 'text-warning',
             help: () => $t('browsers.settings_user_agent_help'),
             id: 'bs-user-agent',
             label: () => $t('browsers.settings_user_agent'),

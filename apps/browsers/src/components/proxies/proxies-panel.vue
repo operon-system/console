@@ -9,6 +9,7 @@ import {
   confirm,
   createClientVxeFetcher,
   EmptyState,
+  OperonVxeCard,
   OperonVxeFooterMetrics,
   OperonVxeGrid,
   OperonVxePagination,
@@ -21,6 +22,14 @@ import { useKernel } from '@operon/kernel';
 import {
   Badge,
   Button,
+  CardDescription,
+  CardTitle,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
   Field,
   FieldGroup,
   Input,
@@ -62,6 +71,7 @@ const { execute } = useAsyncAction();
 
 const uriInput = ref('');
 const nameInput = ref('');
+const showAddDialog = ref(false);
 const showBulk = ref(false);
 const bulkText = ref('');
 const bulkProtocol = ref('socks5');
@@ -102,6 +112,7 @@ const {
   gridOptions,
   hasCustomColumnOrder,
   infiniteScroll,
+  isRowSelected,
   loadedCount,
   loadingMore,
   maximized,
@@ -118,6 +129,7 @@ const {
   setDensity,
   setPageSize,
   setSearchQuery,
+  setViewMode,
   silentRefresh,
   toggleColumn,
   toggleColumnFixed,
@@ -125,6 +137,7 @@ const {
   toggleFilter,
   toggleInfiniteScroll,
   toggleMaximize,
+  toggleRowSelection,
   toolbarColumns,
   totalRows,
 } = useOperonVxeTable<PoolProxyRecord>({
@@ -192,6 +205,7 @@ async function handleCreate() {
   if (result.ok) {
     uriInput.value = '';
     nameInput.value = '';
+    showAddDialog.value = false;
   }
 }
 
@@ -306,110 +320,19 @@ async function handleBulkDelete(targets: PoolProxyRecord[]) {
 
 <template>
   <div class="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden">
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <div>
-        <h3 class="text-sm font-semibold">
-          {{ $t('browsers.proxy_pool_title') }}
-        </h3>
-        <p class="text-muted-foreground text-xs">
-          {{ $t('browsers.proxy_pool_desc') }}
-        </p>
-      </div>
-      <Button
-        size="sm"
-        variant="outline"
-        class="h-8"
-        @click="showBulk = !showBulk"
-      >
-        <Upload data-icon="inline-start" />
-        <span>{{ $t('browsers.proxy_bulk_btn') }}</span>
-      </Button>
-    </div>
-
-    <FieldGroup>
-      <div class="grid grid-cols-1 gap-2 sm:grid-cols-12">
-        <Field class="sm:col-span-3">
-          <Input
-            v-model="nameInput"
-            class="h-9"
-            :placeholder="$t('browsers.proxy_name_placeholder')"
-          />
-        </Field>
-        <Field class="sm:col-span-7">
-          <Input
-            v-model="uriInput"
-            class="h-9 font-mono"
-            placeholder="socks5://user:pass@1.2.3.4:1080"
-          />
-        </Field>
-        <Button
-          size="sm"
-          class="h-9 gap-1.5 sm:col-span-2"
-          :disabled="adding || !uriInput.trim()"
-          @click="handleCreate"
-        >
-          <Spinner v-if="adding" data-icon="inline-start" />
-          <Plus v-else data-icon="inline-start" />
-          <span>{{ $t('browsers.proxy_add_btn') }}</span>
-        </Button>
-      </div>
-    </FieldGroup>
-
-    <FieldGroup
-      v-if="showBulk"
-      class="border-border bg-muted/20 gap-2 rounded-md border p-3"
-    >
-      <div class="flex items-center justify-between gap-2">
-        <span class="text-xs font-medium">
-          {{ $t('browsers.proxy_bulk_hint') }}
-        </span>
-        <Select v-model="bulkProtocol">
-          <SelectTrigger class="h-8 w-32 text-xs">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              <SelectItem value="socks5">SOCKS5</SelectItem>
-              <SelectItem value="http">HTTP</SelectItem>
-              <SelectItem value="https">HTTPS</SelectItem>
-            </SelectGroup>
-          </SelectContent>
-        </Select>
-      </div>
-      <Field>
-        <Textarea
-          v-model="bulkText"
-          rows="4"
-          class="font-mono text-xs"
-          placeholder="1.2.3.4:1080:user:pass&#10;http://user:pass@5.6.7.8:8080"
-        />
-      </Field>
-      <div class="flex justify-end gap-2">
-        <Button size="sm" variant="ghost" @click="showBulk = false">
-          {{ $t('common.cancel') }}
-        </Button>
-        <Button
-          size="sm"
-          :disabled="bulkImporting || !bulkText.trim()"
-          @click="handleBulkImport"
-        >
-          <Spinner v-if="bulkImporting" data-icon="inline-start" />
-          <span>{{ $t('browsers.proxy_bulk_import_confirm') }}</span>
-        </Button>
-      </div>
-    </FieldGroup>
-
     <OperonVxeGrid
       ref="gridRef"
       class="min-h-0 flex-1"
       :initial-loading="store.initialLoading"
+      :is-row-selected="isRowSelected"
       :maximized="maximized"
+      :on-toggle-row-selection="toggleRowSelection"
       :options="mergedGridOptions"
       @checkbox-change="onCheckboxChange"
       @scroll-boundary="onScrollBoundary"
       @sort-change="onSortChange"
     >
-      <template #toolbar>
+      <template #toolbar="{ viewMode: currentViewMode }">
         <OperonVxeToolbar
           :bulk-actions="bulkActions"
           :bulk-label="$t('common.actions')"
@@ -427,6 +350,7 @@ async function handleBulkDelete(targets: PoolProxyRecord[]) {
           :on-toggle-context-menu="toggleContextMenu"
           :on-toggle-infinite-scroll="toggleInfiniteScroll"
           :on-toggle-maximize="toggleMaximize"
+          :on-update-view-mode="setViewMode"
           :search-placeholder="$t('common.search')"
           :search-value="searchQuery"
           :selected-count="selectedRows.length"
@@ -434,6 +358,7 @@ async function handleBulkDelete(targets: PoolProxyRecord[]) {
           :selected-label="
             $t('common.table.selectedCount', { count: selectedRows.length })
           "
+          :view-mode="currentViewMode"
           @clear-all-filters="clearAllFilters"
           @clear-filter-field="clearFilterField"
           @reorder-columns="reorderColumns"
@@ -443,7 +368,111 @@ async function handleBulkDelete(targets: PoolProxyRecord[]) {
           @toggle-filter="toggleFilter"
           @update:density="setDensity"
           @update:search-value="setSearchQuery"
-        />
+        >
+          <template #actions-extra>
+            <Button
+              size="sm"
+              variant="outline"
+              :aria-label="$t('browsers.proxy_bulk_btn')"
+              :title="$t('browsers.proxy_bulk_btn')"
+              @click="showBulk = true"
+            >
+              <Upload data-icon="inline-start" />
+              <span class="hidden sm:inline">{{
+                $t('browsers.proxy_bulk_btn')
+              }}</span>
+            </Button>
+            <Button
+              size="sm"
+              :aria-label="$t('browsers.proxy_add_btn')"
+              :title="$t('browsers.proxy_add_btn')"
+              @click="showAddDialog = true"
+            >
+              <Plus data-icon="inline-start" />
+              <span class="hidden sm:inline">{{
+                $t('browsers.proxy_add_btn')
+              }}</span>
+            </Button>
+          </template>
+        </OperonVxeToolbar>
+      </template>
+
+      <template #card-item="{ row: px, selected, toggleSelect }">
+        <OperonVxeCard
+          :on-toggle-select="toggleSelect"
+          :select-label="px.name || px.host"
+          :selected="selected"
+        >
+          <template #header>
+            <div class="flex min-w-0 flex-col gap-0.5">
+              <CardTitle class="truncate text-sm font-semibold">
+                {{ px.name || px.host }}
+              </CardTitle>
+              <CardDescription class="truncate font-mono text-xs">
+                {{ px.displayUri }}
+              </CardDescription>
+            </div>
+          </template>
+
+          <template #content>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <Badge
+                as="button"
+                type="button"
+                :variant="
+                  px.status === 'alive'
+                    ? 'success'
+                    : px.status === 'dead'
+                      ? 'destructive'
+                      : 'outline'
+                "
+                class="cursor-pointer"
+                @click.stop="toggleFilter('status', px.status)"
+              >
+                {{ px.status }}
+              </Badge>
+              <Badge v-if="px.countryCode" variant="secondary">
+                {{ px.countryCode }}
+              </Badge>
+            </div>
+            <div
+              class="text-muted-foreground flex flex-wrap items-center gap-x-3 text-xs tabular-nums"
+            >
+              <span v-if="px.latencyMs !== null && px.latencyMs !== undefined">
+                {{ px.latencyMs }}ms
+              </span>
+              <span class="font-mono">{{ px.id }}</span>
+            </div>
+          </template>
+
+          <template #footer>
+            <Button
+              size="sm"
+              variant="outline"
+              class="flex-1 touch-manipulation"
+              :disabled="store.isMutating(px.id)"
+              @click="handleProbe(px.id)"
+            >
+              <Spinner
+                v-if="store.isMutating(px.id)"
+                data-icon="inline-start"
+              />
+              <Wifi v-else data-icon="inline-start" />
+              <span>{{ $t('browsers.test_proxy_btn') }}</span>
+            </Button>
+            <Button
+              size="icon-sm"
+              variant="ghost"
+              class="text-destructive shrink-0 touch-manipulation"
+              :aria-label="$t('common.delete')"
+              :title="$t('common.delete')"
+              :disabled="store.isMutating(px.id)"
+              @click="requestDelete(px.id)"
+            >
+              <Trash2 />
+            </Button>
+          </template>
+        </OperonVxeCard>
       </template>
 
       <template #empty>
@@ -534,5 +563,89 @@ async function handleBulkDelete(targets: PoolProxyRecord[]) {
         />
       </template>
     </OperonVxeGrid>
+
+    <Dialog v-model:open="showAddDialog">
+      <DialogContent class="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>{{ $t('browsers.proxy_add_btn') }}</DialogTitle>
+          <DialogDescription>
+            {{ $t('browsers.proxy_pool_desc') }}
+          </DialogDescription>
+        </DialogHeader>
+        <FieldGroup>
+          <Field>
+            <Input
+              v-model="nameInput"
+              :placeholder="$t('browsers.proxy_name_placeholder')"
+            />
+          </Field>
+          <Field>
+            <Input
+              v-model="uriInput"
+              class="font-mono"
+              placeholder="socks5://user:pass@1.2.3.4:1080"
+              @keydown.enter.prevent="handleCreate"
+            />
+          </Field>
+        </FieldGroup>
+        <DialogFooter>
+          <Button variant="outline" @click="showAddDialog = false">
+            {{ $t('common.cancel') }}
+          </Button>
+          <Button :disabled="adding || !uriInput.trim()" @click="handleCreate">
+            <Spinner v-if="adding" data-icon="inline-start" />
+            <Plus v-else data-icon="inline-start" />
+            <span>{{ $t('browsers.proxy_add_btn') }}</span>
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog v-model:open="showBulk">
+      <DialogContent class="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{{ $t('browsers.proxy_bulk_btn') }}</DialogTitle>
+          <DialogDescription>
+            {{ $t('browsers.proxy_bulk_hint') }}
+          </DialogDescription>
+        </DialogHeader>
+        <FieldGroup>
+          <div class="flex justify-end">
+            <Select v-model="bulkProtocol">
+              <SelectTrigger class="w-32 text-xs">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  <SelectItem value="socks5">SOCKS5</SelectItem>
+                  <SelectItem value="http">HTTP</SelectItem>
+                  <SelectItem value="https">HTTPS</SelectItem>
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </div>
+          <Field>
+            <Textarea
+              v-model="bulkText"
+              rows="5"
+              class="font-mono text-xs"
+              placeholder="1.2.3.4:1080:user:pass&#10;http://user:pass@5.6.7.8:8080"
+            />
+          </Field>
+        </FieldGroup>
+        <DialogFooter>
+          <Button variant="outline" @click="showBulk = false">
+            {{ $t('common.cancel') }}
+          </Button>
+          <Button
+            :disabled="bulkImporting || !bulkText.trim()"
+            @click="handleBulkImport"
+          >
+            <Spinner v-if="bulkImporting" data-icon="inline-start" />
+            <span>{{ $t('browsers.proxy_bulk_import_confirm') }}</span>
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>

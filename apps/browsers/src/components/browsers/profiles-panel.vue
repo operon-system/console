@@ -13,6 +13,7 @@ import {
   createClientVxeFetcher,
   EmptyState,
   isInteractiveVxeCellTarget,
+  OperonVxeCard,
   OperonVxeGrid,
   OperonVxePagination,
   OperonVxeToolbar,
@@ -22,8 +23,11 @@ import {
 import {
   Badge,
   Button,
+  CardDescription,
+  CardTitle,
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuTrigger,
   Skeleton,
@@ -66,6 +70,7 @@ import {
 } from './columns';
 import GridTeleportPopover from './grid-teleport-popover.vue';
 import ProfileFailureBanner from './profile-failure-banner.vue';
+import ProfileRunButton from './profile-run-button.vue';
 import {
   createProfileDisplayCaches,
   createProfilesFilterCache,
@@ -150,6 +155,7 @@ const {
   hasCustomColumnOrder,
   infiniteScroll,
   isFiltered,
+  isRowSelected,
   loadedCount,
   loadingMore,
   maximized,
@@ -166,6 +172,7 @@ const {
   setDensity,
   setPageSize,
   setSearchQuery,
+  setViewMode,
   silentRefresh,
   toggleColumn,
   toggleColumnFixed,
@@ -173,6 +180,7 @@ const {
   toggleFilter,
   toggleInfiniteScroll,
   toggleMaximize,
+  toggleRowSelection,
   toolbarColumns,
   totalRows,
 } = useOperonVxeTable<BrowserProfileRecord>({
@@ -282,14 +290,16 @@ async function handleCancelDriverLaunch(version: string) {
       ref="gridRef"
       class="min-h-0 flex-1"
       :initial-loading="store.initialLoading"
+      :is-row-selected="isRowSelected"
       :maximized="maximized"
+      :on-toggle-row-selection="toggleRowSelection"
       :options="mergedGridOptions"
       @cell-dblclick="handleCellDblclick"
       @checkbox-change="onCheckboxChange"
       @scroll-boundary="onScrollBoundary"
       @sort-change="onSortChange"
     >
-      <template #toolbar>
+      <template #toolbar="{ viewMode: currentViewMode }">
         <OperonVxeToolbar
           :bulk-actions="bulkActions"
           :bulk-label="$t('common.actions')"
@@ -307,6 +317,7 @@ async function handleCancelDriverLaunch(version: string) {
           :on-toggle-context-menu="toggleContextMenu"
           :on-toggle-infinite-scroll="toggleInfiniteScroll"
           :on-toggle-maximize="toggleMaximize"
+          :on-update-view-mode="setViewMode"
           :search-placeholder="$t('browsers.search_placeholder')"
           :search-value="searchQuery"
           :selected-count="selectedRows.length"
@@ -314,6 +325,7 @@ async function handleCancelDriverLaunch(version: string) {
           :selected-label="
             $t('common.table.selectedCount', { count: selectedRows.length })
           "
+          :view-mode="currentViewMode"
           @clear-all-filters="clearAllFilters"
           @clear-filter-field="clearFilterField"
           @reorder-columns="reorderColumns"
@@ -347,24 +359,154 @@ async function handleCancelDriverLaunch(version: string) {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" class="w-48">
-                <DropdownMenuItem
-                  data-testid="profiles-import-csv-item"
-                  @select="emit('openImport')"
-                >
-                  <FileSpreadsheet class="size-3.5" />
-                  <span>{{ $t('browsers.import_csv_menu') }}</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  data-testid="profiles-import-zip-item"
-                  @select="emit('openImportZip')"
-                >
-                  <FileArchive class="size-3.5" />
-                  <span>{{ $t('browsers.import_zip_menu') }}</span>
-                </DropdownMenuItem>
+                <DropdownMenuGroup>
+                  <DropdownMenuItem
+                    data-testid="profiles-import-csv-item"
+                    @select="emit('openImport')"
+                  >
+                    <FileSpreadsheet />
+                    <span>{{ $t('browsers.import_csv_menu') }}</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    data-testid="profiles-import-zip-item"
+                    @select="emit('openImportZip')"
+                  >
+                    <FileArchive />
+                    <span>{{ $t('browsers.import_zip_menu') }}</span>
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
               </DropdownMenuContent>
             </DropdownMenu>
           </template>
         </OperonVxeToolbar>
+      </template>
+
+      <template #card-item="{ row: profile, selected, toggleSelect }">
+        <OperonVxeCard
+          interactive
+          :on-toggle-select="toggleSelect"
+          :select-label="profile.name"
+          :selected="selected"
+          @click="emit('inspectProfile', profile)"
+        >
+          <template #header>
+            <div class="flex min-w-0 items-center gap-2.5">
+              <div
+                class="bg-muted text-muted-foreground flex size-9 shrink-0 items-center justify-center rounded-lg"
+              >
+                <Laptop class="size-4" />
+              </div>
+              <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+                <CardTitle class="truncate text-sm font-semibold">
+                  {{ profile.name }}
+                </CardTitle>
+                <CardDescription class="truncate font-mono text-xs">
+                  {{ getRowProxyLabel(profile) || $t('browsers.direct_badge') }}
+                </CardDescription>
+              </div>
+            </div>
+          </template>
+
+          <template #content>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <Badge v-if="profile.isRunning" variant="success">
+                <CheckCircle2 />
+                {{ $t('browsers.running_badge') }}
+              </Badge>
+              <Badge
+                v-else-if="store.isQueued(profile.id)"
+                variant="outline"
+                class="text-muted-foreground font-mono text-[11px]"
+              >
+                {{ $t('browsers.queued_badge') }}
+              </Badge>
+              <Badge v-else variant="secondary" class="text-muted-foreground">
+                {{ $t('browsers.idle_badge') }}
+              </Badge>
+              <Badge
+                as="button"
+                type="button"
+                :variant="
+                  isGroupFilterActive(profile.groupName) ? 'default' : 'outline'
+                "
+                class="max-w-full cursor-pointer gap-1 truncate font-normal"
+                @click.stop="
+                  toggleFilter(
+                    'groupName',
+                    (profile.groupName?.trim() || 'default').toLowerCase(),
+                  )
+                "
+              >
+                <Folder class="size-3 shrink-0 opacity-70" />
+                <span class="truncate">{{
+                  profile.groupName || 'default'
+                }}</span>
+              </Badge>
+              <Badge
+                v-for="tag in profile.tags.slice(0, 2)"
+                :key="tag"
+                as="button"
+                type="button"
+                :variant="isTagFilterActive(tag) ? 'default' : 'secondary'"
+                class="max-w-[100px] cursor-pointer truncate font-normal"
+                @click.stop="toggleFilter('tags', tag.trim().toLowerCase())"
+              >
+                {{ tag }}
+              </Badge>
+            </div>
+            <div
+              v-if="profile.sessionChecks && profile.sessionChecks.length > 0"
+              class="flex flex-wrap items-center gap-1"
+            >
+              <span
+                v-for="chk in profile.sessionChecks.slice(0, 3)"
+                :key="chk.domain"
+                :class="sessionStatusTone(chk.statusCode).badgeClass"
+                :title="formatSessionTooltip(chk)"
+                class="inline-flex items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-[10px] font-medium leading-none"
+              >
+                <span
+                  :class="sessionStatusTone(chk.statusCode).dotClass"
+                  class="size-1.5 rounded-full"
+                ></span>
+                {{ formatSessionPillText(chk) }}
+              </span>
+            </div>
+            <div
+              class="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-xs tabular-nums"
+            >
+              <span class="capitalize">
+                {{ profile.fingerprintConfig?.osPlatform || 'windows' }}
+              </span>
+              <span v-if="profile.lastActivityAt">
+                {{ formatRowTimestamp(profile.lastActivityAt) }}
+              </span>
+            </div>
+          </template>
+
+          <template #footer>
+            <Button
+              size="icon-sm"
+              variant="outline"
+              class="shrink-0 touch-manipulation"
+              :aria-label="profile.name"
+              :title="profile.name"
+              @click.stop="emit('inspectProfile', profile)"
+            >
+              <PanelRightOpen />
+            </Button>
+            <div class="ml-auto flex shrink-0 items-center" @click.stop>
+              <ProfileRunButton
+                :actions="actions"
+                :mutating="
+                  store.isMutating(profile.id) || store.isQueued(profile.id)
+                "
+                :profile="profile"
+                size="sm"
+              />
+            </div>
+          </template>
+        </OperonVxeCard>
       </template>
 
       <template #name="{ row: profile }">
