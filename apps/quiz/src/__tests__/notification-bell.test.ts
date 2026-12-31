@@ -12,7 +12,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import QuizNotificationBell from '../components/QuizNotificationBell.vue';
 import { useQuizSpeech } from '../composables/useQuizSpeech';
 import { useQuizNotificationStore } from '../stores/notification';
-import { QUIZ_STANDALONE_KEY } from '../utils/onboarding';
 import * as speechUtils from '../utils/speech';
 
 describe('quiz notification bell and store', () => {
@@ -75,7 +74,12 @@ describe('quiz notification bell and store', () => {
     const embedded = mount(QuizNotificationBell, {
       global: {
         plugins: [pinia, router],
-        provide: { [QUIZ_STANDALONE_KEY]: false },
+        provide: {
+          [KERNEL_INJECTION_KEY]: createMockKernel(
+            { standalone: false },
+            { skipInitialWorkspaceRefresh: true },
+          ),
+        },
       },
     });
     expect(
@@ -86,7 +90,12 @@ describe('quiz notification bell and store', () => {
     const standalone = mount(QuizNotificationBell, {
       global: {
         plugins: [pinia, router],
-        provide: { [QUIZ_STANDALONE_KEY]: true },
+        provide: {
+          [KERNEL_INJECTION_KEY]: createMockKernel(
+            { standalone: true },
+            { skipInitialWorkspaceRefresh: true },
+          ),
+        },
       },
     });
     expect(
@@ -156,6 +165,7 @@ describe('quiz notification bell and store', () => {
         push: pushSpy,
         requestPermission: async () => 'default',
       },
+      standalone: true,
     });
     vi.spyOn(speechUtils, 'isSpeechSupported').mockReturnValue(true);
     vi.spyOn(speechUtils, 'needsUserGestureForSpeech').mockReturnValue(false);
@@ -180,7 +190,6 @@ describe('quiz notification bell and store', () => {
       global: {
         provide: {
           [KERNEL_INJECTION_KEY]: mockKernel,
-          [QUIZ_STANDALONE_KEY]: true,
         },
       },
     });

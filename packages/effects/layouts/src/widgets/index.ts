@@ -5,6 +5,7 @@ export { default as LanguageToggle } from './language-toggle.vue';
 export * from './lock-screen';
 export * from './notification';
 export * from './preferences';
+export * from './standalone-header';
 export * from './theme-toggle';
 export * from './timezone';
 export * from './user-dropdown';

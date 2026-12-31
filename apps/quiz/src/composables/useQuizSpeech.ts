@@ -14,7 +14,6 @@ import { getActivePinia } from 'pinia';
 import { $t } from '../locales';
 import { useQuizNotificationStore } from '../stores/notification';
 import { optionLetter } from '../utils/constants';
-import { QUIZ_STANDALONE_KEY } from '../utils/onboarding';
 import {
   isSpeechSupported,
   needsUserGestureForSpeech,
@@ -107,7 +106,7 @@ export function useQuizSpeech(
   const kernel = instance
     ? inject<KernelContext | null>(KERNEL_INJECTION_KEY, null)
     : null;
-  const isStandalone = instance ? inject(QUIZ_STANDALONE_KEY, false) : false;
+  const isStandalone = kernel?.standalone === true;
   const speakingTarget = ref<'feedback' | 'question' | null>(null);
   const speaking = ref(false);
   const speakingQuestion = ref(false);

@@ -1,20 +1,16 @@
 <script lang="ts" setup>
 import type { NotificationItem } from '@operon/layouts';
 
-import { inject } from 'vue';
 import { useRouter } from 'vue-router';
 
+import { useIsStandalone } from '@operon/kernel';
 import { Notification } from '@operon/layouts';
 
-import { browsersManifest } from '../manifest';
-import {
-  BROWSER_STANDALONE_KEY,
-  useBrowserNotificationStore,
-} from '../stores/notification';
+import { useBrowserNotificationStore } from '../stores/notification';
 
 defineOptions({ name: 'BrowserNotificationBell' });
 
-const isStandalone = inject(BROWSER_STANDALONE_KEY, false);
+const isStandalone = useIsStandalone();
 const router = useRouter();
 const notificationStore = useBrowserNotificationStore();
 
@@ -26,9 +22,7 @@ function handleClick(item: NotificationItem) {
   }
   if (item.link?.startsWith('/')) {
     const path =
-      isStandalone && item.link === '/browsers'
-        ? `/${browsersManifest.defaultPath}`
-        : item.link;
+      isStandalone && item.link === '/browsers' ? '/index' : item.link;
     void router.push({
       path,
       query: item.query,

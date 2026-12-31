@@ -18,6 +18,7 @@ import { $t } from '../../locales';
 defineOptions({ name: 'NewProfileActions' });
 
 defineProps<{
+  compactMobile?: boolean;
   disabled?: boolean;
 }>();
 
@@ -29,10 +30,27 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <ButtonGroup class="shrink-0">
+  <Button
+    v-if="compactMobile"
+    size="icon"
+    class="size-9 shrink-0 touch-manipulation sm:hidden"
+    :disabled="disabled"
+    :aria-label="$t('browsers.new_profile')"
+    :title="$t('browsers.new_profile')"
+    data-testid="browsers-new-profile-mobile-btn"
+    @click="emit('create')"
+  >
+    <Plus />
+  </Button>
+
+  <ButtonGroup
+    class="shrink-0"
+    :class="compactMobile ? 'hidden sm:inline-flex' : undefined"
+  >
     <Button
       size="sm"
       class="shrink-0 whitespace-nowrap"
+      :class="compactMobile ? 'h-9 px-3' : undefined"
       :disabled="disabled"
       :aria-label="$t('browsers.new_profile')"
       :title="$t('browsers.new_profile')"
@@ -46,7 +64,8 @@ const emit = defineEmits<{
     <DropdownMenu>
       <DropdownMenuTrigger as-child>
         <Button
-          size="icon-sm"
+          :size="compactMobile ? 'icon' : 'icon-sm'"
+          :class="compactMobile ? 'h-9 w-8' : undefined"
           :disabled="disabled"
           :aria-label="$t('common.actions')"
           :title="$t('common.actions')"

@@ -155,6 +155,15 @@
     "timezone": {
       "setTimezone": "Select timezone",
       "setSuccess": "Timezone updated"
+    },
+    "standalone": {
+      "switchApp": "Switch app",
+      "currentApp": "Current",
+      "ecosystemHeading": "Operon Ecosystem",
+      "portfolio": "tuquet.com",
+      "toggleTheme": "Toggle theme",
+      "toggleLanguage": "Switch language",
+      "moreActions": "More actions"
     }
   }
 }

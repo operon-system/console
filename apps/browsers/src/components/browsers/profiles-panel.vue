@@ -4,7 +4,7 @@ import type { OperonVxeGridExpose, VxeTableDefines } from '@operon/common-ui';
 import type { BrowserProfileRecord } from '../../api/browsers';
 import type { BrowserActionsExecutor } from '../../composables/use-browser-actions';
 
-import { computed, inject, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import {
   createClientVxeFetcher,
@@ -16,7 +16,11 @@ import {
   OperonVxeToolbar,
   useOperonVxeTable,
 } from '@operon/common-ui';
-import { gatewayAuthRequired, useGatewayHeartbeat } from '@operon/kernel';
+import {
+  gatewayAuthRequired,
+  useGatewayHeartbeat,
+  useIsStandalone,
+} from '@operon/kernel';
 
 import {
   Badge,
@@ -48,10 +52,7 @@ import { isCdpSessionReady } from '../../api/browsers';
 import { $t } from '../../locales';
 import { useBrowserDriversStore } from '../../stores/browser-drivers';
 import { useBrowsersStore } from '../../stores/browsers';
-import {
-  BROWSER_STANDALONE_KEY,
-  useBrowserNotificationStore,
-} from '../../stores/notification';
+import { useBrowserNotificationStore } from '../../stores/notification';
 import { useProxiesStore } from '../../stores/proxies';
 import {
   createBrowserBulkActionGroups,
@@ -102,7 +103,7 @@ const emit = defineEmits<{
   openImportZip: [];
 }>();
 
-const isStandalone = inject(BROWSER_STANDALONE_KEY, false);
+const isStandalone = useIsStandalone();
 const gateway = useGatewayHeartbeat({ autoStart: false });
 const notificationStore = isStandalone ? useBrowserNotificationStore() : null;
 const showStandaloneConnect = computed(

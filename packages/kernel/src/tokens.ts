@@ -64,3 +64,8 @@ export function useKernelWorkspace(): Readonly<KernelWorkspaceContext> {
 export function useKernelAccount(): Readonly<KernelAccountContext> | undefined {
   return useKernel().account;
 }
+
+/** True when the micro-app runs standalone on its own domain (not embedded in Workbench). */
+export function useIsStandalone(): boolean {
+  return useKernel().standalone === true;
+}

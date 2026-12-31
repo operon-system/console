@@ -15,7 +15,6 @@ import { $t, setupStandaloneI18n } from './locales';
 import { quizManifest } from './manifest';
 import { useQuizNotificationStore } from './stores/notification';
 import { installChunkRecovery } from './utils/chunk-recovery';
-import { QUIZ_STANDALONE_KEY } from './utils/onboarding';
 
 export function resolveDefaultQuizLocale(
   offsetMinutes = new Date().getTimezoneOffset(),
@@ -135,11 +134,11 @@ export async function bootstrap(
         },
         requestPermission: async () => 'default',
       },
+      standalone: true,
     },
     { skipInitialWorkspaceRefresh: true },
   );
   app.provide(KERNEL_INJECTION_KEY, mockKernel);
-  app.provide(QUIZ_STANDALONE_KEY, true);
 
   installChunkRecovery(router);
 

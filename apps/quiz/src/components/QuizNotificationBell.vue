@@ -1,17 +1,16 @@
 <script lang="ts" setup>
 import type { NotificationItem } from '@operon/layouts';
 
-import { inject } from 'vue';
 import { useRouter } from 'vue-router';
 
+import { useIsStandalone } from '@operon/kernel';
 import { Notification } from '@operon/layouts';
 
 import { useQuizNotificationStore } from '../stores/notification';
-import { QUIZ_STANDALONE_KEY } from '../utils/onboarding';
 
 defineOptions({ name: 'QuizNotificationBell' });
 
-const isStandalone = inject(QUIZ_STANDALONE_KEY, false);
+const isStandalone = useIsStandalone();
 const router = useRouter();
 const notificationStore = useQuizNotificationStore();
 

@@ -155,6 +155,15 @@
     "timezone": {
       "setTimezone": "Chọn múi giờ",
       "setSuccess": "Đã đổi múi giờ"
+    },
+    "standalone": {
+      "switchApp": "Chuyển ứng dụng",
+      "currentApp": "Hiện tại",
+      "ecosystemHeading": "Hệ sinh thái Operon",
+      "portfolio": "tuquet.com",
+      "toggleTheme": "Đổi giao diện",
+      "toggleLanguage": "Đổi ngôn ngữ",
+      "moreActions": "Thao tác khác"
     }
   }
 }

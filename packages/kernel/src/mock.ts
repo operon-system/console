@@ -276,6 +276,7 @@ export function createMockKernel(
       requestPermission: async () => 'default',
       ...overrides?.notifications,
     },
+    standalone: overrides?.standalone ?? false,
     workspace,
   };
 }

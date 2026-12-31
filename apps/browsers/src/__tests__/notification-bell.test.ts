@@ -1,6 +1,8 @@
 import { createApp, h } from 'vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
 
+import { createMockKernel, KERNEL_INJECTION_KEY } from '@operon/kernel';
+
 import { toast } from '@operon-core/shadcn-ui';
 
 import { createPinia, setActivePinia } from 'pinia';
@@ -8,7 +10,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import BrowserNotificationBell from '../components/BrowserNotificationBell.vue';
 import {
-  BROWSER_STANDALONE_KEY,
   GATEWAY_STATUS_NOTIFICATION_ID,
   useBrowserNotificationStore,
 } from '../stores/notification';
@@ -96,7 +97,13 @@ describe('browser notification bell and store', () => {
     });
     embeddedApp.use(pinia);
     embeddedApp.use(router);
-    embeddedApp.provide(BROWSER_STANDALONE_KEY, false);
+    embeddedApp.provide(
+      KERNEL_INJECTION_KEY,
+      createMockKernel(
+        { standalone: false },
+        { skipInitialWorkspaceRefresh: true },
+      ),
+    );
     embeddedApp.mount(embeddedHost);
     expect(
       embeddedHost.querySelector('[data-testid="browser-notification-bell"]'),
@@ -111,7 +118,13 @@ describe('browser notification bell and store', () => {
     });
     standaloneApp.use(pinia);
     standaloneApp.use(router);
-    standaloneApp.provide(BROWSER_STANDALONE_KEY, true);
+    standaloneApp.provide(
+      KERNEL_INJECTION_KEY,
+      createMockKernel(
+        { standalone: true },
+        { skipInitialWorkspaceRefresh: true },
+      ),
+    );
     standaloneApp.mount(standaloneHost);
     expect(
       standaloneHost.querySelector('[data-testid="browser-notification-bell"]'),

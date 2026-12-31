@@ -217,5 +217,7 @@ export interface KernelContext {
   api: Readonly<KernelApiContext>;
   events: Readonly<KernelEventContext>;
   notifications: Readonly<KernelNotificationContext>;
+  /** True when mounted standalone on its own domain rather than embedded inside Workbench. */
+  standalone?: boolean;
   workspace: Readonly<KernelWorkspaceContext>;
 }

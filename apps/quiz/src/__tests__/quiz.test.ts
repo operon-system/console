@@ -434,8 +434,9 @@ describe('@operon/quiz micro-app', () => {
       },
     });
 
-    const { ONBOARDING_STORAGE_KEY, QUIZ_STANDALONE_KEY } =
-      await import('../utils/onboarding');
+    const { createMockKernel, KERNEL_INJECTION_KEY } =
+      await import('@operon/kernel');
+    const { ONBOARDING_STORAGE_KEY } = await import('../utils/onboarding');
     const pinia = createPinia();
     setActivePinia(pinia);
     const store = useQuizStore(pinia);
@@ -460,7 +461,13 @@ describe('@operon/quiz micro-app', () => {
     document.body.append(host);
     const app = createApp({ render: () => h(QuizIndexView) });
     setupOperonVxeTable(app);
-    app.provide(QUIZ_STANDALONE_KEY, true);
+    app.provide(
+      KERNEL_INJECTION_KEY,
+      createMockKernel(
+        { standalone: true },
+        { skipInitialWorkspaceRefresh: true },
+      ),
+    );
     app.use(pinia);
     app.use(router);
     app.mount(host);

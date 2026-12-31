@@ -1,8 +1,3 @@
-import type { InjectionKey } from 'vue';
-
-export const QUIZ_STANDALONE_KEY: InjectionKey<boolean> =
-  Symbol('quiz:standalone');
-
 export const ONBOARDING_STORAGE_KEY = 'operon-quiz-onboarding:v1';
 
 export function hasSeenOnboarding(): boolean {

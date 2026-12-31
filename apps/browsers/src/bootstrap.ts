@@ -17,10 +17,7 @@ import { createPinia } from 'pinia';
 import StandaloneShell from './components/StandaloneShell.vue';
 import { $t, setupStandaloneI18n } from './locales';
 import { browsersManifest } from './manifest';
-import {
-  BROWSER_STANDALONE_KEY,
-  useBrowserNotificationStore,
-} from './stores/notification';
+import { useBrowserNotificationStore } from './stores/notification';
 
 export async function bootstrap(
   namespace = import.meta.env.PROD ? 'operon-browser' : 'operon-browsers-dev',
@@ -76,6 +73,7 @@ export async function bootstrap(
         },
         requestPermission: async () => 'default',
       },
+      standalone: true,
     },
     {
       onUnauthorized: () => {
@@ -85,7 +83,6 @@ export async function bootstrap(
     },
   );
   app.provide(KERNEL_INJECTION_KEY, mockKernel);
-  app.provide(BROWSER_STANDALONE_KEY, true);
 
   app.use(VueQueryPlugin, { queryClient: new QueryClient() });
   app.use(pinia);

@@ -11,17 +11,33 @@ import {
   Page,
   SecondarySidebarPortal,
 } from '@operon/common-ui';
-import { useGatewayHeartbeat, useSecondarySidebar } from '@operon/kernel';
+import {
+  useGatewayHeartbeat,
+  useIsStandalone,
+  useSecondarySidebar,
+} from '@operon/kernel';
+import { StandaloneBrand, StandaloneHeaderControls } from '@operon/layouts';
 
 import {
+  DropdownMenuItem,
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
 } from '@operon-core/shadcn-ui';
 
-import { Cpu, Globe, History, Server, ShieldCheck, Trash2 } from '@lucide/vue';
+import {
+  Cpu,
+  Globe,
+  History,
+  Layers,
+  Server,
+  Settings2,
+  ShieldCheck,
+  Trash2,
+} from '@lucide/vue';
 
+import BrowserNotificationBell from '../components/BrowserNotificationBell.vue';
 import BrowserFormSheet from '../components/browsers/browser-form-sheet.vue';
 import CommandCenterHud from '../components/browsers/command-center-hud.vue';
 import ProfilesPanel from '../components/browsers/profiles-panel.vue';
@@ -39,6 +55,8 @@ import { useBrowsersStore } from '../stores/browsers';
 import { useProxiesStore } from '../stores/proxies';
 
 defineOptions({ name: 'BrowsersView' });
+
+const isStandalone = useIsStandalone();
 
 function createAsyncPanel(loader: () => Promise<any>) {
   return defineAsyncComponent({
@@ -383,30 +401,48 @@ async function handleRefreshActive() {
     :unmount-on-hide="true"
     class="flex h-full min-h-0 flex-col"
   >
-    <Page content-class="flex min-h-0 flex-1 flex-col gap-3.5">
+    <Page
+      header-class="flex-nowrap min-h-13"
+      content-class="flex min-h-0 flex-1 flex-col gap-3.5"
+    >
       <template #header-left>
-        <TabsList
-          class="scrollbar-none flex w-full max-w-full flex-nowrap items-center justify-start overflow-x-auto sm:inline-flex sm:w-fit"
-        >
-          <template v-for="tab in centerTabs" :key="tab.id">
-            <span
-              v-if="tab.id === 'trash'"
-              aria-hidden="true"
-              class="bg-border mx-1 h-4 w-px shrink-0"
-            ></span>
-            <TabsTrigger
-              :value="tab.id"
-              class="text-ui-label shrink-0 whitespace-nowrap"
-            >
-              <component :is="tab.icon" />
-              <span>{{ tab.label() }}</span>
-            </TabsTrigger>
-          </template>
-        </TabsList>
+        <div class="flex min-w-0 items-center gap-2 sm:gap-3">
+          <StandaloneBrand
+            v-if="isStandalone"
+            app-id="browser"
+            label="Browser"
+          />
+          <TabsList
+            class="scrollbar-none flex h-9 min-w-0 flex-nowrap items-center justify-start overflow-x-auto sm:inline-flex sm:w-fit"
+          >
+            <template v-for="tab in centerTabs" :key="tab.id">
+              <span
+                v-if="tab.id === 'trash'"
+                aria-hidden="true"
+                class="bg-border mx-1 h-4 w-px shrink-0"
+              ></span>
+              <TabsTrigger
+                :value="tab.id"
+                class="text-ui-label h-7 shrink-0 whitespace-nowrap"
+              >
+                <component
+                  :is="tab.icon"
+                  :class="
+                    isStandalone
+                      ? 'hidden size-3.5 shrink-0 sm:block'
+                      : undefined
+                  "
+                />
+                <span>{{ tab.label() }}</span>
+              </TabsTrigger>
+            </template>
+          </TabsList>
+        </div>
       </template>
 
       <template #header-right>
         <CommandCenterHud
+          :compact-mobile="isStandalone"
           :killing-all="store.killingAll"
           :queued-count="store.queuedIds.length"
           :running-count="store.stats.running"
@@ -416,6 +452,22 @@ async function handleRefreshActive() {
           @open-batch="batchOpen = true"
           @open-settings="settingsOpen = true"
         />
+
+        <StandaloneHeaderControls v-if="isStandalone" current-app-id="browser">
+          <template #notification>
+            <BrowserNotificationBell />
+          </template>
+          <template #mobile-actions>
+            <DropdownMenuItem @select="batchOpen = true">
+              <Layers />
+              <span>{{ $t('browsers.batch_btn') }}</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem @select="settingsOpen = true">
+              <Settings2 />
+              <span>{{ $t('browsers.settings_btn') }}</span>
+            </DropdownMenuItem>
+          </template>
+        </StandaloneHeaderControls>
       </template>
 
       <div

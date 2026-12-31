@@ -36,7 +36,7 @@ export async function bootstrap(namespace = 'operon-__NAME__-dev') {
     ],
   });
 
-  const mockKernel = createMockKernel();
+  const mockKernel = createMockKernel({ standalone: true });
   await mockKernel.workspace.refresh?.();
   app.provide(KERNEL_INJECTION_KEY, mockKernel);
 

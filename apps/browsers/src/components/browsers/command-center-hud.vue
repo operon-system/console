@@ -11,11 +11,13 @@ import NewProfileActions from './new-profile-actions.vue';
 
 const props = withDefaults(
   defineProps<{
+    compactMobile?: boolean;
     killingAll: boolean;
     queuedCount?: number;
     runningCount: number;
   }>(),
   {
+    compactMobile: false,
     queuedCount: 0,
   },
 );
@@ -95,7 +97,12 @@ function handleKillAllClick() {
     <Button
       variant="outline"
       size="sm"
-      class="hidden shrink-0 whitespace-nowrap font-normal shadow-none sm:inline-flex"
+      :class="
+        cn(
+          'hidden shrink-0 whitespace-nowrap font-normal shadow-none sm:inline-flex',
+          compactMobile && 'h-9',
+        )
+      "
       data-testid="browsers-settings-btn"
       @click="emit('openSettings')"
     >
@@ -104,6 +111,7 @@ function handleKillAllClick() {
     </Button>
 
     <NewProfileActions
+      :compact-mobile="compactMobile"
       @create="emit('newProfile')"
       @open-batch="emit('openBatch')"
       @open-settings="emit('openSettings')"

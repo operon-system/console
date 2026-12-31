@@ -694,9 +694,6 @@ importers:
       '@operon/common-ui':
         specifier: workspace:*
         version: link:../../packages/effects/common-ui
-      '@operon/constants':
-        specifier: workspace:*
-        version: link:../../packages/constants
       '@operon/grid-view':
         specifier: workspace:*
         version: link:../../packages/effects/grid-view
