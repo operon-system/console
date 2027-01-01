@@ -133,10 +133,10 @@ const copyButtonLabel = computed(() => {
 });
 
 const quickCommands = computed(() => [
-  { cmd: 'opn web', comment: $t('landing.termLine1') },
-  { cmd: 'opn desk', comment: $t('landing.termLine2') },
-  { cmd: 'opn mcp', comment: $t('landing.termLine3') },
-  { cmd: 'opn browser launch work', comment: $t('landing.termLine4') },
+  { cmd: 'opn setup', comment: $t('landing.termLine1') },
+  { cmd: 'opn doctor', comment: $t('landing.termLine2') },
+  { cmd: 'opn web', comment: $t('landing.termLine3') },
+  { cmd: 'opn desk', comment: $t('landing.termLine4') },
 ]);
 
 function copyQuickCommand(cmd: string) {
