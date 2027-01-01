@@ -35,7 +35,7 @@ const emit = defineEmits<{
 const resolvedOs = computed<ClientOs>(() => props.clientOs ?? detectClientOs());
 
 const activeTab = ref<InstallPlatform>(
-  resolvedOs.value === 'windows' ? 'windows' : 'unix',
+  resolvedOs.value === 'windows' || !props.commands.unix ? 'windows' : 'unix',
 );
 const activeCommand = computed(() => props.commands[activeTab.value]);
 const typedCommand = ref(activeCommand.value);
@@ -62,7 +62,9 @@ const platformTabs = computed(() => {
     label: unixLabel,
     prompt: '$',
   };
-  return resolvedOs.value === 'windows' ? [winTab, unixTab] : [unixTab, winTab];
+  return props.commands.unix && resolvedOs.value !== 'windows'
+    ? [unixTab, winTab]
+    : [winTab, unixTab];
 });
 
 const activeTabMeta = computed(
@@ -81,6 +83,7 @@ function clearTypingTimer() {
 function startTypewriter(fullText: string) {
   clearTypingTimer();
   if (
+    !fullText ||
     typeof window === 'undefined' ||
     window.matchMedia('(prefers-reduced-motion: reduce)').matches
   ) {
@@ -107,7 +110,8 @@ watch(
   () => props.clientOs,
   (nextOs) => {
     if (!nextOs) return;
-    activeTab.value = nextOs === 'windows' ? 'windows' : 'unix';
+    activeTab.value =
+      nextOs === 'windows' || !props.commands.unix ? 'windows' : 'unix';
   },
 );
 
@@ -186,6 +190,7 @@ function copyQuickCommand(cmd: string) {
           </div>
 
           <Button
+            v-if="activeCommand"
             size="sm"
             variant="secondary"
             data-testid="quickstart-copy-btn"
@@ -216,7 +221,10 @@ function copyQuickCommand(cmd: string) {
             :inert="activeTab !== tab.key || undefined"
             class="landing-tab-stack col-start-1 row-start-1 mt-0 min-w-0 transition-opacity duration-200 data-[state=active]:z-10 data-[state=active]:opacity-100 data-[state=inactive]:pointer-events-none data-[state=inactive]:invisible data-[state=inactive]:opacity-0"
           >
-            <div class="flex min-w-0 flex-col gap-2">
+            <div
+              v-if="props.commands[tab.key]"
+              class="flex min-w-0 flex-col gap-2"
+            >
               <button
                 type="button"
                 :data-testid="`quickstart-command-btn-${tab.key}`"
@@ -233,6 +241,12 @@ function copyQuickCommand(cmd: string) {
               <p class="px-1 text-[11px] leading-relaxed text-muted-foreground">
                 {{ tab.hint }}
               </p>
+            </div>
+            <div
+              v-else
+              class="rounded-lg border border-dashed border-border/70 bg-muted/30 px-3.5 py-2.5 text-xs leading-relaxed text-muted-foreground"
+            >
+              {{ tab.hint }}
             </div>
           </TabsContent>
         </div>

@@ -738,7 +738,7 @@
   "standalone_lang_aria": "Đổi ngôn ngữ (VI / EN)",
   "standalone_lang_en": "English",
   "standalone_lang_vi": "Tiếng Việt",
-  "standalone_non_windows_hint": "Bản phát hành CLI đóng gói sẵn hiện hỗ trợ Windows x64. Trên macOS/Linux hãy chạy opn gateway start từ bản build source hoặc dùng opn web.",
+  "standalone_non_windows_hint": "Hiện hỗ trợ Windows x64. Bộ cài cho macOS và Linux đang được hoàn thiện. Bạn vẫn có thể kết nối với PC Windows qua QR / Tailscale.",
   "standalone_pair_cancel": "Hủy",
   "standalone_pair_cmd_label": "Lệnh đọc token local",
   "standalone_pair_connect": "Kết nối",

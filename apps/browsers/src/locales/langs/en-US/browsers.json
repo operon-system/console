@@ -738,7 +738,7 @@
   "standalone_lang_aria": "Switch language (VI / EN)",
   "standalone_lang_en": "English",
   "standalone_lang_vi": "Vietnamese",
-  "standalone_non_windows_hint": "Prebuilt CLI releases currently target Windows x64. On macOS/Linux, run opn gateway start from a source build or use opn web.",
+  "standalone_non_windows_hint": "Windows x64 is available today. macOS and Linux installers are coming soon. You can still pair with a Windows PC via QR / Tailscale.",
   "standalone_pair_cancel": "Cancel",
   "standalone_pair_cmd_label": "Read local gateway token",
   "standalone_pair_connect": "Connect",

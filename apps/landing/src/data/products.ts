@@ -44,7 +44,7 @@ export const EXTERNAL_URLS = {
 export const RELEASE_DOWNLOAD_BASE = `${EXTERNAL_URLS.releases}/latest/download`;
 
 export const INSTALL_COMMANDS = {
-  unix: 'git clone https://github.com/operon-system/operon.git && cd operon && cargo run --bin operon -- setup',
+  unix: '',
   windows: `irm ${RELEASE_DOWNLOAD_BASE}/install.ps1 | iex`,
 } as const;
 

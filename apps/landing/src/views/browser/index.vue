@@ -117,7 +117,9 @@ usePageSeo({
 });
 
 function getInstallCommand(os: ClientOs): string {
-  return os === 'windows' ? INSTALL_COMMANDS.windows : INSTALL_COMMANDS.unix;
+  return os === 'windows'
+    ? INSTALL_COMMANDS.windows
+    : INSTALL_COMMANDS.unix || INSTALL_COMMANDS.windows;
 }
 
 async function copyInstallCommand(command: string) {

@@ -79,7 +79,7 @@ const copy = computed(() => ({
     'Install or start the local opn CLI gateway (127.0.0.1:8765) to manage browser profiles from this browser.',
   nonWindowsHint:
     props.labels?.nonWindowsHint ??
-    'Prebuilt CLI releases currently target Windows x64. On macOS/Linux, run `opn gateway start` from a source build or use `opn web`.',
+    'Windows x64 is available today. macOS and Linux installers are coming soon. You can still pair with a Windows PC via QR / Tailscale.',
   retryBtn: props.labels?.retryBtn ?? 'Retry',
   safariHint:
     props.labels?.safariHint ??
